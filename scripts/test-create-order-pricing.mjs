@@ -120,3 +120,57 @@ test("sets never become free (existing cart rule)", async () => {
   assert.equal(row.items.find((i) => i.product_slug === "ess-liquid-set").is_free, false);
   assert.equal(row.prix_total, 2900 + 2 * 1450 - 500 + 450); // 1 poster free, 5800 -> -500
 });
+
+const noOrderDiscount = (row) => row.items.every((i) => !i.order_discount);
+
+test("bundle buy 2 get 3: 3rd free, no order discount", async () => {
+  const { row, json, value } = await order({ bundle: true, items: items(["oran-01", S], ["london-02", S], ["oran-01", S]) });
+  assert.equal(json.free_count, 1);
+  assert.equal(row.prix_total, 2900 + 450);
+  assert.ok(noOrderDiscount(row));
+  assert.equal(value, row.prix_total);
+});
+
+test("bundle buy 4 get 6 at 30x40: 5,800 + shipping, no -500", async () => {
+  const { row, json, value } = await order({ bundle: true, items: items(...Array(6).fill(["ace", S])) });
+  assert.equal(json.free_count, 2);
+  assert.equal(row.prix_total, 4 * 1450 + 450);
+  assert.ok(noOrderDiscount(row));
+  assert.equal(value, 4 * 1450 + 450, "CAPI Purchase value is the real bundle total");
+});
+
+test("bundle buy 4 get 6 at 40x60: 7,800 + shipping, no -1000", async () => {
+  const { row } = await order({ bundle: true, items: items(...Array(6).fill(["paris-01", L])) });
+  assert.equal(row.prix_total, 4 * 1950 + 450);
+  assert.ok(noOrderDiscount(row));
+});
+
+test("bundle with mixed sizes in one pack: cheapest are free, no order discount", async () => {
+  const three = await order({ bundle: true, items: items(["oran-01", L], ["london-02", S], ["ace", S]) });
+  assert.deepEqual(three.row.items.filter((i) => i.is_free).map((i) => i.price), [1450]);
+  assert.equal(three.row.prix_total, 1950 + 1450 + 450); // 3400
+  const six = await order({ bundle: true, items: items(["oran-01", L], ["oran-01", L], ["ace", S], ["paris-01", L], ["ace", S], ["london-02", L]) });
+  assert.deepEqual(six.row.items.filter((i) => i.is_free).map((i) => i.price), [1450, 1450]);
+  assert.equal(six.row.prix_total, 4 * 1950 + 450); // 7800
+  assert.ok(noOrderDiscount(six.row));
+  const sixMixed = await order({ bundle: true, items: items(["oran-01", L], ["oran-01", L], ["ace", S], ["paris-01", S], ["ace", S], ["london-02", S]) });
+  assert.equal(sixMixed.row.prix_total, 2 * 1950 + 2 * 1450 + 450); // 6800
+});
+
+test("bundle flag only counts when exactly true; tampered prices still ignored", async () => {
+  const str = await order({ bundle: "true", items: items(...Array(6).fill(["ace", S])) });
+  assert.equal(str.row.prix_total, 4 * 1450 - 500 + 450, "a non-boolean flag keeps cart pricing");
+  const tampered = await order({
+    bundle: true, prix_total: 10, cart_discount: 99999,
+    items: Array(6).fill({ product_slug: "ace", variant_label: S, price: 1, is_free: true }),
+  });
+  assert.equal(tampered.row.prix_total, 4 * 1450 + 450);
+});
+
+test("non-bundle cart orders still get the order-value discount", async () => {
+  const six = await order({ items: items(...Array(6).fill(["ace", S])) });
+  assert.equal(six.row.prix_total, 4 * 1450 - 500 + 450);
+  assert.equal(six.row.items[0].order_discount, 500);
+  const off = await order({ bundle: false, items: items(...Array(6).fill(["paris-01", L])) });
+  assert.equal(off.row.prix_total, 4 * 1950 - 1000 + 450);
+});
