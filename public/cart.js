@@ -95,7 +95,20 @@
     },
     items() { return read(); },
     open: openDrawer,
+    // Same math the server applies; lets landing pages show real prices.
+    totals(items) { return computeTotals(items); },
+    // Replace the cart with these items and jump straight to the COD form.
+    checkout(items, opts = {}) {
+      ensureUI();
+      write(items);
+      coLabel = opts.label || '';
+      coNote = opts.note || '';
+      window.ARCOCart_checkout();
+      document.getElementById('arco-ov').classList.add('show');
+      document.getElementById('arco-drawer').classList.add('show');
+    },
   };
+  let coLabel = '', coNote = '';
 
   function ensureUI() {
     if (document.getElementById('arco-drawer')) return;
@@ -403,14 +416,15 @@
       event_source_url: location.href,
       attribution: window.ARCOAttribution?.getPayload?.(),
       cart_discount: t.totalDiscount,
+      notes: coNote || undefined,
       items: cart.map(it => ({ product_slug: it.product_slug, variant_label: it.variant, selected_options: it.selected_options || null }))
     };
     try {
       const r = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const result = await r.json().catch(() => ({}));
       if (!r.ok || !result.ok) throw new Error(result.error || 'failed');
-      if (window.ARCOMeta) window.ARCOMeta.trackPurchase({ content_name: 'Cart', value, currency: 'DZD', eventID: result.order_id, num_items: cart.length });
-      if (window.ARCOTikTok) window.ARCOTikTok.trackPurchase({ content_name: 'Cart', value, currency: 'DZD', eventID: result.order_id });
+      if (window.ARCOMeta) window.ARCOMeta.trackPurchase({ content_name: coLabel || 'Cart', value, currency: 'DZD', eventID: result.order_id, num_items: cart.length });
+      if (window.ARCOTikTok) window.ARCOTikTok.trackPurchase({ content_name: coLabel || 'Cart', value, currency: 'DZD', eventID: result.order_id });
       localStorage.removeItem(KEY); renderBadge(); notifyChange();
       closeDrawer();
       // Success screen — push to browse more

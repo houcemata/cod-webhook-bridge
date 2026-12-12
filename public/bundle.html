@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ARCO | عرض الباقات: اشترِ 4 واحصل على 6</title>
+<meta name="description" content="لوحات ARCO الخشبية: لوحة واحدة، أو اشترِ 2 والثالثة مجاناً، أو اشترِ 4 واحصل على 6. الدفع عند الاستلام في 58 ولاية.">
+<meta name="theme-color" content="#080808">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev" crossorigin>
+<link rel="preconnect" href="https://mpkpehuatqsubohltssi.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Changa:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#F5C500;--bk:#080808;--dk:#121212;--tx:#f4f4f4;--mu:#9a9a9a;--ln:rgba(255,255,255,.08);--ln2:rgba(245,197,0,.28);--ok:#9be7b1}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-bottom:170px}
+body{background:var(--bk);color:var(--tx);font-family:'Changa',sans-serif;line-height:1.5;padding-bottom:150px;overflow-x:hidden}
+a{color:inherit}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.wrap{width:min(1100px,calc(100% - 28px));margin:0 auto}
+.skip{position:absolute;top:8px;right:8px;z-index:100;padding:10px 14px;border-radius:10px;background:var(--y);color:#080808;font-weight:800;transform:translateY(-150%)}
+.skip:focus{transform:none}
+
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ln)}
+.top img{height:30px;width:auto}
+.top .cod{font:700 .78rem/1.3 'Changa',sans-serif;color:var(--ok);text-align:left}
+
+.hero{padding:22px 0 8px}
+.hero .from{display:inline-block;margin-bottom:8px;padding:4px 12px;border:1px solid var(--ln2);border-radius:999px;color:var(--y);font:700 .8rem/1.4 'Changa',sans-serif}
+.hero h1{font:800 clamp(1.7rem,7vw,2.8rem)/1.2 'Changa',sans-serif;text-wrap:balance}
+.hero p{margin-top:8px;color:rgba(244,244,244,.75);font-size:.95rem;max-width:34em}
+.trust{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font:700 .8rem/1.4 'Changa',sans-serif;color:var(--ok)}
+
+.step{padding:22px 0 6px}
+.step-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.step-h h2{font:800 1.25rem/1.3 'Changa',sans-serif}
+.step-h h2 b{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:8px;border-radius:50%;background:var(--y);color:#080808;font-size:.95rem;vertical-align:2px}
+
+.sizes{display:inline-flex;padding:4px;border:1px solid var(--ln);border-radius:999px;background:var(--dk)}
+.sizes button{padding:8px 14px;border:0;border-radius:999px;background:none;font:700 .85rem/1 'Changa',sans-serif;color:var(--mu)}
+.sizes button[aria-checked="true"]{background:var(--y);color:#080808}
+
+.packs{display:grid;gap:10px}
+.pack{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;padding:14px;border:1.5px solid var(--ln);border-radius:16px;background:var(--dk);text-align:right;transition:border-color .15s,background .15s}
+.pack[aria-checked="true"]{border-color:var(--y);background:linear-gradient(135deg,rgba(245,197,0,.13),rgba(245,197,0,.03))}
+.pack .frames{display:flex;gap:3px;direction:ltr}
+.pack .frames{flex-wrap:wrap;width:48px}
+.pack .frames i{width:9px;height:12px;border:1.5px solid var(--mu);border-radius:2px}
+.pack .frames i.free{border-color:var(--y);background:rgba(245,197,0,.35)}
+.pack[aria-checked="true"] .frames i{border-color:var(--tx)}
+.pack[aria-checked="true"] .frames i.free{border-color:var(--y)}
+.pack .t{font:800 .98rem/1.3 'Changa',sans-serif;text-wrap:balance}
+.pack .s{font:600 .8rem/1.4 'Changa',sans-serif;color:var(--mu)}
+.pack .s .save{display:block;color:var(--ok);white-space:nowrap}
+.num{direction:ltr;unicode-bidi:isolate}
+.pack .p{text-align:left;white-space:nowrap}
+.pack .p strong{display:block;font:900 1.25rem/1 'Playfair Display',serif;color:var(--y);font-variant-numeric:tabular-nums}
+.pack .p del{font:600 .78rem/1.6 'Changa',sans-serif;color:var(--mu)}
+.pack .tag{position:absolute;top:-10px;left:14px;padding:2px 10px;border-radius:999px;background:var(--y);color:#080808;font:800 .72rem/1.5 'Changa',sans-serif}
+
+.counter{direction:ltr;unicode-bidi:isolate;font:800 1.05rem/1 'Changa',sans-serif;color:var(--y);font-variant-numeric:tabular-nums;white-space:nowrap}
+.counter.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.25)}}
+.sec{margin:18px 0 10px;font:800 1rem/1.3 'Changa',sans-serif;color:var(--tx)}
+.sec small{display:block;color:var(--mu);font-weight:600;font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{position:relative;border-radius:14px;overflow:hidden;background:var(--dk);border:1.5px solid var(--ln)}
+.card{content-visibility:auto;contain-intrinsic-size:auto 300px}
+.card.on{border-color:var(--y)}
+@media(hover:hover){.card .pick:hover img{opacity:.88}.pack:hover{border-color:var(--ln2)}.cta:not(:disabled):hover{filter:brightness(1.08)}}
+.card .pick{display:block;width:100%;padding:0;border:0;background:none;text-align:right}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#1a1a1a}
+.card .nm{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;font:700 .82rem/1.3 'Changa',sans-serif}
+.card .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .plus{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--y);color:#080808;font-weight:900}
+.card .cnt{position:absolute;top:8px;right:8px;min-width:30px;padding:3px 8px;border-radius:999px;background:var(--y);color:#080808;font:800 .85rem/1.3 'Changa',sans-serif;text-align:center;display:none}
+.card .minus{position:absolute;top:8px;left:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(8,8,8,.85);color:var(--tx);font:800 1.3rem/1 'Changa',sans-serif;display:none}
+.card.on .cnt,.card.on .minus{display:block}
+.more{display:block;margin:14px auto 0;padding:11px 22px;border:1px solid var(--ln);border-radius:999px;background:rgba(255,255,255,.04);font:700 .88rem/1 'Changa',sans-serif}
+.state{padding:40px 0;text-align:center;color:var(--mu)}
+.state button{margin-top:10px}
+
+.faq{padding:26px 0 10px}
+.faq details{border-bottom:1px solid var(--ln);padding:12px 0}
+.faq summary{font:700 .92rem/1.4 'Changa',sans-serif;cursor:pointer}
+.faq p{margin-top:6px;color:var(--mu);font-size:.88rem;line-height:1.8}
+footer{padding:20px 0 30px;color:var(--mu);font-size:.8rem;display:flex;flex-wrap:wrap;gap:8px 16px}
+
+.bar{position:fixed;inset:auto 0 0 0;z-index:40;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:rgba(8,8,8,.96);border-top:1px solid var(--ln2);backdrop-filter:blur(8px)}
+.bar .wrap{display:grid;gap:8px}
+.slots{display:flex;gap:6px}
+.slot{position:relative;flex:1;max-width:52px;aspect-ratio:3/4;padding:0;border:1.5px dashed rgba(255,255,255,.22);border-radius:6px;background:#141414;overflow:hidden}
+.slot.filled{border-style:solid;border-color:var(--tx)}
+.slot img{width:100%;height:100%;object-fit:cover}
+.slot.free::after{content:'مجانية';position:absolute;inset:auto 0 0 0;background:var(--y);color:#080808;font:800 .58rem/1.5 'Changa',sans-serif;text-align:center}
+.bar-row{display:flex;align-items:center;gap:12px}
+.bar-sum{flex:none;line-height:1.2}
+.bar-sum strong{display:block;font:900 1.15rem/1.1 'Playfair Display',serif;color:var(--y);font-variant-numeric:tabular-nums}
+.bar-sum span{font:600 .74rem/1.3 'Changa',sans-serif;color:var(--mu)}
+.cta{flex:1;min-height:50px;padding:10px 14px;border:0;border-radius:14px;background:var(--y);color:#080808;font:800 1rem/1.25 'Changa',sans-serif}
+.cta:disabled{background:#2a2a2a;color:#bdbdbd;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:150px;z-index:60;transform:translateX(-50%);max-width:calc(100% - 28px);padding:10px 16px;border-radius:12px;background:#1d1d1d;border:1px solid var(--ln2);font:700 .85rem/1.4 'Changa',sans-serif;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+<script src="/meta-pixel.js" defer></script>
+<script src="/tiktok-pixel.js" defer></script>
+<script src="/attribution.js" defer></script>
+<script src="/cart.js?v=20261212-bundle" defer></script>
+</head>
+<body>
+<a class="skip" href="#designs">انتقل إلى التصاميم</a>
+<header class="wrap top">
+  <a href="/" aria-label="ARCO الرئيسية"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/ACRO%20logo%20shopiy-03.png" alt="ARCO" width="98" height="30" fetchpriority="high" translate="no"></a>
+  <div class="cod">الدفع عند الاستلام<br>توصيل لـ58 ولاية</div>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <span class="from" id="fromTag" hidden></span>
+    <h1>كلما أخذت لوحات أكثر، دفعت أقل</h1>
+    <p>اختر باقتك، ثم اختر التصاميم التي تحبها. لوحات خشبية جاهزة للتعليق بدون حفر.</p>
+    <div class="trust"><span>✓ افحص قبل الدفع</span><span>✓ توصيل 2 إلى 4 أيام</span><span>✓ أكثر من 5000 طلب سُلّم</span></div>
+  </section>
+
+  <section class="wrap step" aria-labelledby="s1">
+    <div class="step-h">
+      <h2 id="s1"><b>1</b>اختر الباقة</h2>
+      <div class="sizes" role="radiogroup" aria-label="المقاس" id="sizes"></div>
+    </div>
+    <div class="packs" role="radiogroup" aria-labelledby="s1" id="packs"></div>
+  </section>
+
+  <section class="wrap step" id="designs" aria-labelledby="s2">
+    <div class="step-h">
+      <h2 id="s2"><b>2</b>اختر <span id="needWord">3 تصاميم</span></h2>
+      <span class="counter" id="counter" aria-live="polite">0/3</span>
+    </div>
+    <p style="color:var(--mu);font-size:.85rem">اضغط على التصميم لإضافته. يمكنك اختيار نفس التصميم أكثر من مرة.</p>
+    <div id="catalog"><div class="state">جاري تحميل التصاميم…</div></div>
+  </section>
+
+  <section class="wrap faq" aria-label="أسئلة شائعة">
+    <details><summary>كيف أدفع؟</summary><p>تدفع نقداً عند استلام الطلب. لا تحتاج بطاقة بنكية.</p></details>
+    <details><summary>هل يمكنني الفحص قبل الدفع؟</summary><p>نعم. تفحص اللوحات أولاً، وتدفع فقط إذا كنت راضياً.</p></details>
+    <details><summary>كم مدة التوصيل؟</summary><p>من 2 إلى 4 أيام لكل الولايات الـ58، إلى المنزل أو إلى مكتب التوصيل.</p></details>
+    <details><summary>كيف تُحسب اللوحات المجانية؟</summary><p>في كل 3 لوحات، الأرخص بينها مجانية. سعر الباقة المعروض هو ما تدفعه، والتوصيل يُضاف حسب ولايتك.</p></details>
+  </section>
+  <footer class="wrap"><a href="/terms">الشروط</a><a href="/shipping">التوصيل</a><a href="/returns">الاستبدال</a><a href="/privacy-policy.html">سياسة الخصوصية</a></footer>
+</main>
+
+<div class="bar" role="region" aria-label="ملخص الباقة">
+  <div class="wrap">
+    <div class="slots" id="slots"></div>
+    <div class="bar-row">
+      <div class="bar-sum"><strong class="num" id="total">—</strong><span id="totalSub">التوصيل حسب ولايتك</span></div>
+      <button class="cta" id="cta" type="button" disabled>اختر 3 تصاميم</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const SB='https://mpkpehuatqsubohltssi.supabase.co/rest/v1';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wa3BlaHVhdHFzdWJvaGx0c3NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5OTc0NzUsImV4cCI6MjA5NTU3MzQ3NX0.v65rahP8E26xAnbcfOHJToKsja6q_A8v3Kxki8LAymk';
+const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};
+const COLS='slug,name,type,price,variants,images,collection';
+const PACKS=[
+  {n:1,title:'لوحة واحدة',sub:'جرّب جودة ARCO'},
+  {n:3,title:'اشترِ 2 والثالثة مجاناً',sub:'لوحة مجانية'},
+  {n:6,title:'اشترِ 4 واحصل على 6',sub:'لوحتان مجانيتان',tag:'أوفر سعر للوحة'}
+];
+const SIZES=[{label:'30x40 cm',short:'30×40'},{label:'40x60 cm',short:'40×60'}];
+const PAGE=24;
+const ALIASES={gaming:'games',girls:'girl'};
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const money=v=>Number(v||0).toLocaleString('fr-DZ')+' DZD';
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+const designsWord=n=>n===1?'تصميم واحد':n===2?'تصميمين':n+' تصاميم';
+
+function slugFromUrl(){
+  const q=new URLSearchParams(location.search).get('c');
+  const seg=location.pathname.split('/').filter(Boolean);
+  const raw=(q||(seg[0]==='bundle'&&seg[1])||'').trim().toLowerCase();
+  return ALIASES[raw]||raw;
+}
+const state={pack:3,size:SIZES[0].label,picks:[],first:[],rest:[],shown:{first:PAGE,rest:PAGE},bySlug:new Map(),collection:null};
+
+function variantFor(p,size){
+  const vs=Array.isArray(p.variants)?p.variants:[];
+  return vs.find(v=>norm(v.label||v.name)===norm(size))||null;
+}
+function imageOf(p){const im=Array.isArray(p.images)?p.images[0]:p.images;return im||(Array.isArray(p.variants)&&p.variants.find(v=>v.image)?.image)||'';}
+function itemFor(slug){
+  const p=state.bySlug.get(slug);const v=variantFor(p,state.size);
+  return {product_slug:p.slug,product:p.name,variant:v.label||v.name,selected_options:null,price:Number(v.price),image:imageOf(p),product_type:'poster'};
+}
+function sizePrice(){
+  for(const p of state.bySlug.values()){const v=variantFor(p,state.size);if(v)return Number(v.price);}
+  return 0;
+}
+function totalsFor(items){return window.ARCOCart?window.ARCOCart.totals(items):null;}
+function packTotals(n){
+  const price=sizePrice();if(!price)return null;
+  return totalsFor(Array.from({length:n},()=>({price,product_type:'poster'})));
+}
+
+function renderSizes(){
+  document.getElementById('sizes').innerHTML=SIZES.map(s=>
+    '<button type="button" role="radio" aria-checked="'+(s.label===state.size)+'" data-size="'+esc(s.label)+'">'+esc(s.short)+'</button>').join('');
+}
+function renderPacks(){
+  document.getElementById('packs').innerHTML=PACKS.map(p=>{
+    const t=packTotals(p.n);const free=Math.floor(p.n/3);
+    const frames=Array.from({length:p.n},(_,i)=>'<i class="'+(i>=p.n-free?'free':'')+'"></i>').join('');
+    const per=t?Math.round(t.total/p.n):0;
+    const sub=esc(p.sub)+(t&&p.n>1?'<span class="save"><span class="num">'+money(per)+'</span> للوحة</span>':'');
+    return '<button type="button" class="pack" role="radio" data-pack="'+p.n+'" aria-checked="'+(p.n===state.pack)+'">'
+      +(p.tag?'<span class="tag">'+esc(p.tag)+'</span>':'')
+      +'<span class="frames" aria-hidden="true">'+frames+'</span>'
+      +'<span><span class="t">'+esc(p.title)+'</span><br><span class="s">'+sub+'</span></span>'
+      +'<span class="p"><strong class="num" data-pack-price>'+(t?money(t.total):'…')+'</strong>'+(t&&t.totalDiscount?'<del class="num">'+money(t.subtotal)+'</del>':'')+'</span>'
+      +'</button>';
+  }).join('');
+}
+
+function cardHTML(p){
+  const n=state.picks.filter(s=>s===p.slug).length;
+  return '<div class="card'+(n?' on':'')+'" data-slug="'+esc(p.slug)+'">'
+    +'<button type="button" class="pick" aria-label="أضف '+esc(p.name)+'"><img src="'+esc(imageOf(p))+'" alt="'+esc(p.name)+'" width="300" height="400" loading="lazy" decoding="async">'
+    +'<span class="nm"><span>'+esc(p.name)+'</span><span class="plus" aria-hidden="true">+</span></span></button>'
+    +'<span class="cnt" aria-hidden="true">×'+n+'</span>'
+    +'<button type="button" class="minus" aria-label="أزل '+esc(p.name)+'">−</button></div>';
+}
+function listHTML(key,list){
+  const shown=list.slice(0,state.shown[key]);
+  return '<div class="grid" data-list="'+key+'">'+shown.map(cardHTML).join('')+'</div>'
+    +(list.length>shown.length?'<button type="button" class="more" data-more="'+key+'">عرض المزيد ('+(list.length-shown.length)+')</button>':'');
+}
+function renderCatalog(){
+  const box=document.getElementById('catalog');
+  const c=state.collection;
+  let html='';
+  if(state.first.length){
+    html+='<h3 class="sec">من مجموعة '+esc(c?.name_ar||c?.slug||'')+'</h3>'+listHTML('first',state.first);
+    html+='<h3 class="sec">تصاميم أخرى<small>من كل مجموعات ARCO</small></h3>';
+  }
+  html+=listHTML('rest',state.rest);
+  box.innerHTML=html;
+}
+function refreshCards(){
+  document.querySelectorAll('.card').forEach(el=>{
+    const n=state.picks.filter(s=>s===el.dataset.slug).length;
+    el.classList.toggle('on',n>0);
+    el.querySelector('.cnt').textContent='×'+n;
+  });
+}
+function renderBar(){
+  const n=state.pack,count=state.picks.length,free=Math.floor(n/3);
+  document.getElementById('slots').innerHTML=Array.from({length:n},(_,i)=>{
+    const slug=state.picks[i];const p=slug&&state.bySlug.get(slug);
+    const cls='slot'+(p?' filled':'')+(i>=n-free?' free':'');
+    return p
+      ?'<button type="button" class="'+cls+'" data-slot="'+i+'" aria-label="أزل '+esc(p.name)+' من الباقة"><img src="'+esc(imageOf(p))+'" alt=""></button>'
+      :'<span class="'+cls+'" aria-hidden="true"></span>';
+  }).join('');
+  const counter=document.getElementById('counter');
+  counter.textContent=count+'/'+n;
+  document.getElementById('needWord').textContent=designsWord(n);
+  const t=count===n?totalsFor(state.picks.map(itemFor)):packTotals(n);
+  document.getElementById('total').textContent=t?money(t.total):'—';
+  document.getElementById('totalSub').textContent=t&&t.totalDiscount?'توفّر '+money(t.totalDiscount):'التوصيل حسب ولايتك';
+  const cta=document.getElementById('cta');
+  cta.disabled=count!==n;
+  cta.textContent=count===n?'أكمل الطلب، الدفع عند الاستلام':count?'باقي '+designsWord(n-count):'اختر '+designsWord(n);
+}
+function render(){renderSizes();renderPacks();renderBar();}
+
+let toastT;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),1800);}
+function bump(){const c=document.getElementById('counter');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');}
+
+function addPick(slug){
+  if(state.picks.length>=state.pack){toast(state.pack<6?'الباقة ممتلئة. أزل تصميماً أو اختر باقة أكبر':'الباقة ممتلئة. أزل تصميماً لتغييره');bump();return;}
+  state.picks.push(slug);refreshCards();renderBar();bump();
+}
+function removePick(slug){
+  const i=state.picks.lastIndexOf(slug);if(i<0)return;
+  state.picks.splice(i,1);refreshCards();renderBar();
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const size=t.closest('[data-size]');
+  if(size){state.size=size.dataset.size;render();refreshCards();return;}
+  const pack=t.closest('[data-pack]');
+  if(pack){
+    const first=state.picks.length===0;
+    state.pack=Number(pack.dataset.pack);
+    if(state.picks.length>state.pack)state.picks.length=state.pack;
+    render();refreshCards();
+    if(first)document.getElementById('designs').scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
+  const minus=t.closest('.minus');
+  if(minus){removePick(minus.closest('.card').dataset.slug);return;}
+  const pick=t.closest('.pick');
+  if(pick){addPick(pick.closest('.card').dataset.slug);return;}
+  const slot=t.closest('[data-slot]');
+  if(slot){state.picks.splice(Number(slot.dataset.slot),1);refreshCards();renderBar();return;}
+  const more=t.closest('[data-more]');
+  if(more){state.shown[more.dataset.more]+=PAGE*2;renderCatalog();return;}
+  if(t.closest('#retry')){load();return;}
+  if(t.closest('#cta'))checkout();
+});
+
+function checkout(){
+  if(state.picks.length!==state.pack||!window.ARCOCart)return;
+  const items=state.picks.map(itemFor);
+  const t=totalsFor(items);
+  const label='Bundle '+state.pack;
+  const ev={content_name:label,content_ids:items.map(i=>i.product_slug),content_category:state.size,value:t.total,currency:'DZD',num_items:items.length};
+  window.ARCOMeta?.trackInitiateCheckout(ev);
+  window.ARCOTikTok?.trackInitiateCheckout(ev);
+  window.ARCOCart.checkout(items,{label,note:'باقة '+state.pack+' لوحات ('+state.size+') من /bundle'});
+}
+
+async function getJson(url){const r=await fetch(url,{headers:H});if(!r.ok)throw new Error(r.status);return r.json();}
+const isPoster=p=>String(p.type||'').toLowerCase()==='poster'&&variantFor(p,SIZES[0].label)&&variantFor(p,SIZES[1].label);
+
+async function load(){
+  const slug=slugFromUrl();
+  const box=document.getElementById('catalog');
+  box.innerHTML='<div class="state">جاري تحميل التصاميم…</div>';
+  try{
+    if(slug){
+      const enc=encodeURIComponent(slug);
+      const [col,first]=await Promise.all([
+        getJson(SB+'/collections?select=slug,name_ar&slug=eq.'+enc+'&limit=1').catch(()=>[]),
+        getJson(SB+'/products?select='+COLS+'&active=eq.true&type=eq.poster&collection=eq.'+enc+'&limit=500')
+      ]);
+      state.collection=col[0]||null;
+      state.first=first.filter(isPoster);
+      try{localStorage.setItem('arco_last_collection',slug);}catch(e){}
+      if(state.collection){const tag=document.getElementById('fromTag');tag.textContent='لوحات '+(state.collection.name_ar||slug);tag.hidden=false;}
+      state.first.forEach(p=>state.bySlug.set(p.slug,p));
+      render();renderCatalog();
+    }
+    const rest=await getJson(SB+'/products?select='+COLS+'&active=eq.true&type=eq.poster'+(slug?'&collection=neq.'+encodeURIComponent(slug):'')+'&order=collection.asc,slug.asc&limit=2000');
+    state.rest=rest.filter(isPoster);
+    state.rest.forEach(p=>state.bySlug.set(p.slug,p));
+    render();renderCatalog();
+  }catch(e){
+    box.innerHTML='<div class="state">تعذّر تحميل التصاميم. تحقق من الإنترنت.<br><button type="button" class="more" id="retry">أعد المحاولة</button></div>';
+  }
+}
+
+render();
+window.addEventListener('DOMContentLoaded',()=>{render();load();});
+</script>
+</body>
+</html>

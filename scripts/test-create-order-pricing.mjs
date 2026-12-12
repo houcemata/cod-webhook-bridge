@@ -1,0 +1,122 @@
+// Pricing tests for /api/create-order, run against the real handler with
+// Supabase, IP lookup, push and analytics stubbed. Nothing leaves the machine.
+//   node --experimental-test-module-mocks --test scripts/test-create-order-pricing.mjs
+import { test, mock } from "node:test";
+import assert from "node:assert/strict";
+
+const api = (f) => new URL("../api/" + f, import.meta.url).href;
+const poster = (slug) => ({
+  name: slug.toUpperCase(), slug, price: 1450, active: true, type: "poster",
+  variants: [
+    { name: "30x40 cm", label: "30x40 cm", price: 1450, options: { Taille: "30x40 cm" } },
+    { name: "40x60 cm", label: "40x60 cm", price: 1950, options: { Taille: "40x60 cm" } },
+  ],
+});
+const set = (slug) => ({
+  name: slug.toUpperCase(), slug, price: 2900, active: true, type: "set",
+  variants: [{ name: "30x40 cm", label: "30x40 cm", price: 2900 }, { name: "40x60 cm", label: "40x60 cm", price: 3900 }],
+});
+const PRODUCTS = Object.fromEntries(
+  [poster("oran-01"), poster("london-02"), poster("paris-01"), poster("ace"), set("ess-liquid-set")].map((p) => [p.slug, p])
+);
+const SHIPPING = { 25: { home_delivery: 450, stop_desk: 300 } };
+let inserted = [];
+let analytics = [];
+
+function query(table) {
+  const f = {};
+  const q = {
+    select: () => q, eq: (k, v) => ((f[k] = v), q), neq: () => q, gte: () => q, order: () => q, limit: () => q,
+    ilike: (k, v) => ((f[k] = String(v).toLowerCase()), q),
+    insert: async (row) => { inserted.push(row); return { error: null }; },
+    update: () => ({ eq: async () => ({ error: null }) }),
+    maybeSingle: async () => {
+      if (table === "products") return { data: PRODUCTS[f.slug] || null, error: null };
+      if (table === "shipping_rates") return { data: SHIPPING[f.wilaya_id] || null, error: null };
+      return { data: null, error: null }; // no drafts
+    },
+    then: (ok) => ok({ count: 0, error: null }), // daily IP count query
+  };
+  return q;
+}
+mock.module(api("_auth.js"), { exports: { getServiceClient: () => ({ from: query, rpc: async () => ({ data: 1 }) }) } });
+mock.module(api("_ip.js"), { exports: {
+  clientIpFromRequest: () => "105.100.1.1", checkIpCountry: async () => ({ ok: true }),
+  IP_BLOCKED_MESSAGE: "blocked", IP_LIMIT_MESSAGE: "limit",
+} });
+mock.module(api("_push.js"), { exports: { sendNewOrderPush: async () => {} } });
+mock.module(api("_analytics.js"), { exports: { sendAllAnalytics: async (e) => { analytics.push(e); } } });
+globalThis.fetch = async () => ({ ok: true }); // ntfy
+
+const { default: handler } = await import(api("create-order.js"));
+
+const customer = { name: "Test", phone: "0555123456", wilaya: "Constantine", wilaya_id: 25, commune: "El Khroub", delivery_type: "home" };
+async function order(body) {
+  inserted = []; analytics = [];
+  let status = 0, json = null;
+  const res = { status(c) { status = c; return res; }, json(j) { json = j; return res; } };
+  await handler({ method: "POST", headers: { host: "x" }, body: { ...customer, ...body } }, res);
+  assert.equal(status, 200, JSON.stringify(json));
+  return { row: inserted[0], json, value: analytics[0]?.value };
+}
+const items = (...pairs) => pairs.map(([product_slug, variant_label]) => ({ product_slug, variant_label }));
+const S = "30x40 cm", L = "40x60 cm";
+
+test("1 panel pays full price", async () => {
+  const { row, value } = await order({ items: items(["oran-01", S]) });
+  assert.equal(row.prix_total, 1450 + 450);
+  assert.equal(value, row.prix_total);
+});
+
+test("buy 2 get 3: the 3rd panel is free", async () => {
+  const { row, json } = await order({ items: items(["oran-01", S], ["london-02", S], ["oran-01", S]) });
+  assert.equal(json.free_count, 1);
+  assert.equal(row.items.filter((i) => i.is_free).length, 1);
+  assert.equal(row.prix_total, 2900 + 450);
+});
+
+test("buy 4 get 6: 2 free, then the existing -500 order discount", async () => {
+  const { row, json, value } = await order({ items: items(...Array(6).fill(["ace", S])) });
+  assert.equal(json.free_count, 2);
+  assert.equal(row.prix_total, 4 * 1450 - 500 + 450);
+  assert.equal(value, row.prix_total, "CAPI Purchase value is the real bundle total");
+});
+
+test("buy 4 get 6 in 40x60: 2 free, -1000", async () => {
+  const { row } = await order({ items: items(...Array(6).fill(["paris-01", L])) });
+  assert.equal(row.prix_total, 4 * 1950 - 1000 + 450);
+});
+
+test("mixed sizes: the cheapest panels are the free ones", async () => {
+  const three = await order({ items: items(["oran-01", L], ["london-02", L], ["ace", S]) });
+  assert.deepEqual(three.row.items.filter((i) => i.is_free).map((i) => i.line_price === 0 && i.price), [1450]);
+  assert.equal(three.row.prix_total, 2 * 1950 + 450);
+  const six = await order({ items: items(["oran-01", L], ["oran-01", L], ["ace", S], ["paris-01", L], ["ace", S], ["london-02", L]) });
+  assert.deepEqual(six.row.items.filter((i) => i.is_free).map((i) => i.price), [1450, 1450]);
+  assert.equal(six.row.prix_total, 4 * 1950 - 1000 + 450);
+});
+
+test("tampered client prices and totals are ignored", async () => {
+  const honest = await order({ items: items(...Array(6).fill(["ace", S])) });
+  const tampered = await order({
+    prix_total: 10, total: 10, cart_discount: 99999, shipping_cost: 0,
+    items: Array(6).fill({ product_slug: "ace", variant_label: S, price: 1, line_price: 0, is_free: true }),
+  });
+  assert.equal(tampered.row.prix_total, honest.row.prix_total);
+  assert.equal(tampered.row.shipping_cost, 450);
+  assert.equal(tampered.row.items.filter((i) => i.is_free).length, 2);
+});
+
+test("non-bundle single-product order is unchanged", async () => {
+  const { row, value } = await order({ product_slug: "oran-01", variant_label: L });
+  assert.equal(row.prix_total, 1950 + 450);
+  assert.equal(row.product, "ORAN-01");
+  assert.equal(row.items, undefined);
+  assert.equal(value, 1950 + 450);
+});
+
+test("sets never become free (existing cart rule)", async () => {
+  const { row } = await order({ items: items(["ess-liquid-set", S], ["oran-01", S], ["london-02", S], ["ace", S]) });
+  assert.equal(row.items.find((i) => i.product_slug === "ess-liquid-set").is_free, false);
+  assert.equal(row.prix_total, 2900 + 2 * 1450 - 500 + 450); // 1 poster free, 5800 -> -500
+});
