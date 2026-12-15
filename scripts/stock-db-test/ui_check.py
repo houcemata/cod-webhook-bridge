@@ -62,7 +62,6 @@ with sync_playwright() as p:
         page.on('pageerror', lambda e: errors.append(str(e)))
         wire(page, ADMIN, log)
         def full(path):
-            page.add_style_tag(content='.bottom-nav{position:static!important}')
             page.screenshot(path=path, full_page=True)
         page.goto(BASE + '/stock.html')
         page.wait_for_selector('#login-form')
@@ -75,7 +74,7 @@ with sync_playwright() as p:
         page.wait_for_selector('#latest .ticket')
         full(f'{SHOTS}/{tag}-1-overview.png')
         def tab(name):
-            sel = ('#bottom-tabs' if width < 761 else '#top-tabs') + f' [data-tab="{name}"]'
+            sel = f'#top-tabs [data-tab="{name}"]'
             page.click(sel); page.wait_for_load_state('networkidle')
         tab('batches'); page.wait_for_selector('#b-list .ticket')
         n_cards = page.locator('#b-list .ticket').count()
@@ -89,20 +88,13 @@ with sync_playwright() as p:
         check(f'{tag}: month filter switches month', 'November 2026' in page.inner_text('#page .sec-head'))
         tab('stock'); page.wait_for_selector('#moves table')
         full(f'{SHOTS}/{tag}-3-stock.png')
-        for sub in ['debts', 'noest', 'pipeline', 'profit']:
-            tab('finances'); page.click(f'[data-seg="fin"][data-v="{sub}"]'); page.wait_for_load_state('networkidle'); page.wait_for_timeout(300)
-            full(f'{SHOTS}/{tag}-4-finances-{sub}.png')
-            if sub == 'debts':
-                page.click('[data-cred]:has-text("Print")'); page.wait_for_selector('#sheet-body .li')
-                page.screenshot(path=f'{SHOTS}/{tag}-5-ledger-print.png')
-                check(f'{tag}: ledger drill-down lists entries', page.locator('#sheet-body .li').count() > 10)
-                page.click('#sheet-close')
-            if sub == 'pipeline':
-                txt = page.inner_text('#fin')
-                check(f'{tag}: pipeline shows the Noest estimate, or says there is no Noest pipeline data yet', ('estimate' in txt and 'delivered out of' in txt and 'Noest snapshot' in txt) or 'No Noest pipeline data yet' in txt, txt[:120])
-            if sub == 'profit':
-                txt = page.inner_text('#fin')
-                check(f'{tag}: profit flags missing days and incomplete total', 'incomplete' in txt and 'no Noest snapshot' in txt and 'no expenses' in txt)
+        tab('finances'); page.wait_for_selector('#f-owe .owe-line'); page.wait_for_load_state('networkidle'); page.wait_for_timeout(300)
+        full(f'{SHOTS}/{tag}-4-finances.png')
+        check(f'{tag}: finances is one screen of four numbers', page.locator('.fin-card').count() == 4 and page.locator('[data-seg="fin"]').count() == 0)
+        page.click('#f-owe [data-cred]:has-text("Print")'); page.wait_for_selector('#sheet-body .li')
+        page.screenshot(path=f'{SHOTS}/{tag}-5-ledger-print.png')
+        check(f'{tag}: ledger drill-down lists entries', page.locator('#sheet-body .li').count() > 10)
+        page.click('#sheet-close')
         tab('settings'); page.wait_for_selector('#rates-form')
         full(f'{SHOTS}/{tag}-6-settings.png')
         page.click('.add-btn'); page.wait_for_selector('#ab')

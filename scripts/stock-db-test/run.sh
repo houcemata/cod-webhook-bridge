@@ -14,6 +14,7 @@ for t in ${TESTS:-test.sql money_test.sql schedule_test.sql page_test.sql}; do
   psql -qX -v ON_ERROR_STOP=1 -d "$DB" -f ../../supabase-debt-schedule.sql
   psql -qX -v ON_ERROR_STOP=1 -d "$DB" -f ../../supabase-noest-pipeline.sql
   psql -qX -v ON_ERROR_STOP=1 -d "$DB" -f ../../supabase-page-pay.sql
+  psql -qX -v ON_ERROR_STOP=1 -d "$DB" -f ../../supabase-profit-delivered.sql
   out=$(psql -qX -o /dev/null -v ON_ERROR_STOP=1 -d "$DB" -f "$t" 2>&1) || { echo "$out" | grep -v '^NOTICE:  ok' ; echo "$out" | grep -c 'ok - ' | sed "s/^/$t passed before failure: /"; exit 1; }
   echo "$out" | sed -n 's/.*NOTICE:  //p'
   c=$(echo "$out" | grep -c 'ok - '); total=$((total + c)); echo "$t passed: $c"

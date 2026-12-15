@@ -32,3 +32,14 @@ select public.log_transaction(public.money_today(), 'print payment', 40000, 'cas
 select public.set_budget('2026-11-01', 2400000, false);
 select public.set_budget('2026-12-01', 2600000, true);
 reset role;
+
+-- Finances screen: delivered after fees per day (supabase-profit-delivered.sql), today's Noest numbers like
+-- live on 15 Dec, and the XXL boards under their alert level so the stock strip shows red.
+reset role;
+update public.noest_snapshots set delivered_net = 150000 + (extract(day from date)::int * 7700) % 60000
+where date between '2026-12-01' and public.money_today() - 1;
+set role authenticated;
+select public.record_noest_snapshot(public.money_today(), 46, 2950000, 326550, 24780, 0, 0, '[]'::jsonb,
+  '{"uncollected_count": 73}'::jsonb, 207, 863650, 1392, 682, p_delivered_net => 172270);
+reset role;
+update public.stock_items set quantity = least(quantity, low_stock_threshold - 2) where key = 'board_xxl';

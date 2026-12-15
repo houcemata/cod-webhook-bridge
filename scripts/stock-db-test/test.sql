@@ -200,12 +200,12 @@ do $$ declare i int; begin
     'debt_balances accrue every batch (no row limit)');
 end $$;
 
--- 17 profit with missing days
+-- 17 profit with missing days (money in = delivered after fees, supabase-profit-delivered.sql)
 do $$ declare r record; begin
-  perform public.record_noest_snapshot('2026-11-01', 5, 100000, 0, 0, 0, 0, null);
-  perform public.record_noest_snapshot('2026-11-02', 7, 112000, 0, 0, 0, 0, null);
-  perform public.record_noest_snapshot('2026-11-04', 9, 130000, 0, 0, 0, 0, null);
-  perform public.record_noest_snapshot('2026-11-05', 1, 4000, 0, 0, 0, 0, null);
+  perform public.record_noest_snapshot('2026-11-01', 5, 100000, 0, 0, 0, 0, null, p_delivered_net => 10000);
+  perform public.record_noest_snapshot('2026-11-02', 7, 112000, 0, 0, 0, 0, null, p_delivered_net => 12000);
+  perform public.record_noest_snapshot('2026-11-04', 9, 130000, 0, 0, 0, 0, null, p_delivered_net => 18000);
+  perform public.record_noest_snapshot('2026-11-05', 1, 4000, 0, 0, 0, 0, null);   -- old call, no delivered_net
   perform public.record_daily_expenses('2026-11-01', 3000, 0, 0, 0, 0);
   perform public.record_daily_expenses('2026-11-02', 2500);
   perform public.record_daily_expenses('2026-11-03', 2000);
@@ -213,17 +213,20 @@ do $$ declare r record; begin
   perform public.record_production_batch('2026-11-02', 2, 2, 0, array['wail']);   -- 1143 + 120
   perform public.record_purchase('2026-11-02', 'Print', 'materials', 99999);       -- must NOT count
   select * into r from public.profit_by_day('2026-11-01', '2026-11-01');
-  perform test.ok(r.has_snapshot and r.baseline and r.cod_in is null and r.net is null, 'first snapshot is a baseline: money in unknown, not the running total');
+  perform test.ok(r.has_snapshot and r.cod_in = 10000 and r.net = 7000, 'first snapshot counts its own delivered net (no baseline needed)');
   select * into r from public.profit_by_day('2026-11-02', '2026-11-02');
   perform test.ok(r.cod_in = 12000 and r.expenses = 2500 and r.production = 1263 and r.money_out = 3763 and r.net = 8237, 'day 2: in 12000, out 2500 + 1263 production, purchase ignored');
   select * into r from public.profit_by_day('2026-11-03', '2026-11-03');
   perform test.ok(not r.has_snapshot and r.has_expenses and r.cod_in is null and r.net is null, 'day 3 flagged: no snapshot');
   select * into r from public.profit_by_day('2026-11-04', '2026-11-04');
-  perform test.ok(r.has_snapshot and not r.has_expenses and r.snapshot_gap_days = 2 and r.cod_in = 18000, 'day 4 flagged: no expenses; increment spans 2-day gap');
+  perform test.ok(r.has_snapshot and not r.has_expenses and r.snapshot_gap_days = 2 and r.cod_in = 18000, 'day 4 flagged: no expenses; money in is that day''s delivered net, not the rise');
   select * into r from public.profit_by_day('2026-11-05', '2026-11-05');
-  perform test.ok(r.counter_reset and r.cod_in = 4000, 'counter drop treated as reset');
+  perform test.ok(r.has_snapshot and r.cod_in is null and r.net is null and r.money_out = 1000, 'old call without delivered_net: money in unknown, the collected total is not read as profit');
   perform test.ok((select count(*) from public.profit_by_day('2026-11-01', '2026-11-06')) = 6
               and (select count(*) from public.profit_by_day('2026-11-01', '2026-11-06') where not has_snapshot or not has_expenses) = 3, 'range returns every day, 3 days missing a source');
+  perform public.record_noest_snapshot('2026-11-02', 7, 113000, 0, 0, 0, 0, null);
+  perform test.ok((select delivered_net from public.noest_snapshots where date = '2026-11-02') = 12000 and (select cod_delivered from public.noest_snapshots where date = '2026-11-02') = 113000, 're-recording a day without delivered_net keeps it');
+  perform test.raises($q$select public.record_noest_snapshot('2026-11-06', 0, 0, 0, 0, 0, 0, null, p_delivered_net => -1)$q$, 'negative delivered_net rejected');
 end $$;
 
 -- 18 pipeline (CRM orders are inserted as before; the pipeline must ignore them once supabase-noest-pipeline.sql is applied)
