@@ -245,13 +245,14 @@ end $$;
 -- 11 investor share
 reset role;
 update public.ws_settings set investor_from = '2026-09-16';
-insert into public.noest_snapshots (date, cod_delivered, delivered_net) values ('2026-09-15', 100000, 40000), ('2026-09-30', 160000, 60000);  -- delivered net, Sep 15 is before investor_from
+insert into public.noest_snapshots (date, cod_delivered, delivered_net) values ('2026-09-15', 100000, 40000), ('2026-09-30', 160000, 90000);  -- cash rise Sep 30 = 60,000; delivered net 90,000
 set role authenticated;
 do $$ declare r jsonb; b0 numeric := test.bal('Investor'); l0 bigint; begin
   perform public.log_transaction('2026-09-10', 'misc', 5000);   -- before investor_from: not in the base
   perform public.log_transaction('2026-09-20', 'usdt', 10000);
   r := public.investor_month('2026-09-01');
-  perform test.ok((r->>'from')::date = '2026-09-16' and (r->>'base')::numeric = 50000 and (r->>'share')::numeric = 5000, 'Sep base from 16th: 60,000 in - 10,000 out = 50,000; 10% = 5,000');
+  perform test.ok((r->>'from')::date = '2026-09-16' and (r->>'base')::numeric = 50000 and (r->>'share')::numeric = 5000, 'Sep base from 16th: 60,000 cash in - 10,000 out = 50,000; 10% = 5,000');
+  perform test.ok((select cod_in from public.profit_by_day('2026-09-30', '2026-09-30')) = 90000 and (select cod_in from public.profit_by_day_cash('2026-09-30', '2026-09-30')) = 60000, 'investor uses cash collected (60,000); profit uses delivered net (90,000)');
   perform test.ok(r->>'status' = 'due (unlocked)' and (r->>'missing_days')::int = 15, 'finished month shows due (unlocked) with missing days');
   r := public.close_investor_month('2026-09-01');
   perform test.ok(not (r->>'already_closed')::boolean and test.bal('Investor') = b0 + 5000, 'close locks 5,000 as a ledger accrual');

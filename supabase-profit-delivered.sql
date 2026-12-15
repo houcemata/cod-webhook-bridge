@@ -10,7 +10,8 @@
 --   * record_noest_snapshot gets p_delivered_net (default null, last param); every old call works as before,
 --     and leaving it out keeps what the day already had.
 --   * profit_by_day: cod_in = delivered_net of that day's snapshot (null when missing), net = cod_in - costs.
---     Same columns, so the investor share and the Overview read the new money in automatically.
+--     Same columns, so the Finances and Overview profit read the new money in.
+--   * The investor 10% keeps the cash basis: the old function is kept as profit_by_day_cash and investor_month uses it.
 --   * finance_pipeline / finance_summary are not touched.
 --   * PROPOSED backfill: 15 Dec delivered_net = 172,270 (COD 197,050 - fees 24,780, from STOKO's raw note).
 
@@ -73,7 +74,37 @@ grant execute on function public.record_noest_snapshot(date, int, numeric, numer
 -- ---------------------------------------------------------------- profit_by_day: money in = delivered after fees
 -- Same as supabase-page-pay.sql except cod_in and net. snapshot_gap_days / counter_reset / baseline still
 -- describe the collected running total (cod_delivered) and no longer feed profit.
-drop function public.profit_by_day(date, date);
+-- The investor's 10% stays on CASH profit (owner, 15 Dec): keep today's function as profit_by_day_cash
+-- (money in = daily rise in collected cod_delivered) and point investor_month at it. investor_months and
+-- close_investor_month go through investor_month; locked months are ledger rows and do not change.
+alter function public.profit_by_day(date, date) rename to profit_by_day_cash;
+
+create or replace function public.investor_month(p_month date)
+returns jsonb language plpgsql stable security invoker set search_path = '' as $$
+declare s public.ws_settings; m date := date_trunc('month', p_month)::date; last date; f date; t date;
+        today date := public.money_today(); base numeric; missing int; days int; cl public.investor_closes;
+begin
+  perform public.ws_assert_admin();
+  select * into s from public.ws_settings where id;
+  last := (m + interval '1 month' - interval '1 day')::date;
+  f := greatest(m, s.investor_from);
+  t := least(last, today);
+  if f > last or f > t then
+    return jsonb_build_object('month', m, 'from', f, 'status', case when f > last then 'not covered' else 'not started' end,
+      'share', 0, 'base', 0, 'missing_days', 0);
+  end if;
+  select coalesce(sum(coalesce(p.cod_in, 0)), 0) - coalesce(sum(p.money_out), 0),
+         count(*) filter (where not p.has_snapshot or not p.has_expenses or p.cod_in is null), count(*)
+    into base, missing, days
+  from public.profit_by_day_cash(f, t) p;
+  select * into cl from public.investor_closes where month = m;
+  return jsonb_build_object('month', m, 'from', f, 'to', t, 'days', days, 'rate', s.investor_rate,
+    'base', base, 'missing_days', missing, 'loss_not_carried', base < 0,
+    'share', round(greatest(base, 0) * s.investor_rate, 2),
+    'status', case when cl.month is not null then 'locked' when last < today then 'due (unlocked)' else 'running' end,
+    'locked_share', cl.share, 'locked_base', cl.base);
+end $$;
+
 create function public.profit_by_day(p_from date, p_to date)
 returns table (day date, has_snapshot boolean, has_expenses boolean, snapshot_gap_days int, counter_reset boolean, baseline boolean,
   cod_in numeric, payouts numeric, orders_delivered_value numeric,
@@ -140,7 +171,7 @@ language sql stable security invoker set search_path = '' as $$
   order by r.day;
 $$;
 
-revoke all on function public.profit_by_day(date, date) from public, anon;
-grant execute on function public.profit_by_day(date, date) to authenticated;
+revoke all on function public.profit_by_day(date, date), public.profit_by_day_cash(date, date), public.investor_month(date) from public, anon;
+grant execute on function public.profit_by_day(date, date), public.profit_by_day_cash(date, date), public.investor_month(date) to authenticated;
 
 commit;

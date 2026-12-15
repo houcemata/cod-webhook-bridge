@@ -699,7 +699,7 @@ async function moneyInvestor(el){
      const sub=m.status==='not started'?'Starts '+esc(fmtDate(m.from)):(rate+'% of '+(n(m.base)<0?'−':'')+esc(fmt(Math.abs(n(m.base))))+' profit'+(m.loss_not_carried?', loss not carried':'')+(m.missing_days?' <span class="chip warn">'+m.missing_days+' of '+m.days+' days missing</span>':''));
      const amt=m.status==='locked'?m.locked_share:m.share;
      return '<div class="li"><div class="main"><b>'+head+' '+statusChip(m.status)+'</b><span>'+sub+(m.status==='locked'&&n(m.locked_share)!==n(m.share)?', live figure now '+esc(fmt(m.share)):'')+'</span></div><div class="amt num">'+esc(fmt(amt||0))+'</div>'+(m.status==='due (unlocked)'?'<button class="btn small" data-close="'+esc(m.month)+'">Lock</button>':'')+'</div>'}).join(''):'<div class="empty">No months yet.</div>')+'</div>'+
-   '<p class="help" style="margin-top:10px">Profit here is the Finances profit for those days: COD in minus spending, production, confirmatrice pay and Page\'s monthly pay. Noest fees are not subtracted yet. Locking a month adds its share to the investor debt and keeps it fixed.</p>';
+   '<p class="help" style="margin-top:10px">The share uses cash profit for those days: the rise in Noest cash collected minus spending, production, confirmatrice pay and Page\'s monthly pay. Noest fees are not subtracted yet. Locking a month adds its share to the investor debt and keeps it fixed.</p>';
   el.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>busy(b,async()=>{const r=await rpc('close_investor_month',{p_month:b.dataset.close});toast(r.already_closed?'Already locked.':'Locked '+fmt(r.close.share)+' DA.');await loadCore();moneyInvestor(el)}));
 }
 function openMoneyAdd(day){
