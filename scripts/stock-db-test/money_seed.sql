@@ -1,3 +1,5 @@
+-- Page accrues from November so the local screens show one arrived month (30 Nov).
+update public.ws_settings set page_pay_from = '2026-11-01' where id;
 -- Fake money data for local UI checks (runs after seed.sql). Local only.
 \set ON_ERROR_STOP 1
 set role authenticated;

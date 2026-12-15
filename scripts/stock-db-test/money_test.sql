@@ -94,11 +94,12 @@ do $$ declare r jsonb; c0 numeric := test.cash(); d date := public.money_today()
   perform test.ok(test.exp(d, 'other') = 300, 'wail/jouda/confirmatrice pay: not in profit');
   perform public.log_transaction(d, 'employees payment', 1500, null, 'page');
   perform public.log_transaction(d, 'employees payment', 1000, 'weekly', 'zizou');
-  perform test.ok(test.exp(d, 'other') = 2800 and (select count(*) from public.business_transactions where person in ('page','zizou') and bucket = 'other') = 2, 'page/zizou pay: profit other, person stored');
+  perform test.ok(test.exp(d, 'other') = 1300 and (select count(*) from public.business_transactions where person = 'zizou' and bucket = 'other') = 1
+    and test.bal('Page') = (select coalesce(sum(amount), 0) from public.page_accruals()) - 1500, 'page pays her debt (supabase-page-pay.sql); zizou: profit other, person stored');
   r := public.log_transaction(d, 'investor payment', 1000);
   perform test.ok(test.bal('Investor') = 28688 and r->'transaction'->>'bucket' is null, 'investor payment: pays Investor debt, not in profit');
   perform public.log_transaction(d, 'income', 50000, 'cash from noest');
-  perform test.ok((select count(*) from public.daily_expenses where date = d) = 4 and test.exp(d, 'other') = 2800, 'income: not in profit');
+  perform test.ok((select count(*) from public.daily_expenses where date = d) = 4 and test.exp(d, 'other') = 1300, 'income: not in profit');
   perform test.ok(test.cash() = c0 + 50000 - (5000+2000+800+300+3000+10000+2000+2500+5000+1500+1000+1000), 'cash balance moves by every entry booked after the anchor');
 end $$;
 

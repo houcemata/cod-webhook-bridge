@@ -462,6 +462,7 @@ async function openLedger(id){
   sheet(c.name+' ledger','<div class="empty">Loading…</div>');
   const rows=await q(sb.from('debt_ledger').select('*').eq('creditor_id',id).order('date',{ascending:false}).order('id',{ascending:false}).limit(300));
   let auto='';if(c.name==='Confirmatrice'){const a=await q(sb.from('confirmatrice_accruals').select('delivered_orders,amount'));auto='<p class="help" style="margin:-4px 0 12px">Added includes '+esc(fmt(a.reduce((x,r)=>x+r.delivered_orders,0)))+' delivered orders × '+esc(fmt(S.settings?.confirmatrice_rate))+' DA, counted automatically from the CRM.</p>'}
+  else if(c.name==='Page'){const a=await q(sb.rpc('page_accruals',{}));auto='<p class="help" style="margin:-4px 0 12px">'+(a.length?'Added includes '+a.length+(a.length===1?' month':' months')+' of pay, added automatically on each month\'s last day.':pagePay()?'Her '+esc(fmt(pagePay()))+' DA monthly pay is added on the last day of each month.':'No monthly pay set.')+'</p>'}
   $('sheet-body').innerHTML='<div class="totals"><div><span>Opening</span><b class="num">'+esc(fmt(c.opening))+'</b></div><div><span>Added</span><b class="num">'+esc(fmt(c.accrued))+'</b></div><div><span>Paid</span><b class="num">'+esc(fmt(c.paid))+'</b></div><div><span>Balance</span><b class="num owed">'+esc(fmt(c.balance))+'</b></div></div>'+auto+
    (rows.length?'<div class="list">'+rows.map(l=>'<div class="li"><div class="main"><b>'+esc({opening:'Opening balance',accrual:'Added',payment:'Paid'}[l.entry_type])+(l.category&&l.category!==l.entry_type?' <span class="chip">'+esc(l.category)+'</span>':'')+'</b><span>'+esc(fmtDate(l.date))+(l.batch_id?', batch '+esc(l.batch_id):'')+(l.purchase_id?', purchase '+esc(l.purchase_id):'')+(l.note?', '+esc(l.note):'')+'</span></div><div class="amt num '+(l.entry_type==='payment'?'incoming':'')+'" style="font-size:18px">'+(l.entry_type==='payment'?'−':'+')+esc(fmt(l.amount))+'</div></div>').join('')+'</div>':'<div class="empty">No entries yet.</div>');
 }
@@ -491,9 +492,9 @@ async function finProfit(el){
   const flag=r=>[!r.has_snapshot&&'no Noest snapshot',r.baseline&&'first snapshot, no baseline',!r.has_expenses&&'no expenses',r.counter_reset&&'Noest counter reset',r.snapshot_gap_days>1&&'covers '+r.snapshot_gap_days+' days'].filter(Boolean);
   $('p-body').innerHTML='<div class="sec-head"><h2>'+esc(monthLabel(m))+(to<end?' so far':'')+'</h2><p>'+(t.missing?'<span class="chip warn">incomplete: '+t.missing+' of '+rows.length+' days missing</span>':'<span class="chip">every day reported</span>')+'</p></div>'+
    '<div class="totals"><div><span>Net</span><b class="num '+(t.net>=0?'incoming':'owed')+'">'+esc(fmt(Math.round(t.net)))+'</b></div><div><span>COD delivered</span><b class="num">'+esc(fmt(Math.round(t.cod)))+'</b></div><div><span>Spent + production</span><b class="num">'+esc(fmt(Math.round(t.out)))+'</b></div><div><span>Payouts received</span><b class="num">'+esc(fmt(Math.round(t.payouts)))+'</b></div></div>'+
-   '<div class="tbl-wrap"><table><thead><tr><th>Day</th><th>COD in</th><th class="hide-sm">Ads</th><th class="hide-sm">Other spend</th><th class="hide-sm">Production</th><th class="hide-sm">Confirmatrice</th><th class="show-sm">Spent</th><th>Net</th><th class="hide-sm">Orders delivered</th></tr></thead><tbody>'+
-   rows.slice().reverse().map(r=>{const f=flag(r);const miss=dayMissing(r);return '<tr class="'+(miss?'missing':'')+'"><td>'+esc(fmtDate(r.day))+(f.length?'<br><span class="flag">'+esc(f.join(', '))+'</span>':'')+'</td><td class="num">'+(r.cod_in==null?'<span class="flag">missing</span>':esc(fmt(r.cod_in)))+'</td><td class="num hide-sm">'+(r.ads==null?'–':esc(fmt(r.ads)))+'</td><td class="num hide-sm">'+esc(fmt(n(r.expenses)-n(r.ads)))+'</td><td class="num hide-sm">'+esc(fmt(Math.round(n(r.production))))+'</td><td class="num hide-sm">'+esc(fmt(n(r.confirmatrice)))+'</td><td class="num show-sm">'+esc(fmt(Math.round(n(r.money_out))))+'</td><td class="num '+(r.net==null?'':n(r.net)>=0?'incoming':'owed')+'">'+(r.net==null?'–':esc(fmt(Math.round(r.net))))+'</td><td class="num muted hide-sm">'+esc(fmt(r.orders_delivered_value))+'</td></tr>'}).join('')+
-   '</tbody></table></div><p class="help" style="margin-top:10px">COD in is the rise in Noest delivered COD since the previous snapshot, so the first snapshot only sets the baseline. Spending is daily expenses (ads, materials, packaging, shipping, other) plus print and worker debts from that day\'s batches, plus the confirmatrice rate for each order delivered that day. Noest fees are not subtracted. Purchases are not added again. "Orders delivered" is the CRM value of orders marked delivered that day, for cross-checking.</p>';
+   '<div class="tbl-wrap"><table><thead><tr><th>Day</th><th>COD in</th><th class="hide-sm">Ads</th><th class="hide-sm">Other spend</th><th class="hide-sm">Production</th><th class="hide-sm">Confirmatrice</th><th class="hide-sm">Page</th><th class="show-sm">Spent</th><th>Net</th><th class="hide-sm">Orders delivered</th></tr></thead><tbody>'+
+   rows.slice().reverse().map(r=>{const f=flag(r);const miss=dayMissing(r);return '<tr class="'+(miss?'missing':'')+'"><td>'+esc(fmtDate(r.day))+(f.length?'<br><span class="flag">'+esc(f.join(', '))+'</span>':'')+'</td><td class="num">'+(r.cod_in==null?'<span class="flag">missing</span>':esc(fmt(r.cod_in)))+'</td><td class="num hide-sm">'+(r.ads==null?'–':esc(fmt(r.ads)))+'</td><td class="num hide-sm">'+esc(fmt(n(r.expenses)-n(r.ads)))+'</td><td class="num hide-sm">'+esc(fmt(Math.round(n(r.production))))+'</td><td class="num hide-sm">'+esc(fmt(n(r.confirmatrice)))+'</td><td class="num hide-sm">'+esc(fmt(n(r.page)))+'</td><td class="num show-sm">'+esc(fmt(Math.round(n(r.money_out))))+'</td><td class="num '+(r.net==null?'':n(r.net)>=0?'incoming':'owed')+'">'+(r.net==null?'–':esc(fmt(Math.round(r.net))))+'</td><td class="num muted hide-sm">'+esc(fmt(r.orders_delivered_value))+'</td></tr>'}).join('')+
+   '</tbody></table></div><p class="help" style="margin-top:10px">COD in is the rise in Noest delivered COD since the previous snapshot, so the first snapshot only sets the baseline. Spending is daily expenses (ads, materials, packaging, shipping, other) plus print and worker debts from that day\'s batches, plus the confirmatrice rate for each order delivered that day, plus Page\'s monthly pay on the month\'s last day. Noest fees are not subtracted. Purchases are not added again. "Orders delivered" is the CRM value of orders marked delivered that day, for cross-checking.</p>';
 }
 
 function renderSettings(page){
@@ -570,7 +571,8 @@ function addOpening(el){
 
 /* ---------- money: one business cash ledger ---------- */
 const PEOPLE=['confirmatrice','page','jouda','wail','zizou'];
-const DEBT_PEOPLE=['wail','jouda','confirmatrice'];
+const DEBT_PEOPLE=['wail','jouda','confirmatrice','page'];
+const pagePay=()=>{const s=S.settings||{};return s.page_monthly_pay==null||n(s.page_monthly_pay)<=0?null:n(s.page_monthly_pay)};
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const fmtK=v=>{const a=Math.abs(n(v));return a>=1e6?(a/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':a>=1e3?(a/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,'')+'k':String(Math.round(a))};
 const catLabel=k=>(S.cats.find(c=>c.key===k)||{}).proposal?k+' (proposed)':k;
@@ -584,7 +586,7 @@ async function loadMoney(){
 function howCounts(cat,person){
   if(cat==='employees payment'){
     if(!person)return 'Pick who was paid.';
-    return DEBT_PEOPLE.includes(person)?'Pays down the '+cap(person)+' debt. Not in profit: '+(person==='confirmatrice'?'her pay is counted per delivered order':'batches already count their pay')+'.':'Profit: other, saved with '+cap(person)+'.';
+    return DEBT_PEOPLE.includes(person)?'Pays down the '+cap(person)+' debt. Not in profit: '+(person==='confirmatrice'?'her pay is counted per delivered order':person==='page'?(pagePay()?'her '+fmt(pagePay())+' DA monthly pay is counted on each month\'s last day':'no monthly pay is set yet'):'batches already count their pay')+'.':'Profit: other, saved with '+cap(person)+'.';
   }
   return (S.cats.find(c=>c.key===cat)||{}).how||'';
 }
@@ -592,6 +594,7 @@ function legendHtml(open){
   const s=S.settings||{};const rate=fmt(s.confirmatrice_rate??150),inv=Math.round(n(s.investor_rate??0.1)*100);
   const rows=S.cats.map(c=>'<div><dt>'+esc(c.key)+(c.proposal?'<span class="chip warn">proposed</span>':'')+'</dt><dd>'+esc(c.how)+'</dd></div>').join('')+
    '<div><dt>confirmatrice pay</dt><dd>Her debt grows by '+esc(rate)+' DA per order delivered in the CRM after '+esc(s.confirmatrice_accrue_after?dtfmt.format(new Date(s.confirmatrice_accrue_after)):'the start time')+' (earlier ones are in her opening). Profit counts '+esc(rate)+' DA per delivered order from '+esc(fmtDate(s.confirmatrice_profit_from))+'.</dd></div>'+
+   '<div><dt>page pay</dt><dd>'+(pagePay()?'Her debt grows by '+esc(fmt(pagePay()))+' DA on the last day of each month from '+esc(monthLabel((s.page_pay_from||'').slice(0,7)))+'. Profit counts it on that same day.':'No monthly pay set, so nothing is added.')+'</dd></div>'+
    '<div><dt>investor share</dt><dd>'+inv+'% of each month\'s profit after all costs, counted from '+esc(fmtDate(s.investor_from))+'. A losing month owes 0 and the loss is not carried. A month is due once it ends and is locked when closed.</dd></div>';
   return '<details class="legend"'+(open?' open':'')+'><summary>How each category counts</summary><dl>'+rows+'</dl><p class="help" style="margin-top:8px">Income from sales in profit comes from Noest snapshots, so the income category only moves cash.</p></details>';
 }
@@ -678,7 +681,7 @@ async function moneyInvestor(el){
      const sub=m.status==='not started'?'Starts '+esc(fmtDate(m.from)):(rate+'% of '+(n(m.base)<0?'−':'')+esc(fmt(Math.abs(n(m.base))))+' profit'+(m.loss_not_carried?', loss not carried':'')+(m.missing_days?' <span class="chip warn">'+m.missing_days+' of '+m.days+' days missing</span>':''));
      const amt=m.status==='locked'?m.locked_share:m.share;
      return '<div class="li"><div class="main"><b>'+head+' '+statusChip(m.status)+'</b><span>'+sub+(m.status==='locked'&&n(m.locked_share)!==n(m.share)?', live figure now '+esc(fmt(m.share)):'')+'</span></div><div class="amt num">'+esc(fmt(amt||0))+'</div>'+(m.status==='due (unlocked)'?'<button class="btn small" data-close="'+esc(m.month)+'">Lock</button>':'')+'</div>'}).join(''):'<div class="empty">No months yet.</div>')+'</div>'+
-   '<p class="help" style="margin-top:10px">Profit here is the Finances profit for those days: COD in minus spending, production and confirmatrice pay. Noest fees are not subtracted yet. Locking a month adds its share to the investor debt and keeps it fixed.</p>';
+   '<p class="help" style="margin-top:10px">Profit here is the Finances profit for those days: COD in minus spending, production, confirmatrice pay and Page\'s monthly pay. Noest fees are not subtracted yet. Locking a month adds its share to the investor debt and keeps it fixed.</p>';
   el.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>busy(b,async()=>{const r=await rpc('close_investor_month',{p_month:b.dataset.close});toast(r.already_closed?'Already locked.':'Locked '+fmt(r.close.share)+' DA.');await loadCore();moneyInvestor(el)}));
 }
 function openMoneyAdd(day){
