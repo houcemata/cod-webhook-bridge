@@ -480,7 +480,7 @@ function stockStripHtml(){
   const items=STRIP_KEYS.map(k=>S.stock.find(i=>i.key===k)).filter(Boolean);
   if(!items.length)return '';
   return '<section aria-labelledby="strip-h"><div class="sec-head"><h2 id="strip-h">Stock</h2><p>Red = at or under its alert level</p></div><ul class="strip">'+
-   items.map(i=>{const low=n(i.quantity)<=n(i.low_stock_threshold);return '<li class="'+(low?'low':'')+'" data-key="'+esc(i.key)+'"><span>'+esc(keyLabel(i.key))+'</span><b class="num">'+esc(fmt(Math.floor(n(i.quantity))))+'</b><small>'+esc(keyUnit(i.key))+(low?', low':'')+'</small></li>'}).join('')+'</ul></section>';
+   items.map(i=>{const low=n(i.quantity)<=n(i.low_stock_threshold);return '<li class="'+(low?'low':'')+'" data-key="'+esc(i.key)+'"><span>'+esc(keyLabel(i.key))+'</span><b class="num">'+esc(fmt(Math.round(n(i.quantity)*100)/100))+'</b><small>'+esc(keyUnit(i.key))+(low?', low':'')+'</small></li>'}).join('')+'</ul></section>';
 }
 async function renderFinances(page){
   const today=todayISO();
