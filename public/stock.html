@@ -473,13 +473,14 @@ async function finNoest(el){
    '<section><div class="sec-head"><h2>Payouts received</h2><p>'+esc(fmt(pays.reduce((a,p)=>a+n(p.amount),0)))+' DA listed</p></div>'+(pays.length?'<div class="list">'+pays.map(p=>'<div class="li"><div class="main"><b>'+esc(p.payout_id)+'</b><span>'+esc(fmtDate(p.date))+'</span></div><div class="amt num incoming" style="font-size:18px">'+da(p.amount)+'</div></div>').join('')+'</div>':'<div class="surface empty">No payouts yet.</div>')+'</section></div>';
 }
 async function finPipeline(el){
-  el.innerHTML='<div class="surface empty">Counting orders…</div>';
+  el.innerHTML='<div class="surface empty">Loading Noest pipeline…</div>';
   const p=await q(sb.from('finance_pipeline').select('*').maybeSingle());S.pipeline=p;
-  el.innerHTML='<section class="surface hero"><div class="hero-row"><div><div class="lbl">In transit now</div><div class="fig num">'+esc(fmt(p.in_transit_value))+'</div><p class="help">'+esc(fmt(p.in_transit_count))+' orders out with Noest, updated in the last '+esc(p.stale_after_days)+' days</p></div>'+
-   '<div><div class="lbl">Likely to arrive <span class="chip warn">estimate</span></div><div class="fig num incoming">'+esc(fmt(p.estimated_income))+'</div><p class="help">In transit × delivery rate '+esc(pct(p.delivery_rate))+'</p></div></div></section>'+
-   '<div class="sec-head"><h2>How the rate is worked out</h2></div><div class="list"><div class="li"><div class="main"><b>Delivery rate '+esc(pct(p.delivery_rate))+'</b><span>'+esc(fmt(p.delivered))+' delivered out of '+esc(fmt(n(p.delivered)+n(p.returned)))+' orders that finished in the last '+esc(p.window_days)+' days ('+esc(fmt(p.returned))+' returned or not delivered)</span></div></div>'+
-   '<div class="li"><div class="main"><b>Left out: '+esc(fmt(p.stale_count))+' stale orders, '+da(p.stale_value)+'</b><span>Still marked in transit but untouched for over '+esc(p.stale_after_days)+' days. Check them in the CRM.</span></div></div></div>'+
-   '<p class="help" style="margin-top:10px">An estimate, not money owed to you. Statuses counted as in transit: shipping, shipped, attempt 1 to 3, delayed, rescheduled, suspended.</p>';
+  if(!p){el.innerHTML='<div class="surface empty"><b>No Noest pipeline data yet.</b><br>The in-transit estimate appears once the nightly Noest snapshot includes in-transit and delivered/returned numbers.</div>';return}
+  const dash='—',rate=p.delivery_rate==null?dash:pct(p.delivery_rate),done=p.noest_delivered==null||p.noest_returned==null?null:n(p.noest_delivered)+n(p.noest_returned);
+  el.innerHTML='<section class="surface hero"><div class="hero-row"><div><div class="lbl">In transit now</div><div class="fig num">'+(p.in_transit_value==null?dash:esc(fmt(p.in_transit_value)))+'</div><p class="help">'+(p.in_transit_count==null?dash:esc(fmt(p.in_transit_count)))+' orders out with Noest</p></div>'+
+   '<div><div class="lbl">Likely to arrive <span class="chip warn">estimate</span></div><div class="fig num incoming">'+(p.estimated_income==null?dash:esc(fmt(p.estimated_income)))+'</div><p class="help">In transit × delivery rate '+esc(rate)+'</p></div></div></section>'+
+   '<p class="help" style="margin:18px 0 8px">Noest snapshot '+esc(fmtDate(p.snapshot_date))+(p.snapshot_taken_at?', recorded '+esc(dtfmt.format(new Date(p.snapshot_taken_at))):'')+'</p><div class="sec-head" style="margin-top:0"><h2>How the rate is worked out</h2></div><div class="list"><div class="li"><div class="main"><b>Delivery rate '+esc(rate)+'</b><span>'+(done==null?'Noest has not reported delivered and returned counts in this snapshot.':esc(fmt(p.noest_delivered))+' delivered out of '+esc(fmt(done))+' finished parcels ('+esc(fmt(p.noest_returned))+' returned)'+(done===0?'. No finished parcels yet, so no rate.':''))+'</span></div></div></div>'+
+   '<p class="help" style="margin-top:10px">From Noest, not the CRM. An estimate, not money owed to you.</p>';
 }
 async function finProfit(el){
   const m=S.profitMonth;const[from,end]=monthRange(m);const to=end>todayISO()?todayISO():end;

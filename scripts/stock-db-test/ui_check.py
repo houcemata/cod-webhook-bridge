@@ -99,7 +99,7 @@ with sync_playwright() as p:
                 page.click('#sheet-close')
             if sub == 'pipeline':
                 txt = page.inner_text('#fin')
-                check(f'{tag}: pipeline labelled estimate with basis', 'estimate' in txt and 'delivered out of' in txt)
+                check(f'{tag}: pipeline shows the Noest estimate, or says there is no Noest pipeline data yet', ('estimate' in txt and 'delivered out of' in txt and 'Noest snapshot' in txt) or 'No Noest pipeline data yet' in txt, txt[:120])
             if sub == 'profit':
                 txt = page.inner_text('#fin')
                 check(f'{tag}: profit flags missing days and incomplete total', 'incomplete' in txt and 'no Noest snapshot' in txt and 'no expenses' in txt)
