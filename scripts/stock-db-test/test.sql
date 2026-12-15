@@ -226,7 +226,7 @@ do $$ declare r record; begin
               and (select count(*) from public.profit_by_day('2026-11-01', '2026-11-06') where not has_snapshot or not has_expenses) = 3, 'range returns every day, 3 days missing a source');
 end $$;
 
--- 18 pipeline
+-- 18 pipeline (CRM orders are inserted as before; the pipeline must ignore them once supabase-noest-pipeline.sql is applied)
 reset role;
 insert into public.orders (order_id, prix_total, status, updated_at) values
   ('T1', 4000, 'shipping', now()), ('T2', 3000, 'attempt_2', now() - interval '5 days'), ('T3', 9999, 'shipped', now() - interval '60 days'),
@@ -239,8 +239,93 @@ insert into public.order_history (order_id, new_status, changed_at) values
 set role authenticated;
 do $$ declare p record; begin
   select * into p from public.finance_pipeline;
-  perform test.ok(p.in_transit_count = 2 and p.in_transit_value = 7000 and p.stale_count = 1, 'in transit = 2 fresh orders, stale one split out');
-  perform test.ok(p.delivered = 3 and p.returned = 1 and p.delivery_rate = 0.75 and p.estimated_income = 5250, 'rate 3/4 over window; estimate 7000 x 0.75');
-  perform test.ok((select owed_total from public.finance_summary) = (select sum(balance) from public.debt_balances) + 1500, 'summary owed = debts + owed to noest');
+  perform test.ok(not found, 'pipeline is empty while no snapshot has Noest pipeline data (CRM orders ignored)');
+perform test.ok((select owed_total from public.finance_summary) = (select sum(balance) from public.debt_balances) + 1500, 'summary owed = debts + owed to noest');
+end $$;
+reset role;
+
+-- 19 pipeline from Noest (supabase-noest-pipeline.sql)
+reset role;
+do $$ declare p record; s record; debts_before numeric; begin
+  select coalesce(sum(balance), 0) into debts_before from public.debt_balances;
+
+  -- old calls without the new params still work, and leave pipeline columns null
+  perform public.record_noest_snapshot(p_date => '2026-12-16', p_delivered_count => 20, p_cod_delivered => 90000,
+    p_uncollected_total => 1000, p_fees => 100, p_net_to_collect => 900, p_owed_to_noest => 1500);
+  select * into s from public.noest_snapshots where date = '2026-12-16';
+  perform test.ok(s.cod_delivered = 90000 and s.in_transit_count is null and s.in_transit_value is null
+    and s.noest_delivered is null and s.noest_returned is null, 'old call works and leaves pipeline columns null');
+  perform test.ok(not exists (select 1 from public.finance_pipeline), 'snapshots without pipeline data do not fill the pipeline');
+  perform test.ok((select pipeline_estimate from public.finance_summary) is null, 'summary estimate is null with no pipeline data');
+
+  -- positional old-style call (9 args) still resolves
+  perform public.record_noest_snapshot('2026-12-17', 21, 95000, 1000, 100, 900, 1500, '[]'::jsonb, null);
+  perform test.ok((select cod_delivered from public.noest_snapshots where date = '2026-12-17') = 95000, 'old positional 9-arg call still works');
+
+  -- rate maths: 30 delivered, 10 returned = 0.75; 40,000 x 0.75 = 30,000
+  perform public.record_noest_snapshot(p_date => '2026-12-17', p_delivered_count => 21, p_cod_delivered => 95000,
+    p_uncollected_total => 1000, p_fees => 100, p_net_to_collect => 900, p_owed_to_noest => 1500,
+    p_in_transit_count => 12, p_in_transit_value => 40000, p_noest_delivered => 30, p_noest_returned => 10);
+  select * into p from public.finance_pipeline;
+  perform test.ok(p.snapshot_date = '2026-12-17' and p.snapshot_taken_at is not null and p.in_transit_count = 12
+    and p.in_transit_value = 40000 and p.noest_delivered = 30 and p.noest_returned = 10, 'pipeline reads the snapshot with pipeline data');
+  perform test.ok(p.delivery_rate = 0.75 and p.estimated_income = 30000, 'rate 30/(30+10) = 0.75, estimate 40,000 x 0.75 = 30,000');
+  perform test.ok((select pipeline_estimate from public.finance_summary) = 30000
+    and (select coming_in_total from public.finance_summary) = (select net_to_collect from public.finance_summary) + 30000, 'summary uses the Noest estimate');
+
+  -- re-saving the same day the old way keeps the pipeline numbers
+  perform public.record_noest_snapshot('2026-12-17', 22, 96000, 1000, 100, 900, 1500);
+  select * into p from public.finance_pipeline;
+  perform test.ok(p.in_transit_value = 40000 and p.delivery_rate = 0.75
+    and (select cod_delivered from public.noest_snapshots where date = '2026-12-17') = 96000, 'old-style re-save of the same day keeps pipeline numbers');
+
+  -- a newer snapshot without pipeline data does not hide the older one that has it
+  perform public.record_noest_snapshot('2026-12-18', 23, 99000, 1000, 100, 900, 1500);
+  perform test.ok((select snapshot_date from public.finance_pipeline) = '2026-12-17', 'newer snapshot without pipeline data is skipped');
+
+  -- latest snapshot WITH pipeline data wins
+  perform public.record_noest_snapshot(p_date => '2026-12-18', p_delivered_count => 23, p_cod_delivered => 99000,
+    p_uncollected_total => 1000, p_fees => 100, p_net_to_collect => 900,
+    p_in_transit_count => 8, p_in_transit_value => 20000, p_noest_delivered => 9, p_noest_returned => 1);
+  perform public.record_noest_snapshot(p_date => '2026-12-14', p_delivered_count => 5, p_cod_delivered => 50000,
+    p_uncollected_total => 0, p_fees => 0, p_net_to_collect => 0,
+    p_in_transit_count => 99, p_in_transit_value => 99000, p_noest_delivered => 1, p_noest_returned => 9);
+  select * into p from public.finance_pipeline;
+  perform test.ok(p.snapshot_date = '2026-12-18' and p.in_transit_count = 8 and p.delivery_rate = 0.9 and p.estimated_income = 18000,
+    'latest snapshot with pipeline data wins, even if an older day is saved later');
+  perform test.ok((select count(*) from public.finance_pipeline) = 1, 'pipeline returns at most one row');
+
+  -- 0 delivered and 0 returned: rate and estimate are null, not an error
+  perform public.record_noest_snapshot(p_date => '2026-12-19', p_delivered_count => 0, p_cod_delivered => 99000,
+    p_uncollected_total => 0, p_fees => 0, p_net_to_collect => 0,
+    p_in_transit_count => 3, p_in_transit_value => 9000, p_noest_delivered => 0, p_noest_returned => 0);
+  select * into p from public.finance_pipeline;
+  perform test.ok(p.snapshot_date = '2026-12-19' and p.delivery_rate is null and p.estimated_income is null, '0 delivered and 0 returned gives null rate, no divide-by-zero');
+
+  -- partial data: counts missing -> rate null
+  perform public.record_noest_snapshot(p_date => '2026-12-20', p_delivered_count => 0, p_cod_delivered => 99000,
+    p_uncollected_total => 0, p_fees => 0, p_net_to_collect => 0, p_in_transit_count => 3, p_in_transit_value => 9000);
+  select * into p from public.finance_pipeline;
+  perform test.ok(p.snapshot_date = '2026-12-20' and p.in_transit_value = 9000 and p.delivery_rate is null and p.estimated_income is null,
+    'pipeline data without delivered/returned counts gives null rate');
+
+  perform test.raises($q$select public.record_noest_snapshot(p_date => '2026-12-21', p_delivered_count => 0, p_cod_delivered => 0,
+    p_uncollected_total => 0, p_fees => 0, p_net_to_collect => 0, p_in_transit_count => -1)$q$, 'negative pipeline number refused');
+  perform test.ok((select coalesce(sum(balance), 0) from public.debt_balances) = debts_before, 'pipeline snapshots leave debt balances alone');
+end $$;
+
+-- access: operator and anon cannot read the pipeline or call the snapshot function
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000b002","role":"authenticated"}', false);
+do $$ begin
+  perform test.ok(not exists (select 1 from public.finance_pipeline), 'operator sees no pipeline rows (RLS)');
+  perform test.raises($q$select public.record_noest_snapshot(p_date => '2026-12-22', p_delivered_count => 0, p_cod_delivered => 0,
+    p_uncollected_total => 0, p_fees => 0, p_net_to_collect => 0, p_in_transit_count => 1)$q$, 'operator cannot record a snapshot');
+end $$;
+reset role;
+set role anon;
+do $$ begin
+  perform test.raises('select * from public.finance_pipeline', 'anon cannot read the pipeline', '42501');
+  perform test.raises($q$select public.record_noest_snapshot('2026-12-22', 0, 0, 0, 0, 0)$q$, 'anon cannot record a snapshot', '42501');
 end $$;
 reset role;
