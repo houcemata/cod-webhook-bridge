@@ -188,6 +188,11 @@ dialog::backdrop{background:rgba(5,9,18,.7)}
 .hero{grid-template-columns:minmax(0,1fr)}
 @media (max-width:760px){.hero dl{grid-template-columns:1fr}}
 
+/* debts split by pay day */
+.due-group .sec-head:first-child{margin-top:18px}
+.due-group+.due-group .sec-head{margin-top:22px}
+.due-group .sec-head p b{font-size:16px;font-weight:700}
+
 /* money */
 .bottom-nav .tab{font-size:12px;padding:10px 0}
 .cash{display:grid;gap:10px}
@@ -434,9 +439,22 @@ async function renderFinances(page){
   const el=$('fin');
   try{({debts:finDebts,noest:finNoest,pipeline:finPipeline,profit:finProfit}[S.fin])(el)}catch(e){toast(e.message,true)}
 }
-function finDebts(el){
+const WDAY=['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const isoDow=d=>new Date(d+'T00:00:00Z').getUTCDay()||7;
+const schedLabel=r=>r.pay_schedule==='weekly'?'Every '+WDAY[r.pay_weekday]:r.pay_schedule==='biweekly'?'Every other '+WDAY[isoDow(r.pay_anchor)]:r.pay_schedule==='month_end'?'Month end':'No set pay day';
+const dueWhen=r=>r.next_due_date==null?'':r.days_until===0?'today':r.days_until===1?'tomorrow':fmtDate(r.next_due_date)+', in '+r.days_until+' days';
+function dueGroupHtml(title,rows,empty){
+  const tot=rows.reduce((a,r)=>a+n(r.balance),0);
+  return '<section class="due-group"><div class="sec-head"><h2>'+esc(title)+'</h2><p class="num"><b class="'+(tot>0?'owed':'muted')+'">'+da(tot)+'</b></p></div>'+
+   (rows.length?'<div class="list">'+rows.map(r=>'<button class="li" data-cred="'+r.creditor_id+'"><div class="main"><b>'+esc(r.name)+(r.days_until===0?' <span class="chip warn">due today</span>':'')+'</b><span>'+esc(schedLabel(r))+(r.next_due_date?', next '+esc(dueWhen(r)):'')+'</span></div><div class="amt num '+(n(r.balance)>0?'owed':n(r.balance)<0?'incoming':'muted')+'">'+da(r.balance)+'</div></button>').join('')+'</div>':'<div class="list"><div class="empty">'+esc(empty)+'</div></div>')+'</section>';
+}
+async function finDebts(el){
   const tot=S.balances.reduce((a,b)=>({o:a.o+n(b.opening),a:a.a+n(b.accrued),p:a.p+n(b.paid),b:a.b+n(b.balance)}),{o:0,a:0,p:0,b:0});
-  el.innerHTML='<div class="totals"><div><span>Owed now</span><b class="num owed">'+esc(fmt(Math.round(tot.b)))+'</b></div><div><span>Opening</span><b class="num">'+esc(fmt(Math.round(tot.o)))+'</b></div><div><span>Added</span><b class="num">'+esc(fmt(Math.round(tot.a)))+'</b></div><div><span>Paid</span><b class="num">'+esc(fmt(Math.round(tot.p)))+'</b></div></div>'+debtsListHtml(S.balances,true)+'<p class="help" style="margin-top:10px">Balance = opening + added − paid, over every entry. Tap a creditor for its ledger.</p>';
+  el.innerHTML='<div class="totals"><div><span>Owed now</span><b class="num owed">'+esc(fmt(Math.round(tot.b)))+'</b></div><div><span>Opening</span><b class="num">'+esc(fmt(Math.round(tot.o)))+'</b></div><div><span>Added</span><b class="num">'+esc(fmt(Math.round(tot.a)))+'</b></div><div><span>Paid</span><b class="num">'+esc(fmt(Math.round(tot.p)))+'</b></div></div><div id="due-split"><div class="surface empty">Loading pay days…</div></div><p class="help" style="margin-top:10px">Due now = the next pay day is within 7 days. Balance = opening + added − paid, over every entry. Tap a creditor for its ledger.</p>';
+  let rows;
+  try{rows=await rpc('debts_due',{})}catch(e){if(S.tab!=='finances'||S.fin!=='debts')return;$('due-split').innerHTML=debtsListHtml(S.balances,true);toast('Pay days unavailable: '+(e.message||e),true);rows=null}
+  if(S.tab!=='finances'||S.fin!=='debts')return;
+  if(rows)$('due-split').innerHTML=dueGroupHtml('Due now / this week',rows.filter(r=>r.bucket==='due'),'Nothing due in the next 7 days.')+dueGroupHtml('Later',rows.filter(r=>r.bucket!=='due'),'Nothing else owed.');
   el.querySelectorAll('[data-cred]').forEach(b=>b.onclick=()=>openLedger(b.dataset.cred));
 }
 async function openLedger(id){
@@ -554,7 +572,7 @@ const PEOPLE=['confirmatrice','page','jouda','wail','zizou'];
 const DEBT_PEOPLE=['wail','jouda','confirmatrice'];
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const fmtK=v=>{const a=Math.abs(n(v));return a>=1e6?(a/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':a>=1e3?(a/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,'')+'k':String(Math.round(a))};
-const catLabel=k=>k==='investor payment'?'investor payment (proposed)':k;
+const catLabel=k=>(S.cats.find(c=>c.key===k)||{}).proposal?k+' (proposed)':k;
 const signed=t=>t.kind==='income'?n(t.amount):-n(t.amount);
 const dtfmt=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Algiers'});
 function isoAdd(d,k){const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+k);return x.toISOString().slice(0,10)}

@@ -92,7 +92,7 @@ with sync_playwright() as p:
         check(f'{tag}: cash card = money_cash balance', fig == str(round(float(cash['balance']))), (fig, cash['balance']))
         check(f'{tag}: calendar has 31 December days', page.locator('#m-cal button.day').count() == 31)
         txt = page.inner_text('.legend')
-        check(f'{tag}: legend explains every category', all(k in txt for k in ['usdt', 'mdf', 'carton', 'misc', 'autocollant', 'print payment', 'employees payment', 'investor payment', 'income', 'confirmatrice pay', 'investor share']) and 'proposed' in txt)
+        check(f'{tag}: legend explains every category', all(k in txt for k in ['usdt', 'mdf', 'carton', 'misc', 'autocollant', 'print payment', 'employees payment', 'investor payment', 'income', 'confirmatrice pay', 'investor share']) and 'proposed' not in txt)
         no_overflow('money days')
         full('2-money-days')
         page.click('#m-cal [data-day="2026-12-15"]'); page.wait_for_selector('#sheet-body .li')
