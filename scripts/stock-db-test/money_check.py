@@ -46,11 +46,11 @@ def rest(page, path):
 OVERFLOW_JS = """() => {
   const bad = [];
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('page ' + document.documentElement.scrollWidth);
-  for (const el of document.querySelectorAll('#page *, #sheet *, .bottom-nav *')) {
+  for (const el of document.querySelectorAll('#page *, #sheet *, .top *')) {
     const r = el.getBoundingClientRect(); if (!r.width || getComputedStyle(el).position === 'fixed') continue;
     if (el.scrollWidth > el.clientWidth + 1 && !['auto','scroll'].includes(getComputedStyle(el).overflowX) && getComputedStyle(el).overflow !== 'hidden' && el.clientWidth > 0) bad.push((el.className || el.tagName) + ' ' + el.scrollWidth + '>' + el.clientWidth);
   }
-  for (const t of document.querySelectorAll('.bottom-nav .tab, .seg button, .totals b, .totals span, .day span, .cash .fig')) {
+  for (const t of document.querySelectorAll('.tabs .tab, .seg button, .fin-card .fig, .strip li b, .owe-head .num, .totals b, .totals span, .day span, .cash .fig')) {
     const rg = document.createRange(); rg.selectNodeContents(t); const tops = new Set([...rg.getClientRects()].map(r => Math.round(r.top)));
     if (t.offsetParent && tops.size > 1) bad.push('wraps: ' + t.textContent.trim().slice(0, 30));
   }
@@ -70,10 +70,10 @@ with sync_playwright() as p:
         shot = tag != 'small'
         def full(name):
             if not shot: return
-            page.add_style_tag(content='.bottom-nav{position:static!important}.toast{display:none!important}')
+            page.add_style_tag(content='.toast{display:none!important}')
             page.screenshot(path=f'{SHOTS}/{tag}-{name}.png', full_page=True)
         def tab(name):
-            sel = ('#bottom-tabs' if width < 761 else '#top-tabs') + f' [data-tab="{name}"]'
+            sel = f'#top-tabs [data-tab="{name}"]'
             page.click(sel); page.wait_for_load_state('networkidle'); page.wait_for_timeout(250)
         def seg(v):
             page.click(f'[data-seg="money"][data-v="{v}"]'); page.wait_for_load_state('networkidle'); page.wait_for_timeout(300)
@@ -146,9 +146,8 @@ with sync_playwright() as p:
         if tag == 'desktop':
             page.click('[data-madd]'); page.wait_for_selector('#ma-cat'); page.select_option('#ma-cat', 'employees payment'); page.select_option('#ma-person', 'confirmatrice')
             page.screenshot(path=f'{SHOTS}/{tag}-4-add-employees-payment.png'); page.click('#sheet-close')
-            tab('finances'); page.click('[data-seg="fin"][data-v="profit"]'); page.wait_for_selector('#p-body table')
-            check(f'{tag}: profit table has a confirmatrice column', 'Confirmatrice' in page.inner_text('#p-body thead'))
-            full('9-profit')
+            tab('finances'); page.wait_for_selector('#f-profit .help')
+            check(f'{tag}: finances shows today\'s profit card', 'Delivered after Noest fees' in page.inner_text('#f-profit'))
         check(f'{tag}: no console errors', not errors, errors)
         check(f'{tag}: no request escaped to live', not log['stray'], log['stray'])
         ctx.close()

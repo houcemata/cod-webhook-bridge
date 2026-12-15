@@ -61,13 +61,9 @@ a{color:inherit}
 .icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .add-btn{border:0;background:var(--paper);color:var(--ink);font-weight:750;border-radius:999px;padding:9px 16px;display:inline-flex;gap:6px;align-items:center}
 .add-btn[aria-selected=true]{background:var(--cyan)}
-main.page{max-width:1120px;margin:auto;padding:18px 16px 110px}
-.bottom-nav{display:none}
+main.page{max-width:1120px;margin:auto;padding:18px 16px max(40px,env(safe-area-inset-bottom))}
 @media (max-width:760px){
-  .top .tabs{display:none}
-  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink2);border-top:1px solid var(--rule);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
-  .bottom-nav .tab{flex:1;padding:10px 2px;font-size:13px;border-radius:var(--r-md)}
-  main.page{padding:14px 12px 100px}
+  main.page{padding:14px 12px max(32px,env(safe-area-inset-bottom))}
   .brand small{display:none}
   .hero dl{grid-template-columns:1fr}
   .hide-sm{display:none}
@@ -180,7 +176,7 @@ dialog{overscroll-behavior:contain;margin:auto auto 0;width:min(620px,100%);max-
 dialog::backdrop{background:rgba(5,9,18,.7)}
 .sheet-head{position:sticky;top:0;background:var(--ink2);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--rule)}
 .sheet-body{padding:14px 16px 20px;overflow:auto}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:60;background:var(--paper);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:650;max-width:calc(100% - 24px);text-align:center}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--paper);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:650;max-width:calc(100% - 24px);text-align:center}
 .toast.bad{background:var(--magenta);color:#fff}
 @media(prefers-reduced-motion:no-preference){.scale i{transition:width .5s ease}}
 
@@ -188,13 +184,41 @@ dialog::backdrop{background:rgba(5,9,18,.7)}
 .hero{grid-template-columns:minmax(0,1fr)}
 @media (max-width:760px){.hero dl{grid-template-columns:1fr}}
 
-/* debts split by pay day */
-.due-group .sec-head:first-child{margin-top:18px}
-.due-group+.due-group .sec-head{margin-top:22px}
-.due-group .sec-head p b{font-size:16px;font-weight:700}
+/* finances: four numbers + stock strip */
+.fin4{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:761px){.fin4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fin-card{display:grid;gap:8px;align-content:start}
+.fin-card h3{font-size:15px;font-weight:650;color:var(--mute)}
+.fin-card .fig{font-size:clamp(30px,9vw,44px);font-weight:750;line-height:1.05;letter-spacing:-.03em;overflow-wrap:anywhere}
+.kv{display:grid;gap:0;font-size:14px}
+.kv div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--rule)}
+.kv dt{color:var(--mute);min-width:0}.kv dd{font-weight:700;white-space:nowrap}
+.owe-line{border-top:1px solid var(--rule);padding-top:10px;display:grid;gap:4px}
+.owe-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
+.owe-head .num{white-space:nowrap;flex:none}
+.owe-line ul{list-style:none;padding:0;margin:0}
+.owe-line li button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;color:var(--paper);padding:7px 0;min-height:36px;font-size:14px;text-align:left}
+.owe-line li button span:first-child{min-width:0}
+.owe-line li button .num{white-space:nowrap}
+.owe-line li button:hover span:first-child{text-decoration:underline}
+.strip{list-style:none;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.strip li{background:var(--ink2);border-radius:var(--r-md);padding:10px 12px;display:grid;gap:2px;border:1px solid transparent}
+.strip li span{font-size:13px;color:var(--mute)}
+.strip li b{font-size:22px;font-weight:700}
+.strip li small{font-size:12px;color:var(--mute)}
+.strip li.low{border-color:var(--magenta);background:color-mix(in srgb,var(--magenta) 14%,var(--ink2))}
+.strip li.low b,.strip li.low small{color:var(--magenta)}
+
+/* main nav: one pill row under the header, scrolls sideways on narrow phones */
+.nav-row{max-width:1120px;margin:auto;padding:0 16px 10px}
+.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .tab{flex:none;padding:8px 14px;white-space:nowrap}
+.tabs .tab[aria-selected=true]{background:var(--paper);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+@media(max-width:760px){.nav-row{padding:0 12px 8px}}
 
 /* money */
-.bottom-nav .tab{font-size:12px;padding:10px 0}
 .cash{display:grid;gap:10px}
 .cash-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .cash .fig{font-size:clamp(34px,9vw,60px);font-weight:750;line-height:1;letter-spacing:-.03em}
@@ -242,15 +266,14 @@ dialog::backdrop{background:rgba(5,9,18,.7)}
   <header class="top">
     <div class="top-in">
       <h1 class="brand wide"><span translate="no">ARCO</span> <small id="user-chip">workshop</small></h1>
-      <nav class="tabs" aria-label="Sections" id="top-tabs"></nav>
       <button class="add-btn" data-tab="add" aria-selected="false"><span aria-hidden="true">+</span> Add</button>
       <button class="icon-btn" id="refresh-btn" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.8 4L21 14"/><path d="M21 20v-6h-6"/></svg></button>
       <button class="icon-btn" id="push-btn" title="Turn on stock alerts" aria-label="Turn on stock alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
       <button class="icon-btn" id="logout-btn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
     </div>
+    <div class="nav-row"><nav class="seg tabs" role="tablist" aria-label="Sections" id="top-tabs"></nav></div>
   </header>
   <main class="page" id="page" tabindex="-1"></main>
-  <nav class="bottom-nav" aria-label="Sections" id="bottom-tabs"></nav>
 </div>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
@@ -269,7 +292,6 @@ const nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
 const n=v=>Number(v||0);
 const fmt=v=>nf.format(n(v));
 const da=v=>esc(fmt(Math.round(n(v))))+' DA';
-const pct=v=>(n(v)*100).toFixed(1)+'%';
 const dfmt=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const fmtDate=d=>d?dfmt.format(new Date(d+'T00:00:00Z')):'';
 function todayISO(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Algiers'}).format(new Date())}
@@ -282,7 +304,7 @@ const keyLabel=k=>(KEYS.find(x=>x[0]===k)||[k,k])[1];
 const keyUnit=k=>(KEYS.find(x=>x[0]===k)||[k,k,''])[2];
 const TABS=[['overview','Overview'],['money','Money'],['batches','Batches'],['stock','Stock'],['finances','Finances'],['settings','Settings']];
 
-const S={tab:'overview',fin:'debts',money:'days',mMonth:monthISO(),mCat:'',cats:[],cash:null,add:'batch',month:monthISO(),worker:'all',profitMonth:monthISO(),settings:null,stock:[],balances:[],summary:null,pipeline:null,snapshot:null};
+const S={tab:'overview',money:'days',mMonth:monthISO(),mCat:'',cats:[],cash:null,add:'batch',month:monthISO(),worker:'all',settings:null,stock:[],balances:[],summary:null,pipeline:null,snapshot:null};
 let toastT;
 function toast(msg,bad=false){const t=$('toast');t.textContent=msg;t.className='toast'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast hidden',3200)}
 async function q(p){const{data,error}=await p;if(error)throw error;return data}
@@ -302,19 +324,20 @@ async function boot(){
 }
 function start(user){
   $('app').classList.remove('hidden');$('user-chip').textContent=user.email;
-  const tabsHtml=TABS.map(([id,l])=>'<button class="tab" data-tab="'+id+'" role="tab" aria-selected="false">'+l+'</button>').join('');
-  $('top-tabs').innerHTML=tabsHtml;$('bottom-tabs').innerHTML=tabsHtml;
+  const tabsHtml=TABS.map(([id,l])=>'<button class="tab" data-tab="'+id+'" role="tab" aria-selected="false" aria-controls="page" tabindex="-1">'+l+'</button>').join('');
+  $('top-tabs').innerHTML=tabsHtml;
+  $('top-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const t=[...$('top-tabs').querySelectorAll('[role=tab]')],i=t.indexOf(document.activeElement);const k=e.key==='Home'?0:e.key==='End'?t.length-1:(i+(e.key==='ArrowRight'?1:-1)+t.length)%t.length;e.preventDefault();t[k].focus();t[k].click()});
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
   $('refresh-btn').onclick=()=>loadCore().then(render);
   $('logout-btn').onclick=()=>sb.auth.signOut().then(()=>location.reload());
   $('push-btn').onclick=enablePush;
   $('sheet-close').onclick=()=>$('sheet').close();
   $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close()});
-  const[h,sub]=location.hash.slice(1).split('/');if([...TABS.map(t=>t[0]),'add'].includes(h))S.tab=h;if(h==='finances'&&['debts','noest','pipeline','profit'].includes(sub))S.fin=sub;if(h==='add'&&ADD.some(a=>a[0]===sub))S.add=sub;if(h==='money'&&['days','list','budget','investor'].includes(sub))S.money=sub;
+  const[h,sub]=location.hash.slice(1).split('/');if([...TABS.map(t=>t[0]),'add'].includes(h))S.tab=h;if(h==='add'&&ADD.some(a=>a[0]===sub))S.add=sub;if(h==='money'&&['days','list','budget','investor'].includes(sub))S.money=sub;
   loadCore().then(()=>{render();checkAlerts()});
 }
 function go(tab){S.tab=tab;syncHash();render();window.scrollTo(0,0)}
-function syncHash(){history.replaceState(null,'','#'+S.tab+(S.tab==='finances'?'/'+S.fin:S.tab==='add'?'/'+S.add:S.tab==='money'?'/'+S.money:''))}
+function syncHash(){history.replaceState(null,'','#'+S.tab+(S.tab==='add'?'/'+S.add:S.tab==='money'?'/'+S.money:''))}
 
 /* ---------- data ---------- */
 async function loadCore(){
@@ -334,6 +357,8 @@ const lowItems=()=>S.stock.filter(i=>n(i.quantity)<=n(i.low_stock_threshold));
 /* ---------- render ---------- */
 function render(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  document.querySelectorAll('#top-tabs [role=tab]').forEach(b=>b.tabIndex=b.dataset.tab===S.tab||(S.tab==='add'&&b.dataset.tab==='overview')?0:-1);
+  document.querySelector('#top-tabs [aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
   const page=$('page');
   ({overview:renderOverview,money:renderMoney,batches:renderBatches,stock:renderStock,finances:renderFinances,settings:renderSettings,add:renderAdd}[S.tab]||renderOverview)(page);
 }
@@ -433,29 +458,53 @@ function openAdjust(key){
 }
 function sheet(title,body){$('sheet-title').textContent=title;$('sheet-body').innerHTML=body;$('sheet').showModal()}
 
-async function renderFinances(page){
-  page.innerHTML='<div class="bar">'+seg('fin',[['debts','Debts'],['noest','Noest'],['pipeline','Pipeline'],['profit','Profit']],S.fin)+'</div><div id="fin"></div>';
-  bindSeg(page,'fin',v=>{S.fin=v;syncHash();renderFinances(page)});
-  const el=$('fin');
-  try{({debts:finDebts,noest:finNoest,pipeline:finPipeline,profit:finProfit}[S.fin])(el)}catch(e){toast(e.message,true)}
-}
-const WDAY=['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const isoDow=d=>new Date(d+'T00:00:00Z').getUTCDay()||7;
-const schedLabel=r=>r.pay_schedule==='weekly'?'Every '+WDAY[r.pay_weekday]:r.pay_schedule==='biweekly'?'Every other '+WDAY[isoDow(r.pay_anchor)]:r.pay_schedule==='month_end'?'Month end':'No set pay day';
-const dueWhen=r=>r.next_due_date==null?'':r.days_until===0?'today':r.days_until===1?'tomorrow':fmtDate(r.next_due_date)+', in '+r.days_until+' days';
-function dueGroupHtml(title,rows,empty){
+const STRIP_KEYS=['board_m','board_l','board_xl','board_xxl','autocollant','scotch'];
+const shortDate=d=>new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
+const signedDa=v=>(n(v)<0?'−':'')+esc(fmt(Math.abs(Math.round(n(v)))));
+function oweLineHtml(title,rows){
   const tot=rows.reduce((a,r)=>a+n(r.balance),0);
-  return '<section class="due-group"><div class="sec-head"><h2>'+esc(title)+'</h2><p class="num"><b class="'+(tot>0?'owed':'muted')+'">'+da(tot)+'</b></p></div>'+
-   (rows.length?'<div class="list">'+rows.map(r=>'<button class="li" data-cred="'+r.creditor_id+'"><div class="main"><b>'+esc(r.name)+(r.days_until===0?' <span class="chip warn">due today</span>':'')+'</b><span>'+esc(schedLabel(r))+(r.next_due_date?', next '+esc(dueWhen(r)):'')+'</span></div><div class="amt num '+(n(r.balance)>0?'owed':n(r.balance)<0?'incoming':'muted')+'">'+da(r.balance)+'</div></button>').join('')+'</div>':'<div class="list"><div class="empty">'+esc(empty)+'</div></div>')+'</section>';
+  return '<div class="owe-line"><div class="owe-head"><b class="owe-title">'+esc(title)+'</b><b class="num '+(tot>0?'owed':'muted')+'">'+da(tot)+'</b></div><ul>'+
+   rows.map(r=>'<li><button type="button" data-cred="'+r.creditor_id+'"><span>'+esc(r.name)+(r.date_note?' <small class="muted">'+esc(r.date_note)+'</small>':'')+'</span><span class="num">'+da(r.balance)+'</span></button></li>').join('')+'</ul></div>';
 }
-async function finDebts(el){
-  const tot=S.balances.reduce((a,b)=>({o:a.o+n(b.opening),a:a.a+n(b.accrued),p:a.p+n(b.paid),b:a.b+n(b.balance)}),{o:0,a:0,p:0,b:0});
-  el.innerHTML='<div class="totals"><div><span>Owed now</span><b class="num owed">'+esc(fmt(Math.round(tot.b)))+'</b></div><div><span>Opening</span><b class="num">'+esc(fmt(Math.round(tot.o)))+'</b></div><div><span>Added</span><b class="num">'+esc(fmt(Math.round(tot.a)))+'</b></div><div><span>Paid</span><b class="num">'+esc(fmt(Math.round(tot.p)))+'</b></div></div><div id="due-split"><div class="surface empty">Loading pay days…</div></div><p class="help" style="margin-top:10px">Due now = the next pay day is within 7 days. Balance = opening + added − paid, over every entry. Tap a creditor for its ledger.</p>';
-  let rows;
-  try{rows=await rpc('debts_due',{})}catch(e){if(S.tab!=='finances'||S.fin!=='debts')return;$('due-split').innerHTML=debtsListHtml(S.balances,true);toast('Pay days unavailable: '+(e.message||e),true);rows=null}
-  if(S.tab!=='finances'||S.fin!=='debts')return;
-  if(rows)$('due-split').innerHTML=dueGroupHtml('Due now / this week',rows.filter(r=>r.bucket==='due'),'Nothing due in the next 7 days.')+dueGroupHtml('Later',rows.filter(r=>r.bucket!=='due'),'Nothing else owed.');
-  el.querySelectorAll('[data-cred]').forEach(b=>b.onclick=()=>openLedger(b.dataset.cred));
+function iOweHtml(rows){
+  const thu=rows.filter(r=>r.pay_schedule==='weekly'||r.pay_schedule==='biweekly'),me=rows.filter(r=>r.pay_schedule==='month_end'),other=rows.filter(r=>!r.pay_schedule&&n(r.balance)!==0);
+  const first=thu.map(r=>r.next_due_date).sort()[0];
+  thu.forEach(r=>{r.date_note=r.next_due_date!==first?shortDate(r.next_due_date):''});
+  const total=[...thu,...me,...other].reduce((a,r)=>a+n(r.balance),0);
+  return '<p class="fig num owed">'+da(total)+'</p>'+
+   (thu.length?oweLineHtml('Due '+(first?shortDate(first):'Thursday'),thu):'')+
+   (me.length?oweLineHtml('Due at month end'+(me[0].next_due_date?', '+fmtDate(me[0].next_due_date):''),me):'')+
+   (other.length?oweLineHtml('No set day',other):'');
+}
+function stockStripHtml(){
+  const items=STRIP_KEYS.map(k=>S.stock.find(i=>i.key===k)).filter(Boolean);
+  if(!items.length)return '';
+  return '<section aria-labelledby="strip-h"><div class="sec-head"><h2 id="strip-h">Stock</h2><p>Red = at or under its alert level</p></div><ul class="strip">'+
+   items.map(i=>{const low=n(i.quantity)<=n(i.low_stock_threshold);return '<li class="'+(low?'low':'')+'" data-key="'+esc(i.key)+'"><span>'+esc(keyLabel(i.key))+'</span><b class="num">'+esc(fmt(Math.floor(n(i.quantity))))+'</b><small>'+esc(keyUnit(i.key))+(low?', low':'')+'</small></li>'}).join('')+'</ul></section>';
+}
+async function renderFinances(page){
+  const today=todayISO();
+  page.innerHTML='<div class="sec-head"><h2>Finances</h2><p>'+esc(fmtDate(today))+'</p></div><div class="fin4">'+
+   ['cash','profit','noest','owe'].map(k=>'<section class="surface fin-card" id="f-'+k+'" aria-live="polite"><h3>'+{cash:'Cash at hand',profit:'Today\'s profit',noest:'Coming from Noest',owe:'I owe'}[k]+'</h3><p class="fig num muted">…</p></section>').join('')+
+   '</div>'+stockStripHtml();
+  const put=(k,h)=>{if(S.tab==='finances'&&$('f-'+k))$('f-'+k).innerHTML='<h3>'+$('f-'+k).querySelector('h3').textContent+'</h3>'+h};
+  const fail=(k,e)=>put(k,'<p class="fig num muted">—</p><p class="help">Could not load: '+esc(e.message||e)+'</p>');
+  q(sb.from('money_cash').select('balance,anchor_at').maybeSingle()).then(c=>put('cash',c&&c.balance!=null?'<p class="fig num">'+da(c.balance)+'</p><p class="help">Business cash, same as the Money tab.</p>':'<p class="fig num muted">—</p><p class="help">No starting balance set in Money yet.</p>')).catch(e=>fail('cash',e));
+  rpc('profit_by_day',{p_from:today,p_to:today}).then(rows=>{
+    const costs=n((rows[0]||{}).money_out),sn=S.snapshot,costLine='Costs so far today: '+da(costs)+'.';
+    if(!sn||!('delivered_net' in sn))return put('profit','<p class="fig num muted">—</p><p class="help">Waiting for the profit fix (delivered after Noest fees). '+costLine+'</p>');
+    if(sn.date!==today||sn.delivered_net==null)return put('profit','<p class="fig num muted">—</p><p class="help">Shows after tonight\'s Noest snapshot. '+costLine+'</p>');
+    const net=n(sn.delivered_net)-costs;
+    put('profit','<p class="fig num '+(net>=0?'incoming':'owed')+'">'+(net>=0?'+':'')+signedDa(net)+' DA</p><p class="help">Delivered after Noest fees '+da(sn.delivered_net)+' minus costs '+da(costs)+'. Earned, not cash yet.</p>');
+  }).catch(e=>fail('profit',e));
+  q(sb.from('finance_pipeline').select('*').maybeSingle()).then(p=>{
+    const s=S.snapshot,unc=s?n(s.uncollected_total):null,uc=s?.raw?.uncollected_count;
+    put('noest',(s?'<p class="fig num incoming">'+da(unc)+'</p><p class="help">Delivered, not collected yet'+(uc!=null?' ('+esc(fmt(uc))+' parcels)':'')+'.</p>':'<p class="fig num muted">—</p><p class="help">No Noest snapshot yet.</p>')+
+     '<dl class="kv"><div><dt>In transit'+(p?.in_transit_count!=null?', '+esc(fmt(p.in_transit_count))+' parcels':'')+'</dt><dd class="num">'+(p?.in_transit_value!=null?da(p.in_transit_value):'—')+'</dd></div>'+
+     '<div><dt>Likely to arrive <span class="chip warn">estimate</span></dt><dd class="num">'+(p?.estimated_income!=null?da(p.estimated_income):'—')+'</dd></div></dl>'+
+     (s?'<p class="help">Noest numbers from '+esc(fmtDate(s.date))+'.</p>':''));
+  }).catch(e=>fail('noest',e));
+  rpc('debts_due',{}).then(rows=>{put('owe',iOweHtml(rows));$('f-owe').querySelectorAll('[data-cred]').forEach(b=>b.onclick=()=>openLedger(b.dataset.cred))}).catch(e=>fail('owe',e));
 }
 async function openLedger(id){
   const c=S.balances.find(b=>String(b.creditor_id)===String(id));
@@ -466,37 +515,6 @@ async function openLedger(id){
   $('sheet-body').innerHTML='<div class="totals"><div><span>Opening</span><b class="num">'+esc(fmt(c.opening))+'</b></div><div><span>Added</span><b class="num">'+esc(fmt(c.accrued))+'</b></div><div><span>Paid</span><b class="num">'+esc(fmt(c.paid))+'</b></div><div><span>Balance</span><b class="num owed">'+esc(fmt(c.balance))+'</b></div></div>'+auto+
    (rows.length?'<div class="list">'+rows.map(l=>'<div class="li"><div class="main"><b>'+esc({opening:'Opening balance',accrual:'Added',payment:'Paid'}[l.entry_type])+(l.category&&l.category!==l.entry_type?' <span class="chip">'+esc(l.category)+'</span>':'')+'</b><span>'+esc(fmtDate(l.date))+(l.batch_id?', batch '+esc(l.batch_id):'')+(l.purchase_id?', purchase '+esc(l.purchase_id):'')+(l.note?', '+esc(l.note):'')+'</span></div><div class="amt num '+(l.entry_type==='payment'?'incoming':'')+'" style="font-size:18px">'+(l.entry_type==='payment'?'−':'+')+esc(fmt(l.amount))+'</div></div>').join('')+'</div>':'<div class="empty">No entries yet.</div>');
 }
-async function finNoest(el){
-  const[snaps,pays]=await Promise.all([q(sb.from('noest_snapshots').select('*').order('date',{ascending:false}).limit(30)),q(sb.from('noest_payout_receipts').select('*').order('date',{ascending:false}).limit(50))]);
-  const s=snaps[0];
-  el.innerHTML=(s?'<div class="sec-head"><h2>Noest on '+esc(fmtDate(s.date))+'</h2><p>Latest snapshot</p></div><div class="totals"><div><span>Net to collect</span><b class="num incoming">'+esc(fmt(s.net_to_collect))+'</b></div><div><span>Uncollected</span><b class="num">'+esc(fmt(s.uncollected_total))+'</b></div><div><span>Fees</span><b class="num">'+esc(fmt(s.fees))+'</b></div><div><span>Owed to Noest</span><b class="num owed">'+esc(fmt(s.owed_to_noest))+'</b></div><div><span>Delivered</span><b class="num">'+esc(fmt(s.delivered_count))+'</b></div><div><span>COD delivered</span><b class="num">'+esc(fmt(s.cod_delivered))+'</b></div></div>':'<div class="surface empty">No Noest snapshot yet. STOKO records one each night.</div>')+
-   '<div class="cols"><section><div class="sec-head"><h2>Snapshots</h2><p>Last 30</p></div><div class="tbl-wrap">'+(snaps.length?'<table><thead><tr><th>Date</th><th>Delivered</th><th>COD delivered</th><th>Net to collect</th><th>Owed</th></tr></thead><tbody>'+snaps.map(r=>'<tr><td>'+esc(fmtDate(r.date))+'</td><td class="num">'+esc(fmt(r.delivered_count))+'</td><td class="num">'+esc(fmt(r.cod_delivered))+'</td><td class="num">'+esc(fmt(r.net_to_collect))+'</td><td class="num">'+esc(fmt(r.owed_to_noest))+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">None yet.</div>')+'</div></section>'+
-   '<section><div class="sec-head"><h2>Payouts received</h2><p>'+esc(fmt(pays.reduce((a,p)=>a+n(p.amount),0)))+' DA listed</p></div>'+(pays.length?'<div class="list">'+pays.map(p=>'<div class="li"><div class="main"><b>'+esc(p.payout_id)+'</b><span>'+esc(fmtDate(p.date))+'</span></div><div class="amt num incoming" style="font-size:18px">'+da(p.amount)+'</div></div>').join('')+'</div>':'<div class="surface empty">No payouts yet.</div>')+'</section></div>';
-}
-async function finPipeline(el){
-  el.innerHTML='<div class="surface empty">Loading Noest pipeline…</div>';
-  const p=await q(sb.from('finance_pipeline').select('*').maybeSingle());S.pipeline=p;
-  if(!p){el.innerHTML='<div class="surface empty"><b>No Noest pipeline data yet.</b><br>The in-transit estimate appears once the nightly Noest snapshot includes in-transit and delivered/returned numbers.</div>';return}
-  const dash='—',rate=p.delivery_rate==null?dash:pct(p.delivery_rate),done=p.noest_delivered==null||p.noest_returned==null?null:n(p.noest_delivered)+n(p.noest_returned);
-  el.innerHTML='<section class="surface hero"><div class="hero-row"><div><div class="lbl">In transit now</div><div class="fig num">'+(p.in_transit_value==null?dash:esc(fmt(p.in_transit_value)))+'</div><p class="help">'+(p.in_transit_count==null?dash:esc(fmt(p.in_transit_count)))+' orders out with Noest</p></div>'+
-   '<div><div class="lbl">Likely to arrive <span class="chip warn">estimate</span></div><div class="fig num incoming">'+(p.estimated_income==null?dash:esc(fmt(p.estimated_income)))+'</div><p class="help">In transit × delivery rate '+esc(rate)+'</p></div></div></section>'+
-   '<p class="help" style="margin:18px 0 8px">Noest snapshot '+esc(fmtDate(p.snapshot_date))+(p.snapshot_taken_at?', recorded '+esc(dtfmt.format(new Date(p.snapshot_taken_at))):'')+'</p><div class="sec-head" style="margin-top:0"><h2>How the rate is worked out</h2></div><div class="list"><div class="li"><div class="main"><b>Delivery rate '+esc(rate)+'</b><span>'+(done==null?'Noest has not reported delivered and returned counts in this snapshot.':esc(fmt(p.noest_delivered))+' delivered out of '+esc(fmt(done))+' finished parcels ('+esc(fmt(p.noest_returned))+' returned)'+(done===0?'. No finished parcels yet, so no rate.':''))+'</span></div></div></div>'+
-   '<p class="help" style="margin-top:10px">From Noest, not the CRM. An estimate, not money owed to you.</p>';
-}
-async function finProfit(el){
-  const m=S.profitMonth;const[from,end]=monthRange(m);const to=end>todayISO()?todayISO():end;
-  el.innerHTML='<div class="bar"><label class="sr" for="p-month">Month</label><input id="p-month" type="month" value="'+esc(m)+'"></div><div id="p-body"><div class="surface empty">Loading…</div></div>';
-  $('p-month').onchange=e=>{S.profitMonth=e.target.value||monthISO();finProfit(el)};
-  if(from>todayISO()){$('p-body').innerHTML='<div class="surface empty">This month has not started.</div>';return}
-  const rows=await q(sb.rpc('profit_by_day',{p_from:from,p_to:to}));const t=sumProfit(rows);
-  const flag=r=>[!r.has_snapshot&&'no Noest snapshot',r.baseline&&'first snapshot, no baseline',!r.has_expenses&&'no expenses',r.counter_reset&&'Noest counter reset',r.snapshot_gap_days>1&&'covers '+r.snapshot_gap_days+' days'].filter(Boolean);
-  $('p-body').innerHTML='<div class="sec-head"><h2>'+esc(monthLabel(m))+(to<end?' so far':'')+'</h2><p>'+(t.missing?'<span class="chip warn">incomplete: '+t.missing+' of '+rows.length+' days missing</span>':'<span class="chip">every day reported</span>')+'</p></div>'+
-   '<div class="totals"><div><span>Net</span><b class="num '+(t.net>=0?'incoming':'owed')+'">'+esc(fmt(Math.round(t.net)))+'</b></div><div><span>COD delivered</span><b class="num">'+esc(fmt(Math.round(t.cod)))+'</b></div><div><span>Spent + production</span><b class="num">'+esc(fmt(Math.round(t.out)))+'</b></div><div><span>Payouts received</span><b class="num">'+esc(fmt(Math.round(t.payouts)))+'</b></div></div>'+
-   '<div class="tbl-wrap"><table><thead><tr><th>Day</th><th>COD in</th><th class="hide-sm">Ads</th><th class="hide-sm">Other spend</th><th class="hide-sm">Production</th><th class="hide-sm">Confirmatrice</th><th class="hide-sm">Page</th><th class="show-sm">Spent</th><th>Net</th><th class="hide-sm">Orders delivered</th></tr></thead><tbody>'+
-   rows.slice().reverse().map(r=>{const f=flag(r);const miss=dayMissing(r);return '<tr class="'+(miss?'missing':'')+'"><td>'+esc(fmtDate(r.day))+(f.length?'<br><span class="flag">'+esc(f.join(', '))+'</span>':'')+'</td><td class="num">'+(r.cod_in==null?'<span class="flag">missing</span>':esc(fmt(r.cod_in)))+'</td><td class="num hide-sm">'+(r.ads==null?'–':esc(fmt(r.ads)))+'</td><td class="num hide-sm">'+esc(fmt(n(r.expenses)-n(r.ads)))+'</td><td class="num hide-sm">'+esc(fmt(Math.round(n(r.production))))+'</td><td class="num hide-sm">'+esc(fmt(n(r.confirmatrice)))+'</td><td class="num hide-sm">'+esc(fmt(n(r.page)))+'</td><td class="num show-sm">'+esc(fmt(Math.round(n(r.money_out))))+'</td><td class="num '+(r.net==null?'':n(r.net)>=0?'incoming':'owed')+'">'+(r.net==null?'–':esc(fmt(Math.round(r.net))))+'</td><td class="num muted hide-sm">'+esc(fmt(r.orders_delivered_value))+'</td></tr>'}).join('')+
-   '</tbody></table></div><p class="help" style="margin-top:10px">COD in is the rise in Noest delivered COD since the previous snapshot, so the first snapshot only sets the baseline. Spending is daily expenses (ads, materials, packaging, shipping, other) plus print and worker debts from that day\'s batches, plus the confirmatrice rate for each order delivered that day, plus Page\'s monthly pay on the month\'s last day. Noest fees are not subtracted. Purchases are not added again. "Orders delivered" is the CRM value of orders marked delivered that day, for cross-checking.</p>';
-}
-
 function renderSettings(page){
   const s=S.settings||{};const f=(k,l,step='any',suf='')=>'<label class="f">'+l+'<input type="number" step="'+step+'" inputmode="decimal" name="'+k+'" value="'+esc(s[k]??'')+'" required>'+(suf?'<span class="help">'+suf+'</span>':'')+'</label>';
   page.innerHTML='<div class="sec-head"><h2>Rates</h2><p>New batches use these. Old batches keep the rates they were saved with.</p></div>'+

@@ -245,7 +245,7 @@ end $$;
 -- 11 investor share
 reset role;
 update public.ws_settings set investor_from = '2026-09-16';
-insert into public.noest_snapshots (date, cod_delivered) values ('2026-09-15', 100000), ('2026-09-30', 160000);
+insert into public.noest_snapshots (date, cod_delivered, delivered_net) values ('2026-09-15', 100000, 40000), ('2026-09-30', 160000, 60000);  -- delivered net, Sep 15 is before investor_from
 set role authenticated;
 do $$ declare r jsonb; b0 numeric := test.bal('Investor'); l0 bigint; begin
   perform public.log_transaction('2026-09-10', 'misc', 5000);   -- before investor_from: not in the base
