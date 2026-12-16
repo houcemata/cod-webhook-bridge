@@ -14,6 +14,7 @@ create table public.cash_counts (
   available numeric(14,2) not null,
   car numeric(14,2) not null check (car >= 0),
   savings numeric(14,2) not null check (savings >= 0),
+  noest_collected numeric(14,2) not null default 0,  -- Noest running collected total (latest cod_delivered) when the count was taken
   note text,
   created_at timestamptz not null default now(),
   check (total_in_hand = available + car + savings)
@@ -27,28 +28,47 @@ create policy cash_counts_admin_all on public.cash_counts for all to authenticat
   using ((select public.ws_is_admin())) with check ((select public.ws_is_admin()));
 
 -- 16 Dec counted_at = 15:40 Algiers, just after the 150,000 USDT entry (15:39:10 Algiers), which the count already reflects.
-insert into public.cash_counts (date, counted_at, total_in_hand, available, car, savings, note) values
-  ('2026-12-15', '2026-12-15 23:59:59+01', 2700000, 200000, 1000000, 1500000, 'counted by the owner'),
-  ('2026-12-16', '2026-12-16 15:40:00+01', 2550000,  50000, 1000000, 1500000, 'after 150,000 USDT spent from available');
+-- noest_collected 296,881 = cod_delivered on the 15 and 16 Dec snapshots: every payout so far (#687728 is the latest) is already counted.
+insert into public.cash_counts (date, counted_at, total_in_hand, available, car, savings, noest_collected, note) values
+  ('2026-12-15', '2026-12-15 23:59:59+01', 2700000, 200000, 1000000, 1500000, 296881, 'counted by the owner'),
+  ('2026-12-16', '2026-12-16 15:40:00+01', 2550000,  50000, 1000000, 1500000, 296881, 'after 150,000 USDT spent from available');
 
--- Latest count, minus every expense (personal and business, debt/employee payments included) logged after counted_at.
--- Income is not added. Car and savings stay as counted. available can go negative.
+-- Latest count
+--   minus every expense (personal and business, debt/employee payments included) logged after counted_at
+--   plus income logged after counted_at
+--   plus Noest money collected after the count.
+-- Noest collections are not logged as income rows: they show up as rises of the running total cod_delivered in
+-- noest_snapshots. Collected since the count = latest cod_delivered - noest_collected saved with the count.
+-- Snapshots are daily and a day's row can be rewritten, so "after the count" means: the rise above the running
+-- total as it stood when the count was taken, whenever the snapshot that shows it was written.
+-- If cod_delivered drops below the saved total (counter reset), Noest collected since counts as 0.
+-- Logged income whose note or import category names Noest or a payout is left out: that money is already in the rise.
+-- Car and savings stay as counted. available can go negative.
 create view public.cash_in_hand with (security_invoker = true) as
 with c as (select * from public.cash_counts order by date desc, counted_at desc, id desc limit 1),
 e as (select coalesce(sum(b.amount), 0) as spent, count(*) as n
       from public.business_transactions b, c
-      where b.kind = 'expense' and b.voided_at is null and b.created_at > c.counted_at)
+      where b.kind = 'expense' and b.voided_at is null and b.created_at > c.counted_at),
+i as (select coalesce(sum(b.amount), 0) as income, count(*) as n
+      from public.business_transactions b, c
+      where b.kind = 'income' and b.voided_at is null and b.created_at > c.counted_at
+        and coalesce(b.note, '') !~* '(noest|payout)' and coalesce(b.import_category, '') !~* '(noest|payout)'),
+p as (select greatest(coalesce((select s.cod_delivered from public.noest_snapshots s order by s.date desc limit 1), 0) - c.noest_collected, 0) as collected
+      from c)
 select c.id, c.date, c.counted_at,
   c.total_in_hand as counted_total, c.available as counted_available, c.car, c.savings,
   e.spent as spent_since, e.n as expenses_since,
-  c.total_in_hand - e.spent as total_in_hand,
-  c.available - e.spent as available
-from c, e;
+  i.income as income_since, i.n as income_entries_since,
+  p.collected as noest_collected_since,
+  c.total_in_hand - e.spent + i.income + p.collected as total_in_hand,
+  c.available - e.spent + i.income + p.collected as available
+from c, e, i, p;
 
 revoke all on public.cash_in_hand from anon, authenticated;
 grant select on public.cash_in_hand to authenticated;
 
--- Add a count. p_total may be left null: then it is available + car + savings. p_counted_at defaults to now.
+-- Add a count. It saves the current Noest collected total, so later payouts count from there.
+-- p_total may be left null: then it is available + car + savings. p_counted_at defaults to now.
 create function public.add_cash_count(p_date date, p_available numeric, p_car numeric, p_savings numeric,
   p_total numeric default null, p_counted_at timestamptz default null, p_note text default null)
 returns jsonb language plpgsql security invoker set search_path = '' as $$
@@ -61,8 +81,10 @@ begin
   if v_total <> p_available + p_car + p_savings then
     raise exception 'total % is not available + car + savings (%)', v_total, p_available + p_car + p_savings;
   end if;
-  insert into public.cash_counts (date, counted_at, total_in_hand, available, car, savings, note)
-  values (p_date, coalesce(p_counted_at, now()), v_total, p_available, p_car, p_savings, nullif(btrim(p_note), ''))
+  insert into public.cash_counts (date, counted_at, total_in_hand, available, car, savings, noest_collected, note)
+  values (p_date, coalesce(p_counted_at, now()), v_total, p_available, p_car, p_savings,
+          coalesce((select s.cod_delivered from public.noest_snapshots s order by s.date desc limit 1), 0),
+          nullif(btrim(p_note), ''))
   returning * into r;
   return to_jsonb(r);
 end $$;

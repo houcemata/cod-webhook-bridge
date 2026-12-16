@@ -68,14 +68,14 @@ begin
 
   perform public.log_transaction(public.money_today(), 'income', 7000);
   perform test.ok((select balance from public.money_cash) = c0 - 18000 + 7000, 'income adds to business cash');
-  perform test.ok((select total_in_hand = 2512000 from public.cash_in_hand), 'income is not added to real cash in hand');
+  perform test.ok((select total_in_hand = 2519000 and available = 19000 from public.cash_in_hand), 'logged income is added to available and total real cash in hand');
 
   perform public.void_transaction(v_id, 'test');
-  perform test.ok((select total_in_hand = 2532000 and available = 32000 from public.cash_in_hand), 'voiding the personal expense puts real cash back');
+  perform test.ok((select total_in_hand = 2539000 and available = 39000 from public.cash_in_hand), 'voiding the personal expense puts real cash back');
   perform test.ok((select balance from public.money_cash) = c0 - 18000 + 7000, 'voiding the personal expense leaves business cash unchanged');
 
   perform public.log_transaction(public.money_today(), 'personal', 40000);
-  perform test.ok((select available = -8000 and total_in_hand = 2492000 from public.cash_in_hand), 'available goes negative plainly; total follows');
+  perform test.ok((select available = -1000 and total_in_hand = 2499000 from public.cash_in_hand), 'available goes negative plainly; total follows');
 
   r := public.add_cash_count(public.money_today(), 100000, 1000000, 1500000);
   perform test.ok((r->>'total_in_hand')::numeric = 2600000, 'add_cash_count: total defaults to available + car + savings');
@@ -84,4 +84,66 @@ begin
   perform test.raises($q$select public.add_cash_count(public.money_today(), null, 1, 1)$q$, 'add_cash_count requires the parts');
   perform test.raises($q$insert into public.cash_counts (date, total_in_hand, available, car, savings) values ('2026-12-17', 9, 1, 1, 1)$q$, 'table refuses a total that is not the sum');
 end $$;
+
+-- income and collected Noest payouts raise real cash in hand
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a001","role":"authenticated"}', false);
+do $$
+declare h record; c0 numeric;
+begin
+  insert into public.noest_snapshots (date, cod_delivered) values (public.money_today() - 1, 296881) on conflict (date) do update set cod_delivered = 296881;
+  -- fresh count now: baseline = current cod_delivered
+  perform public.add_cash_count(public.money_today(), 50000, 1000000, 1500000);
+end $$;
 reset role;
+  update public.cash_counts set counted_at = counted_at - interval '1 hour' where id < (select max(id) from public.cash_counts);
+  update public.cash_counts set counted_at = clock_timestamp() where id = (select max(id) from public.cash_counts);
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a001","role":"authenticated"}', false);
+do $$
+declare h record; c0 numeric;
+begin
+  perform test.ok((select noest_collected = coalesce((select cod_delivered from public.noest_snapshots order by date desc limit 1), 0) from public.cash_counts order by id desc limit 1),
+                  'add_cash_count saves the current Noest collected total');
+  select * into h from public.cash_in_hand;
+  perform test.ok(h.available = 50000 and h.total_in_hand = 2550000, 'fresh count shows counted values');
+  c0 := (select balance from public.money_cash);
+
+  perform public.log_transaction(public.money_today(), 'income', 30000, 'cash from a customer');
+  select * into h from public.cash_in_hand;
+  perform test.ok(h.available = 80000 and h.total_in_hand = 2580000 and h.income_since = 30000, 'logged income raises available and total real cash');
+  perform test.ok(h.car = 1000000 and h.savings = 1500000, 'car and savings stay as counted');
+  perform test.ok((select balance from public.money_cash) = c0 + 30000, 'logged income also adds to business cash');
+
+  -- a new Noest payout: the running collected total rises by 100,000
+  insert into public.noest_snapshots (date, cod_delivered) values (public.money_today(), coalesce((select cod_delivered from public.noest_snapshots order by date desc limit 1), 0) + 100000)
+  on conflict (date) do update set cod_delivered = public.noest_snapshots.cod_delivered + 100000, updated_at = now();
+  select * into h from public.cash_in_hand;
+  perform test.ok(h.available = 180000 and h.total_in_hand = 2680000 and h.noest_collected_since = 100000, 'a collected Noest payout (cod_delivered rise) raises available and total');
+
+  -- the same payout also logged as income, note names Noest: not counted twice
+  perform public.log_transaction(public.money_today(), 'income', 100000, 'Noest payout received');
+  select * into h from public.cash_in_hand;
+  perform test.ok(h.available = 180000 and h.noest_collected_since = 100000 and h.income_since = 30000, 'a Noest payout logged as income (note names Noest) is not counted twice');
+
+  -- spending still lowers it
+  perform public.log_transaction(public.money_today(), 'personal', 10000);
+  select * into h from public.cash_in_hand;
+  perform test.ok(h.available = 170000 and h.total_in_hand = 2670000, 'expenses still lower available and total after income');
+
+  -- counter reset: cod_delivered drops below the saved total -> no negative collection
+  update public.noest_snapshots set cod_delivered = 1 where date = (select max(date) from public.noest_snapshots);
+  select * into h from public.cash_in_hand;
+  perform test.ok(h.noest_collected_since = 0 and h.available = 70000, 'a cod_delivered reset counts as 0 collected, not negative');
+
+  -- a new count resets income and collections too
+  perform public.add_cash_count(public.money_today(), 20000, 1000000, 1500000);
+  select * into h from public.cash_in_hand;
+  perform test.ok(h.available = 20000 and h.income_since = 0 and h.noest_collected_since = 0 and h.spent_since = 0, 'a new count resets: earlier income and payouts are already in it');
+end $$;
+reset role;
+
+-- the seeded 16 Dec count: payouts collected before it (cod_delivered 296,881) are not added
+do $$ begin
+  perform test.ok((select noest_collected from public.cash_counts where date = '2026-12-16' and note like 'after 150,000%') = 296881, 'seed: 16 Dec count stores the 296,881 collected total');
+end $$;

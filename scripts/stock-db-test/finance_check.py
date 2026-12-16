@@ -84,7 +84,7 @@ with sync_playwright() as p:
         pipe = rest(page, '/finance_pipeline?select=*')[0]
         ntxt = page.inner_text('#f-noest')
         check(f'{tag}: Noest shows delivered-not-collected, in transit and the labelled estimate',
-              money(latest['uncollected_total']) in ntxt and '73 parcels' in ntxt and money(pipe['in_transit_value']) in ntxt and '207 parcels' in ntxt
+              money(latest['uncollected_total']) in ntxt and f"{(latest.get('raw') or {}).get('uncollected_count', ((latest.get('raw') or {}).get('uncollected') or {}).get('count'))} parcels" in ntxt and money(pipe['in_transit_value']) in ntxt and '207 parcels' in ntxt
               and money(pipe['estimated_income']) in ntxt and page.locator('#f-noest .chip.warn', has_text='estimate').count() == 1, ntxt)
         exp_p = math.floor(int(pipe['in_transit_count']) * int(pipe['noest_delivered']) / (int(pipe['noest_delivered']) + int(pipe['noest_returned'])) + 0.5)
         line = page.locator('#f-noest .kv > div').nth(1).locator('dd').inner_text()
@@ -157,6 +157,34 @@ with sync_playwright() as p:
             ok = (line.startswith(want) if want else 'parcels est.' not in line) and 'm' in line and not errors
             check(f'{tag}: {label}: ' + ('shows ~0 parcels est.' if want else 'no parcel estimate, money still shown') + ', no error', ok, (line, errors))
             ctx.close()
+        # uncollected parcel count: raw.uncollected_count, else raw.uncollected.count (16 Dec snapshot shape)
+        def raw_shape(page):
+            def h(route):
+                resp = local_fetch(route); body = resp.json()
+                for r in (body if isinstance(body, list) else [body]):
+                    if isinstance(r, dict):
+                        raw = dict(r.get('raw') or {}); raw.pop('uncollected_count', None); raw['uncollected'] = {'count': 56, 'net': 205160}
+                        r['raw'] = raw
+                route.fulfill(response=resp, body=json.dumps(body))
+            page.route(LIVE + '/rest/v1/noest_snapshots*', h)
+        ctx, page, log, errors = open_fin(None, width, height, tag, opts, b, tweak=raw_shape)
+        ntxt = page.inner_text('#f-noest')
+        check(f'{tag}: uncollected parcels fall back to raw.uncollected.count (56 parcels)', '(56 parcels)' in ntxt and not errors, (ntxt, errors))
+        ctx.close()
+        # income since the count shows on the cash card and raises available
+        def hand_tweak(page):
+            def h(route):
+                resp = local_fetch(route); body = resp.json()
+                for r in (body if isinstance(body, list) else [body]):
+                    if isinstance(r, dict):
+                        r.update(income_since='30000', noest_collected_since='100000', available=str(float(r['available']) + 130000), total_in_hand=str(float(r['total_in_hand']) + 130000))
+                route.fulfill(response=resp, body=json.dumps(body))
+            page.route(LIVE + '/rest/v1/cash_in_hand*', h)
+        ctx, page, log, errors = open_fin(None, width, height, tag, opts, b, tweak=hand_tweak)
+        ctxt = page.inner_text('#f-cash')
+        kv = dict(page.eval_on_selector_all('#f-cash .kv > div', 'l => l.map(d => [d.querySelector("dt").textContent.trim(), d.querySelector("dd").textContent.trim()])'))
+        check(f'{tag}: income since the count is shown and included in available and total', 'plus 13m income since' in ctxt and kv.get('Available') == money(float(hand['available']) + 130000) and page.inner_text('#f-cash .fig') == money(float(hand['total_in_hand']) + 130000) and not errors, (ctxt, kv))
+        ctx.close()
         # Autocollant at 0 is hidden
         def zero_auto(page):
             def h(route):

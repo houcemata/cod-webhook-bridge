@@ -494,8 +494,8 @@ async function renderFinances(page){
   Promise.all([q(sb.from('cash_in_hand').select('*').maybeSingle()).catch(()=>null),q(sb.from('money_cash').select('balance,anchor_at').maybeSingle()).catch(()=>null)]).then(([h,c])=>{
     const biz='<dl class="kv"><div><dt>Business cash <span class="chip">hypothetical</span></dt><dd class="num">'+(c&&c.balance!=null?mil(c.balance):'—')+'</dd></div></dl><p class="help">Business cash is what the business would have if personal spending had not come out of it. Not cash in hand.</p>';
     if(!h)return put('cash','<p class="fig num muted">—</p><p class="help">No cash count yet.</p>'+biz);
-    const av=n(h.available),spent=n(h.spent_since);
-    put('cash','<p class="fig num">'+mil(h.total_in_hand)+'</p><p class="help">Counted '+esc(fmtDate(h.date))+(spent?', minus '+mil(spent)+' spent since ('+esc(fmt(h.expenses_since))+(n(h.expenses_since)===1?' expense':' expenses')+')':'')+'.</p>'+
+    const av=n(h.available),spent=n(h.spent_since),inc=n(h.income_since)+n(h.noest_collected_since);
+    put('cash','<p class="fig num">'+mil(h.total_in_hand)+'</p><p class="help">Counted '+esc(fmtDate(h.date))+(spent?', minus '+mil(spent)+' spent since ('+esc(fmt(h.expenses_since))+(n(h.expenses_since)===1?' expense':' expenses')+')':'')+(inc?', plus '+mil(inc)+' income since':'')+'.</p>'+
      '<dl class="kv"><div><dt>Available</dt><dd class="num'+(av<0?' owed':'')+'">'+mil(av)+'</dd></div><div><dt>Car</dt><dd class="num">'+mil(h.car)+'</dd></div><div><dt>Savings</dt><dd class="num">'+mil(h.savings)+'</dd></div></dl>'+
      (av<0?'<p class="help owed">Available is below 0: spending since the count is more than the available part.</p>':'')+biz)});
   rpc('profit_by_day',{p_from:today,p_to:today}).then(rows=>{
@@ -506,7 +506,7 @@ async function renderFinances(page){
     put('profit','<p class="fig num '+(net>=0?'incoming':'owed')+'">'+(net>=0?'+':'')+mil(net)+'</p><p class="help">Delivered after Noest fees '+mil(sn.delivered_net)+' minus costs '+mil(costs)+'. Earned, not cash yet.</p>');
   }).catch(e=>fail('profit',e));
   q(sb.from('finance_pipeline').select('*').maybeSingle()).then(p=>{
-    const s=S.snapshot,unc=s?n(s.uncollected_total):null,uc=s?.raw?.uncollected_count;
+    const s=S.snapshot,unc=s?n(s.uncollected_total):null,uc=s?.raw?.uncollected_count??s?.raw?.uncollected?.count;
     put('noest',(s?'<p class="fig num incoming">'+mil(unc)+'</p><p class="help">Delivered, not collected yet'+(uc!=null?' ('+esc(fmt(uc))+' parcels)':'')+'.</p>':'<p class="fig num muted">—</p><p class="help">No Noest snapshot yet.</p>')+
      '<dl class="kv"><div><dt>In transit'+(p?.in_transit_count!=null?', '+esc(fmt(p.in_transit_count))+' parcels':'')+'</dt><dd class="num">'+(p?.in_transit_value!=null?mil(p.in_transit_value):'—')+'</dd></div>'+
      '<div><dt>Likely to arrive <span class="chip warn">estimate</span></dt><dd class="num">'+estParcels(p)+(p?.estimated_income!=null?mil(p.estimated_income):'—')+'</dd></div></dl>'+
