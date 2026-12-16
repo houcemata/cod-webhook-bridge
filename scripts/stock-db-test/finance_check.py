@@ -1,12 +1,20 @@
+import math
 """Drive the one-screen Finances tab and the top pill nav locally against local PostgREST (fake data).
 Never touches live Supabase. Usage: STOCK_JWT_SECRET_FILE=... SHOTS=... python finance_check.py"""
 import json, os
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'money_check.py')).read().split('with sync_playwright() as p:')[0]
 exec(src)  # shared helpers: check, token, wire, rest, OVERFLOW_JS, results
 
+def mil(v):
+    """same as mil() in stock.html: 1m = 10,000 DZD, up to 2 decimals, lowercase m"""
+    r = math.floor(float(v or 0) / 100 + 0.5) / 100
+    a = abs(r)
+    s = f"{a:,.2f}".rstrip('0').rstrip('.')
+    return ('−' if r < 0 else '') + s + 'm'
+
 def rpc(page, name, body='{}'):
     return page.request.post(REST + '/rpc/' + name, headers={'Authorization': 'Bearer ' + token(ADMIN), 'Content-Type': 'application/json'}, data=body).json()
-money = lambda v: f"{round(float(v)):,} DA"
+money = mil
 TABS = ['Overview', 'Money', 'Batches', 'Stock', 'Finances', 'Settings']
 
 def open_fin(page, width, height, tag, ctx_opts, b, tweak=None):
@@ -63,7 +71,7 @@ with sync_playwright() as p:
         pr = rpc(page, 'profit_by_day', json.dumps({'p_from': today, 'p_to': today}))[0]
         net = float(sn['delivered_net']) - float(pr['money_out'])
         ptxt = page.inner_text('#f-profit')
-        check(f'{tag}: profit = delivered after fees - costs (= profit_by_day net)', f"{abs(round(net)):,} DA" in ptxt and money(sn['delivered_net']) in ptxt and money(pr['money_out']) in ptxt and abs(net - float(pr['net'])) < 1, (ptxt, net, pr['net']))
+        check(f'{tag}: profit = delivered after fees - costs (= profit_by_day net)', mil(abs(net)) in ptxt and money(sn['delivered_net']) in ptxt and money(pr['money_out']) in ptxt and abs(net - float(pr['net'])) < 1, (ptxt, net, pr['net']))
         # 3 Noest
         latest = rest(page, '/noest_snapshots?select=uncollected_total,raw&order=date.desc&limit=1')[0]
         pipe = rest(page, '/finance_pipeline?select=*')[0]

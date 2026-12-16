@@ -1,8 +1,16 @@
+import math
 """Drive Page's monthly pay in the stock app locally against local PostgREST (fake data; seed accrues from Nov).
 Never touches live Supabase. Usage: STOCK_JWT_SECRET_FILE=... SHOTS=... python page_check.py"""
 import os
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'money_check.py')).read().split('with sync_playwright() as p:')[0]
 exec(src)  # shared helpers: check, token, wire, rest, OVERFLOW_JS, results
+
+def mil(v):
+    """same as mil() in stock.html: 1m = 10,000 DZD, up to 2 decimals, lowercase m"""
+    r = math.floor(float(v or 0) / 100 + 0.5) / 100
+    a = abs(r)
+    s = f"{a:,.2f}".rstrip('0').rstrip('.')
+    return ('−' if r < 0 else '') + s + 'm'
 
 def rpc(page, name, body='{}'):
     return page.request.post(REST + '/rpc/' + name, headers={'Authorization': 'Bearer ' + token(ADMIN), 'Content-Type': 'application/json'}, data=body).json()
@@ -22,7 +30,7 @@ with sync_playwright() as p:
         acc = rpc(page, 'page_accruals')
         check(f'{tag}: Page accrued = arrived months x 20,000', float(bal['accrued']) == 20000 * len(acc) and len(acc) >= 1, (bal, acc))
         row = page.locator('#f-owe [data-cred]', has_text='Page')
-        check(f'{tag}: Page row shows her balance', row.count() == 1 and f"{round(float(bal['balance'])):,} DA" in row.inner_text(), row.inner_text() if row.count() else None)
+        check(f'{tag}: Page row shows her balance', row.count() == 1 and mil(bal['balance']) in row.inner_text(), row.inner_text() if row.count() else None)
         row.click(); page.wait_for_selector('#sheet-body .totals')
         sheet = page.inner_text('#sheet-body')
         check(f'{tag}: Page ledger explains the automatic monthly pay', f"{len(acc)} month" in sheet and 'last day' in sheet, sheet[:300])
@@ -35,7 +43,7 @@ with sync_playwright() as p:
         page.click('[data-madd]'); page.wait_for_selector('#ma-cat')
         page.select_option('#ma-cat', 'employees payment'); page.select_option('#ma-person', 'page')
         how = page.inner_text('#ma-how')
-        check(f'{tag}: paying page says it pays her debt, not profit', 'Pays down the Page debt' in how and '20,000 DA monthly pay' in how, how)
+        check(f'{tag}: paying page says it pays her debt, not profit', 'Pays down the Page debt' in how and '2m monthly pay' in how, how)
         legend = page.inner_text('.legend')
         check(f'{tag}: legend explains page pay', 'page pay' in legend.lower())
         if tag == 'mobile': page.screenshot(path=f'{SHOTS}/{tag}-page-pay-entry.png')

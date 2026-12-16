@@ -1,3 +1,12 @@
+
+def mil(v):
+    """same as mil() in stock.html: 1m = 10,000 DZD, up to 2 decimals, lowercase m"""
+    r = math.floor(float(v or 0) / 100 + 0.5) / 100
+    a = abs(r)
+    s = f"{a:,.2f}".rstrip('0').rstrip('.')
+    return ('−' if r < 0 else '') + s + 'm'
+
+import math
 """Drive the Money tab locally against local PostgREST (fake data from money_seed.sql).
 Never touches live Supabase: every request to the live project URL is answered locally or aborted.
 Usage: STOCK_JWT_SECRET_FILE=... SHOTS=... python money_check.py"""
@@ -88,8 +97,8 @@ with sync_playwright() as p:
         full('1-overview')
         tab('money'); page.wait_for_selector('#m-cal .day')
         cash = rest(page, '/money_cash')[0]
-        fig = page.inner_text('.cash .fig').replace(',', '')
-        check(f'{tag}: cash card = money_cash balance', fig == str(round(float(cash['balance']))), (fig, cash['balance']))
+        fig = page.inner_text('.cash .fig')
+        check(f'{tag}: cash card = money_cash balance (in m)', fig == mil(cash['balance']), (fig, cash['balance']))
         check(f'{tag}: calendar has 31 December days', page.locator('#m-cal button.day').count() == 31)
         txt = page.inner_text('.legend')
         check(f'{tag}: legend explains every category', all(k in txt for k in ['usdt', 'mdf', 'carton', 'misc', 'autocollant', 'print payment', 'employees payment', 'investor payment', 'income', 'confirmatrice pay', 'investor share']) and 'proposed' not in txt)
@@ -98,8 +107,8 @@ with sync_playwright() as p:
         page.click('#m-cal [data-day="2026-12-15"]'); page.wait_for_selector('#sheet-body .li')
         rows = rest(page, '/business_transactions?date=eq.2026-12-15&voided_at=is.null&select=kind,amount')
         net = sum(float(r['amount']) * (1 if r['kind'] == 'income' else -1) for r in rows)
-        shown = page.inner_text('#sheet-body .totals div:nth-child(3) b').replace(',', '').replace('−', '-').replace('+', '')
-        check(f'{tag}: day sheet net matches the ledger', float(shown) == net, (shown, net))
+        shown = page.inner_text('#sheet-body .totals div:nth-child(3) b').lstrip('+')
+        check(f'{tag}: day sheet net matches the ledger (in m)', shown == mil(net), (shown, net))
         no_overflow('day sheet')
         if shot: page.screenshot(path=f'{SHOTS}/{tag}-3-day-15-dec.png')
         page.click('#sheet-close')
@@ -140,7 +149,7 @@ with sync_playwright() as p:
         full('7-budget')
         seg('investor'); page.wait_for_selector('#money .li')
         i_txt = page.inner_text('#money')
-        check(f'{tag}: investor shows the December split', '29,688 opening + live 10% since' in i_txt, i_txt[:160])
+        check(f'{tag}: investor shows the December split', '2.97m opening + live 10% since' in i_txt, i_txt[:160])
         no_overflow('investor')
         full('8-investor')
         if tag == 'desktop':
