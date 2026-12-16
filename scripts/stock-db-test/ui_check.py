@@ -1,3 +1,12 @@
+
+def mil(v):
+    """same as mil() in stock.html: 1m = 10,000 DZD, up to 2 decimals, lowercase m"""
+    r = math.floor(float(v or 0) / 100 + 0.5) / 100
+    a = abs(r)
+    s = f"{a:,.2f}".rstrip('0').rstrip('.')
+    return ('−' if r < 0 else '') + s + 'm'
+
+import math
 """Drive the stock app locally against local PostgREST. Never touches live Supabase:
 every request to the live project URL is answered locally or aborted.
 Usage: STOCK_JWT_SECRET_FILE=... SHOTS=... python ui_check.py"""
@@ -70,7 +79,7 @@ with sync_playwright() as p:
         page.wait_for_selector('.hero .fig'); page.wait_for_load_state('networkidle')
         check(f'{tag}: admin login opens overview', page.is_visible('#app'))
         owed = page.inner_text('.hero .fig.owed')
-        check(f'{tag}: hero shows owed total from finance_summary', owed.replace(',', '') == str(round(float(rest_get(page, '/finance_summary')[0]['owed_total']))), owed)
+        check(f'{tag}: hero shows owed total from finance_summary', owed == mil(rest_get(page, '/finance_summary')[0]['owed_total']), owed)
         page.wait_for_selector('#latest .ticket')
         full(f'{SHOTS}/{tag}-1-overview.png')
         def tab(name):
@@ -100,7 +109,7 @@ with sync_playwright() as p:
         page.click('.add-btn'); page.wait_for_selector('#ab')
         page.fill('#ab-len', '10'); page.fill('#ab-m', '4'); page.fill('#ab-l', '2'); page.select_option('#ab-ship', 'jouda')
         prev = page.inner_text('#ab-prev')
-        check(f'{tag}: batch preview shows server formula', '5,715' in prev and '480' in prev, prev.replace('\n', ' | '))
+        check(f'{tag}: batch preview shows server formula', '0.57m' in prev and '0.05m' in prev, prev.replace('\n', ' | '))
         full(f'{SHOTS}/{tag}-7-add-batch.png')
         if tag == 'mobile':
             before = len(rest_get(page, '/ws_batches?select=id'))
