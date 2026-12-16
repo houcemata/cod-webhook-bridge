@@ -79,6 +79,10 @@ with sync_playwright() as p:
         check(f'{tag}: Noest shows delivered-not-collected, in transit and the labelled estimate',
               money(latest['uncollected_total']) in ntxt and '73 parcels' in ntxt and money(pipe['in_transit_value']) in ntxt and '207 parcels' in ntxt
               and money(pipe['estimated_income']) in ntxt and page.locator('#f-noest .chip.warn', has_text='estimate').count() == 1, ntxt)
+        exp_p = math.floor(int(pipe['in_transit_count']) * int(pipe['noest_delivered']) / (int(pipe['noest_delivered']) + int(pipe['noest_returned'])) + 0.5)
+        line = page.locator('#f-noest .kv > div').nth(1).locator('dd').inner_text()
+        check(f'{tag}: likely-to-arrive line shows ~estimated parcels (round(in transit x rate)) beside the money',
+              line == f"~{exp_p} parcels est. · {money(pipe['estimated_income'])}", (line, exp_p))
         # 4 I owe
         rows = rpc(page, 'debts_due')
         thu = [r for r in rows if r['pay_schedule'] in ('weekly', 'biweekly')]; me = [r for r in rows if r['pay_schedule'] == 'month_end']
@@ -126,6 +130,25 @@ with sync_playwright() as p:
             ptxt = page.inner_text('#f-profit')
             check(f'{tag}: profit shows "—" with a note {label}, no error', page.inner_text('#f-profit .fig') == '—' and want in ptxt and 'Costs so far today' in ptxt and not errors, (ptxt, errors))
             if label == 'before the migration': page.screenshot(path=f'{SHOTS}/{tag}-profit-fallback.png')
+            ctx.close()
+        # missing rate or zero counts: the parcel estimate is left out, the money stays
+        def pipe_tweak(upd):
+            def t(page):
+                def h(route):
+                    resp = local_fetch(route); body = resp.json()
+                    for r in (body if isinstance(body, list) else [body]):
+                        if isinstance(r, dict): r.update(upd)
+                    route.fulfill(response=resp, body=json.dumps(body))
+                page.route(LIVE + '/rest/v1/finance_pipeline*', h)
+            return t
+        for label, upd, want in [('rate missing', {'noest_delivered': None, 'delivery_rate': None}, None),
+                                 ('delivered + returned = 0', {'noest_delivered': 0, 'noest_returned': 0}, None),
+                                 ('in transit count missing', {'in_transit_count': None}, None),
+                                 ('0 in transit', {'in_transit_count': 0}, '~0 parcels est. · ')]:
+            ctx, page, log, errors = open_fin(None, width, height, tag, opts, b, tweak=pipe_tweak(upd))
+            line = page.locator('#f-noest .kv > div').nth(1).locator('dd').inner_text()
+            ok = (line.startswith(want) if want else 'parcels est.' not in line) and 'm' in line and not errors
+            check(f'{tag}: {label}: ' + ('shows ~0 parcels est.' if want else 'no parcel estimate, money still shown') + ', no error', ok, (line, errors))
             ctx.close()
         # Autocollant at 0 is hidden
         def zero_auto(page):

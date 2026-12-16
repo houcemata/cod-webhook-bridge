@@ -292,6 +292,8 @@ const nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
 const n=v=>Number(v||0);
 const fmt=v=>nf.format(n(v));
 // Money shows in the Algerian million: 1m = 10,000 DZD, up to 2 decimals, no trailing zeros. Display only.
+// Estimated parcels that will arrive = in transit × delivery rate (noest_delivered / (delivered + returned)), from finance_pipeline. '' when unknown.
+function estParcels(p){if(!p||p.in_transit_count==null||p.noest_delivered==null||p.noest_returned==null)return '';const d=n(p.noest_delivered)+n(p.noest_returned);if(d<=0)return '';return '~'+fmt(Math.round(n(p.in_transit_count)*n(p.noest_delivered)/d))+' parcels est. · '}
 const mil=v=>{const r=Math.round(n(v)/100)/100;return (r<0?'−':'')+fmt(Math.abs(r))+'m'};
 const dfmt=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const fmtDate=d=>d?dfmt.format(new Date(d+'T00:00:00Z')):'';
@@ -501,7 +503,7 @@ async function renderFinances(page){
     const s=S.snapshot,unc=s?n(s.uncollected_total):null,uc=s?.raw?.uncollected_count;
     put('noest',(s?'<p class="fig num incoming">'+mil(unc)+'</p><p class="help">Delivered, not collected yet'+(uc!=null?' ('+esc(fmt(uc))+' parcels)':'')+'.</p>':'<p class="fig num muted">—</p><p class="help">No Noest snapshot yet.</p>')+
      '<dl class="kv"><div><dt>In transit'+(p?.in_transit_count!=null?', '+esc(fmt(p.in_transit_count))+' parcels':'')+'</dt><dd class="num">'+(p?.in_transit_value!=null?mil(p.in_transit_value):'—')+'</dd></div>'+
-     '<div><dt>Likely to arrive <span class="chip warn">estimate</span></dt><dd class="num">'+(p?.estimated_income!=null?mil(p.estimated_income):'—')+'</dd></div></dl>'+
+     '<div><dt>Likely to arrive <span class="chip warn">estimate</span></dt><dd class="num">'+estParcels(p)+(p?.estimated_income!=null?mil(p.estimated_income):'—')+'</dd></div></dl>'+
      (s?'<p class="help">Noest numbers from '+esc(fmtDate(s.date))+'.</p>':''));
   }).catch(e=>fail('noest',e));
   rpc('debts_due',{}).then(rows=>{put('owe',iOweHtml(rows));$('f-owe').querySelectorAll('[data-cred]').forEach(b=>b.onclick=()=>openLedger(b.dataset.cred))}).catch(e=>fail('owe',e));
