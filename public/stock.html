@@ -487,11 +487,17 @@ function stockStripHtml(){
 async function renderFinances(page){
   const today=todayISO();
   page.innerHTML='<div class="sec-head"><h2>Finances</h2><p>'+esc(fmtDate(today))+'</p></div><div class="fin4">'+
-   ['cash','profit','noest','owe'].map(k=>'<section class="surface fin-card" id="f-'+k+'" aria-live="polite"><h3>'+{cash:'Cash at hand',profit:'Today\'s profit',noest:'Coming from Noest',owe:'I owe'}[k]+'</h3><p class="fig num muted">…</p></section>').join('')+
+   ['cash','profit','noest','owe'].map(k=>'<section class="surface fin-card" id="f-'+k+'" aria-live="polite"><h3>'+{cash:'Cash in hand',profit:'Today\'s profit',noest:'Coming from Noest',owe:'I owe'}[k]+'</h3><p class="fig num muted">…</p></section>').join('')+
    '</div>'+stockStripHtml();
   const put=(k,h)=>{if(S.tab==='finances'&&$('f-'+k))$('f-'+k).innerHTML='<h3>'+$('f-'+k).querySelector('h3').textContent+'</h3>'+h};
   const fail=(k,e)=>put(k,'<p class="fig num muted">—</p><p class="help">Could not load: '+esc(e.message||e)+'</p>');
-  q(sb.from('money_cash').select('balance,anchor_at').maybeSingle()).then(c=>put('cash',c&&c.balance!=null?'<p class="fig num">'+mil(c.balance)+'</p><p class="help">Business cash, same as the Money tab.</p>':'<p class="fig num muted">—</p><p class="help">No starting balance set in Money yet.</p>')).catch(e=>fail('cash',e));
+  Promise.all([q(sb.from('cash_in_hand').select('*').maybeSingle()).catch(()=>null),q(sb.from('money_cash').select('balance,anchor_at').maybeSingle()).catch(()=>null)]).then(([h,c])=>{
+    const biz='<dl class="kv"><div><dt>Business cash <span class="chip">hypothetical</span></dt><dd class="num">'+(c&&c.balance!=null?mil(c.balance):'—')+'</dd></div></dl><p class="help">Business cash is what the business would have if personal spending had not come out of it. Not cash in hand.</p>';
+    if(!h)return put('cash','<p class="fig num muted">—</p><p class="help">No cash count yet.</p>'+biz);
+    const av=n(h.available),spent=n(h.spent_since);
+    put('cash','<p class="fig num">'+mil(h.total_in_hand)+'</p><p class="help">Counted '+esc(fmtDate(h.date))+(spent?', minus '+mil(spent)+' spent since ('+esc(fmt(h.expenses_since))+(n(h.expenses_since)===1?' expense':' expenses')+')':'')+'.</p>'+
+     '<dl class="kv"><div><dt>Available</dt><dd class="num'+(av<0?' owed':'')+'">'+mil(av)+'</dd></div><div><dt>Car</dt><dd class="num">'+mil(h.car)+'</dd></div><div><dt>Savings</dt><dd class="num">'+mil(h.savings)+'</dd></div></dl>'+
+     (av<0?'<p class="help owed">Available is below 0: spending since the count is more than the available part.</p>':'')+biz)});
   rpc('profit_by_day',{p_from:today,p_to:today}).then(rows=>{
     const costs=n((rows[0]||{}).money_out),sn=S.snapshot,costLine='Costs so far today: '+mil(costs)+'.';
     if(!sn||!('delivered_net' in sn))return put('profit','<p class="fig num muted">—</p><p class="help">Waiting for the profit fix (delivered after Noest fees). '+costLine+'</p>');
@@ -595,6 +601,7 @@ const DEBT_PEOPLE=['wail','jouda','confirmatrice','page'];
 const pagePay=()=>{const s=S.settings||{};return s.page_monthly_pay==null||n(s.page_monthly_pay)<=0?null:n(s.page_monthly_pay)};
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const catLabel=k=>(S.cats.find(c=>c.key===k)||{}).proposal?k+' (proposed)':k;
+const biz=t=>t.category!=='personal';
 const signed=t=>t.kind==='income'?n(t.amount):-n(t.amount);
 const dtfmt=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Algiers'});
 function isoAdd(d,k){const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+k);return x.toISOString().slice(0,10)}
@@ -619,13 +626,13 @@ function legendHtml(open){
 }
 function cashHtml(){
   const c=S.cash;
-  if(!c||c.anchor_amount==null)return '<div class="cash-top"><div><div class="lbl">Business cash</div><div class="fig num">–</div></div><button class="btn primary" data-madd>Add entry</button></div><p class="help">No starting balance yet.</p>';
-  return '<div class="cash-top"><div><div class="lbl">Business cash</div><div class="fig num '+(n(c.balance)>=0?'':'owed')+'">'+mil(c.balance)+'</div></div><button class="btn primary" data-madd>Add entry</button></div>'+
+  if(!c||c.anchor_amount==null)return '<div class="cash-top"><div><div class="lbl">Business cash <span class="chip">hypothetical</span></div><div class="fig num">–</div></div><button class="btn primary" data-madd>Add entry</button></div><p class="help">No starting balance yet.</p>';
+  return '<div class="cash-top"><div><div class="lbl">Business cash <span class="chip">hypothetical</span></div><div class="fig num '+(n(c.balance)>=0?'':'owed')+'">'+mil(c.balance)+'</div></div><button class="btn primary" data-madd>Add entry</button></div>'+
    '<p class="help num">'+mil(c.anchor_amount)+' on '+esc(dtfmt.format(new Date(c.anchor_at)))+', then <span class="incoming">+'+mil(c.in_since_anchor)+'</span> in, <span class="owed">−'+mil(c.out_since_anchor)+'</span> out.</p>';
 }
 async function renderMoney(page){
   await loadMoney();if(S.tab!=='money')return;
-  page.innerHTML='<div class="sec-head"><h2>Money</h2><p>Business cash only</p></div><section class="surface cash" id="cash">'+cashHtml()+'</section>'+
+  page.innerHTML='<div class="sec-head"><h2>Money</h2><p>Business cash (hypothetical), not real cash in hand</p></div><section class="surface cash" id="cash">'+cashHtml()+'</section>'+
    '<div class="bar" style="margin-top:14px">'+seg('money',[['days','Days'],['list','List'],['budget','Budget'],['investor','Investor']],S.money)+'</div><div id="money"></div>'+legendHtml(true);
   bindSeg(page,'money',v=>{S.money=v;syncHash();renderMoney(page)});
   page.querySelectorAll('[data-madd]').forEach(b=>b.onclick=()=>openMoneyAdd());
@@ -636,15 +643,15 @@ function bindMonth(id,el,fn){$(id).onchange=e=>{S.mMonth=e.target.value||monthIS
 async function monthTx(withVoid){const[from,to]=monthRange(S.mMonth);let qq=sb.from('business_transactions').select('id,date,category,kind,amount,person,note,bucket,voided_at,void_reason,source,exclude_from_budget').gte('date',from).lte('date',to).order('date',{ascending:false}).order('id',{ascending:false});if(!withVoid)qq=qq.is('voided_at',null);return q(qq)}
 function txRow(t,withVoid){
   const v=!!t.voided_at;
-  return '<div class="li'+(v?' void':'')+'"><div class="main"><b>'+esc(catLabel(t.category))+(t.person?' · '+esc(cap(t.person)):'')+(v?' <span class="chip warn">void</span>':'')+(t.exclude_from_budget?' <span class="chip">not in budget</span>':'')+'</b><span>'+esc(fmtDate(t.date))+(t.note?', '+esc(t.note):'')+(v?', voided: '+esc(t.void_reason):'')+(t.source==='import'?', imported':'')+'</span></div>'+
-   '<div class="amt num '+(t.kind==='income'?'incoming':'owed')+'" style="font-size:18px">'+(t.kind==='income'?'+':'−')+mil(t.amount)+'</div>'+(withVoid&&!v?'<button class="btn small" data-void="'+t.id+'">Void</button>':'')+'</div>';
+  return '<div class="li'+(v?' void':'')+'"><div class="main"><b>'+esc(catLabel(t.category))+(t.person?' · '+esc(cap(t.person)):'')+(v?' <span class="chip warn">void</span>':'')+(t.exclude_from_budget?' <span class="chip">not in budget</span>':'')+(biz(t)?'':' <span class="chip">not business cash</span>')+'</b><span>'+esc(fmtDate(t.date))+(t.note?', '+esc(t.note):'')+(v?', voided: '+esc(t.void_reason):'')+(t.source==='import'?', imported':'')+'</span></div>'+
+   '<div class="amt num '+(t.kind==='income'?'incoming':biz(t)?'owed':'muted')+'" style="font-size:18px">'+(t.kind==='income'?'+':'−')+mil(t.amount)+'</div>'+(withVoid&&!v?'<button class="btn small" data-void="'+t.id+'">Void</button>':'')+'</div>';
 }
 function bindVoid(root,rows,after){root.querySelectorAll('[data-void]').forEach(b=>b.onclick=()=>openVoid(rows.find(r=>String(r.id)===b.dataset.void),after))}
 async function moneyDays(el){
   el.innerHTML='<div class="bar">'+monthBar('m-month')+'</div><div class="totals" id="m-tot"></div><div class="cal" id="m-cal" role="group" aria-label="Days of the month"></div>';
   bindMonth('m-month',el,moneyDays);
   const rows=await monthTx(false);if(S.tab!=='money'||S.money!=='days')return;
-  const by={};let tin=0,tout=0;rows.forEach(t=>{const d=by[t.date]||(by[t.date]={i:0,o:0});if(t.kind==='income'){d.i+=n(t.amount);tin+=n(t.amount)}else{d.o+=n(t.amount);tout+=n(t.amount)}});
+  const by={};let tin=0,tout=0;rows.filter(biz).forEach(t=>{const d=by[t.date]||(by[t.date]={i:0,o:0});if(t.kind==='income'){d.i+=n(t.amount);tin+=n(t.amount)}else{d.o+=n(t.amount);tout+=n(t.amount)}});
   $('m-tot').innerHTML='<div><span>In</span><b class="num incoming">'+mil(tin)+'</b></div><div><span>Out</span><b class="num owed">'+mil(tout)+'</b></div><div><span>Net</span><b class="num '+(tin-tout>=0?'incoming':'owed')+'">'+(tin-tout>0?'+':'')+mil(tin-tout)+'</b></div>';
   const[from,to]=monthRange(S.mMonth);const lead=(new Date(from+'T00:00:00Z').getUTCDay()+6)%7;const last=Number(to.slice(8));const today=todayISO();
   let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<div class="wd" aria-hidden="true">'+w+'</div>').join('')+'<div class="day blank"></div>'.repeat(lead);
@@ -656,7 +663,7 @@ async function moneyDays(el){
 async function openDay(d){
   sheet(fmtDate(d),'<div class="empty">Loading…</div>');
   const rows=await q(sb.from('business_transactions').select('*').eq('date',d).order('id'));
-  const live=rows.filter(t=>!t.voided_at);const i=live.filter(t=>t.kind==='income').reduce((a,t)=>a+n(t.amount),0),o=live.filter(t=>t.kind==='expense').reduce((a,t)=>a+n(t.amount),0);
+  const live=rows.filter(t=>!t.voided_at&&biz(t));const i=live.filter(t=>t.kind==='income').reduce((a,t)=>a+n(t.amount),0),o=live.filter(t=>t.kind==='expense').reduce((a,t)=>a+n(t.amount),0);
   $('sheet-body').innerHTML='<div class="totals"><div><span>In</span><b class="num incoming">'+mil(i)+'</b></div><div><span>Out</span><b class="num owed">'+mil(o)+'</b></div><div><span>Net</span><b class="num '+(i-o>=0?'incoming':'owed')+'">'+(i-o>0?'+':'')+mil(i-o)+'</b></div></div>'+
    (rows.length?'<div class="list">'+rows.map(t=>txRow(t,true)).join('')+'</div>':'<div class="empty">Nothing logged this day.</div>')+'<div style="margin-top:12px"><button class="btn primary" id="day-add">Add entry for this day</button></div>';
   bindVoid($('sheet-body'),rows,()=>openDay(d));
@@ -667,7 +674,7 @@ async function moneyList(el){
   bindMonth('l-month',el,moneyList);$('l-cat').onchange=e=>{S.mCat=e.target.value;moneyList(el)};
   let rows=await monthTx(true);if(S.tab!=='money'||S.money!=='list')return;
   if(S.mCat)rows=rows.filter(t=>t.category===S.mCat);
-  const live=rows.filter(t=>!t.voided_at);const sum=k=>live.filter(t=>t.kind===k).reduce((a,t)=>a+n(t.amount),0);
+  const live=rows.filter(t=>!t.voided_at&&(biz(t)||S.mCat==='personal'));const sum=k=>live.filter(t=>t.kind===k).reduce((a,t)=>a+n(t.amount),0);
   $('l-sum').innerHTML='<div><span>Entries</span><b class="num">'+live.length+'</b></div><div><span>Out</span><b class="num owed">'+mil(sum('expense'))+'</b></div><div><span>In</span><b class="num incoming">'+mil(sum('income'))+'</b></div>';
   $('l-rows').innerHTML=rows.length?'<div class="list">'+rows.map(t=>txRow(t,true)).join('')+'</div>':'<div class="surface empty">Nothing logged in '+esc(monthLabel(S.mMonth))+'. Use Add entry.</div>';
   bindVoid($('l-rows'),rows,()=>{$('sheet').close();renderMoney($('page'))});
@@ -724,7 +731,7 @@ function openVoid(t,after){
 async function weekCard(){
   const today=todayISO(),from=isoAdd(today,-13),mid=isoAdd(today,-6);
   const rows=await q(sb.from('business_transactions').select('date,category,kind,amount').gte('date',from).lte('date',today).is('voided_at',null));
-  const cur=rows.filter(t=>t.date>=mid),prev=rows.filter(t=>t.date<mid);const s=(r,k)=>r.filter(t=>t.kind===k).reduce((a,t)=>a+n(t.amount),0);
+  const cur=rows.filter(t=>t.date>=mid&&biz(t)),prev=rows.filter(t=>t.date<mid&&biz(t));const s=(r,k)=>r.filter(t=>t.kind===k).reduce((a,t)=>a+n(t.amount),0);
   const by={};cur.filter(t=>t.kind==='expense').forEach(t=>by[t.category]=(by[t.category]||0)+n(t.amount));const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
   const d=s(cur,'expense')-s(prev,'expense');
   return '<div><span>Spent</span><b class="num owed">'+mil(s(cur,'expense'))+'</b></div><div><span>Cash in</span><b class="num incoming">'+mil(s(cur,'income'))+'</b></div><div><span>Top spend</span><b>'+(top?esc(top[0]):'–')+'</b></div><div><span>vs week before</span><b class="num">'+(d>0?'+':'')+mil(d)+'</b></div>';

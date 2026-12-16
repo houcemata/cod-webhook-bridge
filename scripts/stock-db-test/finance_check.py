@@ -64,7 +64,14 @@ with sync_playwright() as p:
         check(f'{tag}: old Debts/Noest/Pipeline/Profit sub-tabs gone', page.locator('[data-seg="fin"]').count() == 0)
         # 1 cash
         cash = rest(page, '/money_cash?select=balance')[0]['balance']
-        check(f'{tag}: cash = money_cash balance', money(cash) in page.inner_text('#f-cash'), page.inner_text('#f-cash'))
+        hand = rest(page, '/cash_in_hand?select=*')[0]
+        ctxt = page.inner_text('#f-cash')
+        kv = dict(page.eval_on_selector_all('#f-cash .kv > div', 'l => l.map(d => [d.querySelector("dt").textContent.trim(), d.querySelector("dd").textContent.trim()])'))
+        check(f'{tag}: Cash in hand card title', page.inner_text('#f-cash h3') == 'Cash in hand', page.inner_text('#f-cash h3'))
+        check(f'{tag}: main figure = real cash in hand (latest count minus expenses logged since)', page.inner_text('#f-cash .fig') == money(hand['total_in_hand']), (page.inner_text('#f-cash .fig'), hand))
+        check(f'{tag}: available, car, savings parts', kv.get('Available') == money(hand['available']) and kv.get('Car') == money(hand['car']) and kv.get('Savings') == money(hand['savings']), kv)
+        check(f'{tag}: business cash shown apart, labelled hypothetical, = money_cash', (kv.get('Business cash hypothetical') == money(cash)) and 'Not cash in hand' in ctxt and 'Cash at hand' not in page.inner_text('#page'), (kv, ctxt))
+        check(f'{tag}: available below 0 is flagged exactly when negative', ('Available is below 0' in ctxt) == (float(hand['available']) < 0), ctxt)
         # 2 today's profit
         today = page.evaluate('todayISO()')
         sn = rest(page, f'/noest_snapshots?date=eq.{today}&select=delivered_net')[0]
