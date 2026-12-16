@@ -48,7 +48,7 @@ select public.set_opening_balance('Autocollant', 21000, '2026-11-01');
 -- 1 categories
 do $$ begin
   perform test.ok((select string_agg(key, ',' order by sort) from public.money_categories)
-    = 'usdt,mdf,carton,misc,autocollant,print payment,employees payment,investor payment,income', '9 categories: the owner''s 8 + investor payment (proposal)');
+    = 'usdt,mdf,carton,misc,autocollant,print payment,employees payment,investor payment,income,personal', '10 categories: the owner''s 8 + investor payment (proposal) + personal');
   perform test.ok((select count(*) from public.debt_creditors where lower(name) in ('confirmatrice','investor')) = 2, 'confirmatrice + investor creditors exist once');
   perform test.ok((select cash_anchor_amount = 6764719 and cash_anchor_at = '2026-12-15 21:11:00+01' and confirmatrice_accrue_after = '2026-12-15 20:02:16+01' and investor_from = '2026-12-16' from public.ws_settings), 'settings: cash anchor 15 Dec 21:11, confirmatrice after 20:02:16, investor from 16 Dec');
 end $$;
