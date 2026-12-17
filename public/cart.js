@@ -62,11 +62,11 @@
   }
 
   // ── Full cart totals ──
-  function computeTotals(cart) {
+  function computeTotals(cart, bundle = coBundle) {
     const subtotal = cart.reduce((s, i) => s + Number(i.price || 0), 0);
     const { posterFreeDiscount, freeCartIdx, freeCount } = computePosterDiscount(cart);
     const afterPosters = Math.max(0, subtotal - posterFreeDiscount);
-    const thresh = thresholdDiscount(afterPosters);
+    const thresh = bundle ? 0 : thresholdDiscount(afterPosters);
     const totalDiscount = posterFreeDiscount + thresh;
     return {
       subtotal,
@@ -84,6 +84,7 @@
     add(item) {
       const cart = read();
       cart.push(item);
+      coBundle = false;
       write(cart);
       openAdded(item);
     },
@@ -95,7 +96,21 @@
     },
     items() { return read(); },
     open: openDrawer,
+    // Same math the server applies; lets landing pages show real prices.
+    totals(items, bundle) { return computeTotals(items, bundle); },
+    // Replace the cart with these items and jump straight to the COD form.
+    checkout(items, opts = {}) {
+      ensureUI();
+      write(items);
+      coBundle = opts.bundle === true;
+      coLabel = opts.label || '';
+      coNote = opts.note || '';
+      window.ARCOCart_checkout();
+      document.getElementById('arco-ov').classList.add('show');
+      document.getElementById('arco-drawer').classList.add('show');
+    },
   };
+  let coLabel = '', coNote = '', coBundle = false;
 
   function ensureUI() {
     if (document.getElementById('arco-drawer')) return;
@@ -202,7 +217,7 @@
     // Threshold discount
     if (t.thresholdDiscount > 0) {
       lines.push({ type: 'thresh active', msg: `💥 خصم ${money(t.thresholdDiscount)} مطبّق على طلبك!` });
-    } else {
+    } else if (!coBundle) {
       const nx = nextThreshold(Math.max(0, t.subtotal - t.posterFreeDiscount));
       if (nx) {
         const missing = nx.min - Math.max(0, t.subtotal - t.posterFreeDiscount);
@@ -403,14 +418,16 @@
       event_source_url: location.href,
       attribution: window.ARCOAttribution?.getPayload?.(),
       cart_discount: t.totalDiscount,
+      ...(coBundle ? { bundle: true } : {}),
+      notes: coNote || undefined,
       items: cart.map(it => ({ product_slug: it.product_slug, variant_label: it.variant, selected_options: it.selected_options || null }))
     };
     try {
       const r = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const result = await r.json().catch(() => ({}));
       if (!r.ok || !result.ok) throw new Error(result.error || 'failed');
-      if (window.ARCOMeta) window.ARCOMeta.trackPurchase({ content_name: 'Cart', value, currency: 'DZD', eventID: result.order_id, num_items: cart.length });
-      if (window.ARCOTikTok) window.ARCOTikTok.trackPurchase({ content_name: 'Cart', value, currency: 'DZD', eventID: result.order_id });
+      if (window.ARCOMeta) window.ARCOMeta.trackPurchase({ content_name: coLabel || 'Cart', value, currency: 'DZD', eventID: result.order_id, num_items: cart.length });
+      if (window.ARCOTikTok) window.ARCOTikTok.trackPurchase({ content_name: coLabel || 'Cart', value, currency: 'DZD', eventID: result.order_id });
       localStorage.removeItem(KEY); renderBadge(); notifyChange();
       closeDrawer();
       // Success screen — push to browse more

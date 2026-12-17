@@ -404,7 +404,8 @@ async function handleCartOrder(req, res, supabase, body) {
     itemsTotal += linePrice;
     return { ...it, size: sizeCode(it.variant), is_free: isFree, line_price: linePrice };
   });
-  const thresholdDiscount = orderValueDiscount(itemsTotal);
+  // Bundle orders (/bundle) get the free panels only, no order-value discount on top.
+  const thresholdDiscount = body.bundle === true ? 0 : orderValueDiscount(itemsTotal);
   itemsTotal = Math.max(0, itemsTotal - thresholdDiscount);
   const discountedItemsForStore = itemsForStore.map((item, index) => (
     index === 0 && thresholdDiscount > 0
