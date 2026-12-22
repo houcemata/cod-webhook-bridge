@@ -1301,8 +1301,13 @@ async function doLogin(){
 async function ensureAdminAccess(){
   const errEl=document.getElementById('login-error');
   const{data:roleData,error}=await sb.from('user_roles').select('*').eq('user_id',currentUser.id).eq('role','admin').single();
+  if(error&&error.code!=='PGRST116'){
+    document.getElementById('login-screen').style.display='flex';
+    errEl.textContent='Could not check your access. Check your connection and reopen the app.';
+    return false;
+  }
   if(error||!roleData){
-    await sb.auth.signOut();
+    await sb.auth.signOut({scope:'local'});
     currentUser=null;currentRole=null;
     document.getElementById('app').style.display='none';
     document.getElementById('login-screen').style.display='flex';
@@ -1324,7 +1329,7 @@ async function initApp(){
   showPage(currentAdminPage,false);
 }
 async function doLogout(){
-  await sb.auth.signOut();
+  await sb.auth.signOut({scope:'local'});
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('app').style.display='none';
   currentUser=null;currentRole=null;

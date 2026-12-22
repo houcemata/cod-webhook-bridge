@@ -322,7 +322,7 @@ async function boot(){
   $('login').classList.remove('hidden');
   $('login-form').onsubmit=async e=>{e.preventDefault();const b=$('login-btn');b.disabled=true;$('login-error').textContent='';
     const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-    if(error||!data.user||!(await isAdmin(data.user))){$('login-error').textContent=error?.message||'This account is not an admin.';await sb.auth.signOut()}else{$('login').classList.add('hidden');start(data.user)}
+    if(error||!data.user||!(await isAdmin(data.user))){$('login-error').textContent=error?.message||'This account is not an admin.';await sb.auth.signOut({scope:'local'})}else{$('login').classList.add('hidden');start(data.user)}
     b.disabled=false};
 }
 function start(user){
@@ -332,7 +332,7 @@ function start(user){
   $('top-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const t=[...$('top-tabs').querySelectorAll('[role=tab]')],i=t.indexOf(document.activeElement);const k=e.key==='Home'?0:e.key==='End'?t.length-1:(i+(e.key==='ArrowRight'?1:-1)+t.length)%t.length;e.preventDefault();t[k].focus();t[k].click()});
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
   $('refresh-btn').onclick=()=>loadCore().then(render);
-  $('logout-btn').onclick=()=>sb.auth.signOut().then(()=>location.reload());
+  $('logout-btn').onclick=()=>sb.auth.signOut({scope:'local'}).then(()=>location.reload());
   $('push-btn').onclick=enablePush;
   $('sheet-close').onclick=()=>$('sheet').close();
   $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close()});
