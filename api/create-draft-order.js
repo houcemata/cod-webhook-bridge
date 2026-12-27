@@ -2,13 +2,14 @@ import { getServiceClient } from "./_auth.js";
 import { getCustomCatalogProduct } from "./_catalog.js";
 import { clientIpFromRequest, checkIpCountry, IP_BLOCKED_MESSAGE } from "./_ip.js";
 import { buildAttribution } from "./_attribution.js";
-import { normalizePhone } from "./_phone.js";
-import { isPosterItem, orderValueDiscount } from "./_cart-pricing.js";
 
 function normalizeText(value) {
   return String(value || "").trim();
 }
 
+function normalizePhone(phone) {
+  return String(phone || "").replace(/\s+/g, "");
+}
 
 function createOrderId() {
   return `${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
@@ -48,125 +49,6 @@ function resolveVariant(product, payload) {
   return list[0];
 }
 
-async function saveCartDraft(res, supabase, body, phone, ip, attribution) {
-  const name = normalizeText(body.name);
-  if (!name) return res.status(400).json({ error: "Name is required" });
-  const items = body.items;
-  if (!items.length || items.length > 100) {
-    return res.status(400).json({ error: "Cart is empty or too large" });
-  }
-  const slugs = [...new Set(items.map((item) => normalizeText(item?.product_slug)).filter(Boolean))];
-  if (!slugs.length) return res.status(400).json({ error: "No valid items" });
-
-  const columns = "name, slug, price, active, variants, type, images";
-  const { data: rows, error } = await supabase
-    .from("products")
-    .select(columns)
-    .in("slug", slugs)
-    .eq("active", true);
-  if (error) return res.status(500).json({ error: "Failed to load cart products" });
-
-  const resolved = [];
-  for (const item of items) {
-    const slug = normalizeText(item?.product_slug);
-    let product = (rows || []).find((row) => row.slug === slug)
-      || getCustomCatalogProduct(slug)
-      || getCustomCatalogProduct(slug.toLowerCase());
-    if (!product && slug) {
-      const result = await supabase.from("products")
-        .select(columns).ilike("slug", slug).eq("active", true).limit(1).maybeSingle();
-      product = result.data;
-    }
-    if (!product) return res.status(404).json({ error: "Product not found" });
-
-    const selected = item.selected_options;
-    const rawVariants = Array.isArray(product.variants) ? product.variants : [];
-    const optionMatch = selected && typeof selected === "object"
-      ? rawVariants.find((v) => v.options && Object.keys(v.options).length === Object.keys(selected).length
-        && Object.keys(v.options).every((key) => String(v.options[key]) === String(selected[key])))
-      : null;
-    const variant = optionMatch || resolveVariant(product, item || {});
-    const price = Number(variant.price || product.price || 0);
-    resolved.push({
-      product_slug: product.slug,
-      product: product.name || product.slug,
-      product_type: product.type || "",
-      variant: normalizeText(variant.label || variant.name || "Standard"),
-      options: item.selected_options || variant.options || null,
-      price,
-      image: normalizeText(variant.image || (Array.isArray(product.images) ? product.images[0] : "")),
-    });
-  }
-
-  const posters = resolved.filter(isPosterItem);
-  const free = new Set([...posters].sort((a, b) => a.price - b.price).slice(0, Math.floor(posters.length / 3)));
-  const stored = resolved.map((item) => ({
-    ...item,
-    is_free: free.has(item),
-    line_price: free.has(item) ? 0 : item.price,
-  }));
-  const subtotal = stored.reduce((sum, item) => sum + item.line_price, 0);
-  const deliveryType = body.delivery_type === "pickup" ? "pickup" : "home";
-  const wilayaId = Number(body.wilaya_id);
-  let shippingCost = 0;
-  if (Number.isInteger(wilayaId) && wilayaId > 0) {
-    const { data: shipping } = await supabase.from("shipping_rates")
-      .select("home_delivery, stop_desk").eq("wilaya_id", wilayaId).limit(1).maybeSingle();
-    shippingCost = Number((deliveryType === "pickup" ? shipping?.stop_desk : shipping?.home_delivery) || 0);
-  }
-
-  const draftData = {
-    name,
-    phone,
-    wilaya: normalizeText(body.wilaya),
-    commune: deliveryType === "home" ? normalizeText(body.commune) : "",
-    type_livraison: deliveryType,
-    station_code: deliveryType === "pickup" ? normalizeText(body.station_code) || null : null,
-    product: "سلة " + stored.length + " قطع",
-    variable: stored.map((item) => item.variant).join(" + ").slice(0, 250),
-    prix_total: Math.max(0, subtotal - orderValueDiscount(subtotal)) + shippingCost,
-    shipping_cost: shippingCost,
-    status: "draft",
-    from_draft: true,
-    notes: "cart draft lead",
-    items: stored,
-    ip_address: ip,
-    ...attribution,
-  };
-
-  let existing = null;
-  const draftId = normalizeText(body.draft_order_id);
-  if (draftId) {
-    const result = await supabase.from("orders").select("id, order_id")
-      .eq("order_id", draftId).eq("status", "draft").eq("notes", "cart draft lead")
-      .eq("phone", phone).maybeSingle();
-    if (result.error) return res.status(500).json({ error: "Failed to update draft order" });
-    existing = result.data;
-  }
-  if (!existing) {
-    const result = await supabase.from("orders").select("id, order_id")
-      .eq("phone", phone).eq("status", "draft").eq("notes", "cart draft lead")
-      .order("created_at", { ascending: false }).limit(1).maybeSingle();
-    if (result.error) return res.status(500).json({ error: "Failed to update draft order" });
-    existing = result.data;
-  }
-  if (existing) {
-    const result = await supabase.from("orders").update(draftData)
-      .eq("id", existing.id).eq("status", "draft").select("id, order_id").maybeSingle();
-    if (result.error) return res.status(500).json({ error: "Failed to update draft order" });
-    if (result.data) return res.status(200).json({ ok: true, draft_order_id: result.data.order_id, reused: true });
-    return res.status(409).json({ error: "Draft order already completed" });
-  }
-
-  const orderId = createOrderId();
-  const result = await supabase.from("orders").insert({ order_id: orderId, ...draftData });
-  if (result.error) {
-    console.error("[create-draft-order] cart insert failed:", result.error);
-    return res.status(500).json({ error: "Failed to save draft order" });
-  }
-  return res.status(200).json({ ok: true, draft_order_id: orderId });
-}
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -194,11 +76,6 @@ export default async function handler(req, res) {
     const productSlug = normalizeText(body.product_slug);
     const phone = normalizePhone(body.phone);
     const attribution = buildAttribution(body.attribution, body.event_source_url, req.headers.referer);
-
-    if (Array.isArray(body.items)) {
-      if (!/^0[567][0-9]{8}$/.test(phone)) return res.status(400).json({ error: "Invalid phone number" });
-      return await saveCartDraft(res, supabase, body, phone, ip, attribution);
-    }
 
     if (!productSlug) return res.status(400).json({ error: "Product is required" });
     if (!/^0[567]\d{8}$/.test(phone)) return res.status(400).json({ error: "Invalid phone number" });

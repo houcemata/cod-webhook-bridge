@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://mpkpehuatqsubohltssi.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;900&family=Barlow+Condensed:wght@400;700;900&family=Changa:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="/meta-pixel.js?v=20261227-mobile-cro" defer></script>
-<script src="/tiktok-pixel.js?v=20261227-mobile-cro" defer></script>
-<script src="/attribution.js?v=20261227-mobile-cro" defer></script>
-<script src="/draft-capture.js?v=20261227-mobile-cro" defer></script>
-<script src="/cart.js?v=20261227-mobile-cro" defer></script>
+<script src="/meta-pixel.js"></script>
+<script src="/tiktok-pixel.js"></script>
+<script src="/attribution.js"></script>
+<script src="/draft-capture.js"></script>
+<script src="/cart.js?v=20260731-cart-state-2"></script>
 <style>
 :root{--yellow:#F5C500;--black:#080808;--dark:#111;--line:rgba(255,255,255,.12);--muted:#aaa;--red:#e11d48;--green:#22c55e}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -174,15 +174,6 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(54px,9vw,96px);line-heigh
   .product-page .panel{width:calc(100% - 44px)}
   .product-page .pcard{flex-basis:188px}
 }
-
-.field input,.field select,.field textarea,.kids-form-grid .field input,.kids-form-grid .field select{font-size:16px!important;min-height:44px;scroll-margin:80px}
-#f-phone{direction:ltr;text-align:left}
-.field [aria-invalid="true"]{border-color:#ff6b81!important}
-.product-checkout-error{color:#ffb3bf;background:rgba(225,29,72,.12);border:1px solid rgba(255,107,129,.4);border-radius:8px;padding:9px 11px;margin:8px 0;font:600 .85rem/1.5 'Cairo',sans-serif}
-.kids-theme .product-checkout-error{color:#9f1239;background:#fff1f2}
-.product-checkout-error[hidden]{display:none}
-body.arco-product-keyboard .sticky{display:none!important}
-.sticky{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 </style>
 <style>
 .kids-theme{
@@ -969,7 +960,7 @@ function renderKidsPage(){
       <div class="variant-label"><span>${KIDS_TEXT.info}</span></div>
       <div class="form kids-form-grid">
         <label class="field"><span>${KIDS_TEXT.name}</span><input id="f-name" autocomplete="name" placeholder="${KIDS_TEXT.namePlaceholder}"></label>
-        <label class="field"><span>${KIDS_TEXT.phone}</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${KIDS_TEXT.phonePlaceholder}"></label>
+        <label class="field"><span>${KIDS_TEXT.phone}</span><input id="f-phone" inputmode="tel" placeholder="${KIDS_TEXT.phonePlaceholder}"></label>
         <label class="field"><span>${KIDS_TEXT.wilaya}</span><select id="f-wilaya" onchange="onWilayaChange()"><option value="">${KIDS_TEXT.wilayaPlaceholder}</option>${WILAYAS.map(w=>`<option value="${w[0]}|${esc(w[1])}">${w[0]} - ${esc(w[1])}</option>`).join('')}</select></label>
         <div class="choices"><button class="choice active" onclick="selectDelivery(event,'home')"><strong>${KIDS_TEXT.home}</strong><span id="home-price">${KIDS_TEXT.homeHint}</span></button><button class="choice" onclick="selectDelivery(event,'pickup')"><strong>${KIDS_TEXT.office}</strong><span id="desk-price">${KIDS_TEXT.pickupHint}</span></button></div>
         <label class="field" id="commune-wrap"><span>${KIDS_TEXT.commune}</span><select id="f-commune"><option value="">${KIDS_TEXT.communePlaceholder}</option></select></label>
@@ -1000,7 +991,6 @@ function renderKidsPage(){
   updateTotals();
   updateKidsMeta();
   bindDraftCapture();
-  restoreProductCheckout();
 }
 function isPoster(){return String(product?.type||'').toLowerCase()==='poster';}
 function isSet(){return String(product?.type||'').toLowerCase()==='set';}
@@ -1146,9 +1136,7 @@ function addRelatedVariant(slug,index){
     variant:relatedVariantLabel(v),
     selected_options:v.options||null,
     price:Number(v.price||product.price||0),
-    image:v.image||relatedImages(product)[0]||'',
-    product_type:product.type||'',
-    collection:product.collection||''
+    image:v.image||relatedImages(product)[0]||''
   });
   updateStickyCartBadge();
   refreshCartAwareButtons();
@@ -1185,13 +1173,17 @@ function loadRelated(){
   if(!section||!rail)return;
   if(!col){section.style.display='none';return;}
   const enc=encodeURIComponent(col);
-  fetch(SB_URL+'/products?select=*&active=eq.true&collection=eq.'+enc+'&limit=500',{headers:H})
-    .then(r=>r.ok?r.json():[])
-    .then(data=>{
+  Promise.all([
+    fetch(`${SB_URL}/products?select=*&active=eq.true&collection=eq.${enc}&limit=500`,{headers:H}).then(r=>r.ok?r.json():[]),
+    fetch(`${SB_URL}/product_order_counts?select=slug,order_count&collection=eq.${enc}&limit=500`,{headers:H}).then(r=>r.ok?r.json():[]).catch(()=>[])
+  ]).then(([data,counts])=>{
       if(!Array.isArray(data)){section.style.display='none';return;}
+      const orderCounts={};
+      if(Array.isArray(counts))counts.forEach(row=>{orderCounts[row.slug]=Number(row.order_count)||0;});
       const items=data
         .filter(p=>p.slug!==sl)
-        .sort((a,b)=>Number(!!b.is_bestseller)-Number(!!a.is_bestseller)||(a.sort_order??999)-(b.sort_order??999))
+        .map(p=>({...p,_order_count:orderCounts[p.slug]||0}))
+        .sort((a,b)=>b._order_count-a._order_count||(a.sort_order??999)-(b.sort_order??999))
         .slice(0,8);
       if(!items.length){section.style.display='none';return;}
       relatedItems=items;
@@ -1210,9 +1202,7 @@ function addCurrentToCart(){
     variant:(v&&(v.label||v.name))||'Standard',
     selected_options:selectedOptions||null,
     price:Number((v&&v.price)||product.price||0),
-    image:img,
-    product_type:product.type||'',
-    collection:product.collection||''
+    image:img
   });
   updateStickyCartBadge();
   refreshCartAwareButtons();
@@ -1270,7 +1260,7 @@ function render(){
           <div class="label">معلوماتك <span class="hint">الدفع عند الاستلام فقط</span></div>
           <div class="form">
             <label class="field"><span>الاسم الكامل</span><input id="f-name" autocomplete="name"></label>
-            <label class="field"><span>رقم الهاتف</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX"></label>
+            <label class="field"><span>رقم الهاتف</span><input id="f-phone" inputmode="tel" placeholder="05XXXXXXXX"></label>
             <label class="field"><span>الولاية</span><select id="f-wilaya" onchange="onWilayaChange()"><option value="">اختر الولاية</option>${WILAYAS.map(w=>`<option value="${w[0]}|${esc(w[1])}">${w[0]} - ${esc(w[1])}</option>`).join('')}</select></label>
             <div class="choices"><button class="choice active" onclick="selectDelivery(event,'home')"><strong>إلى المنزل</strong><span id="home-price">اختر الولاية</span></button><button class="choice" onclick="selectDelivery(event,'pickup')"><strong>إلى أقرب مكتب</strong><span id="desk-price">اختر الولاية</span></button></div>
             <label class="field" id="commune-wrap"><span>البلدية</span><select id="f-commune"><option value="">اختر البلدية</option></select></label>
@@ -1328,7 +1318,6 @@ function render(){
   updateTotals();
   updateStickyUpsell();
   bindDraftCapture();
-  restoreProductCheckout();
   runNearViewport(document.getElementById('related-section'),loadRelated,'0px');
   runNearViewport(document.querySelector('.prod-testi'),()=>loadDeferredImages(document.querySelector('.prod-testi')),'0px');
 }
@@ -1355,35 +1344,15 @@ function selectOption(name,value,btn){
   updateKidsMeta();
   window.ARCODraft?.triggerCapture?.();
 }
-function selectDelivery(ev,type){ev.preventDefault();delivery=type;selectedDesk='';ev.currentTarget.parentElement.querySelectorAll('.choice').forEach(b=>b.classList.remove('active'));ev.currentTarget.classList.add('active');document.getElementById('commune-wrap').style.display=type==='home'?'grid':'none';document.getElementById('desk-wrap').style.display=type==='pickup'?'grid':'none';if(type==='pickup')loadDesks();updateTotals();saveProductCheckout();window.ARCODraft?.triggerCapture?.();}
-let productShippingRequest=0;
+function selectDelivery(ev,type){ev.preventDefault();delivery=type;selectedDesk='';ev.currentTarget.parentElement.querySelectorAll('.choice').forEach(b=>b.classList.remove('active'));ev.currentTarget.classList.add('active');document.getElementById('commune-wrap').style.display=type==='home'?'grid':'none';document.getElementById('desk-wrap').style.display=type==='pickup'?'grid':'none';if(type==='pickup')loadDesks();updateTotals();window.ARCODraft?.triggerCapture?.();}
 async function onWilayaChange(){
-  const val=document.getElementById('f-wilaya').value;
-  selectedDesk='';
-  shipping={home_delivery:0,stop_desk:0};
-  const request=++productShippingRequest;
-  if(!val){
-    document.getElementById('f-commune').innerHTML='<option value="">اختر البلدية</option>';
-    document.getElementById('f-desk').innerHTML='<option value="">اختر النقطة</option>';
-    document.getElementById('home-price').textContent='التوصيل حسب الولاية';
-    document.getElementById('desk-price').textContent='التوصيل حسب الولاية';
-    saveProductCheckout();updateTotals();return;
-  }
+  const val=document.getElementById('f-wilaya').value;if(!val)return;selectedDesk='';
   const id=val.split('|')[0];
   populateCommunes(id);
-  saveProductCheckout();
-  updateTotals();
-  try{
-    const res=await fetch(SB_URL+'/shipping_rates?wilaya_id=eq.'+Number(id)+'&select=home_delivery,stop_desk&limit=1',{headers:H});
-    const data=await res.json();
-    if(request!==productShippingRequest||document.getElementById('f-wilaya')?.value!==val)return;
-    shipping=(Array.isArray(data)&&data[0])||{home_delivery:0,stop_desk:0};
-  }catch(e){
-    if(request!==productShippingRequest)return;
-    shipping={home_delivery:0,stop_desk:0};
-  }
-  document.getElementById('home-price').textContent=shipping.home_delivery?money(shipping.home_delivery):'غير متوفر';
-  document.getElementById('desk-price').textContent=shipping.stop_desk?money(shipping.stop_desk):'غير متوفر';
+  const res=await fetch(`${SB_URL}/shipping_rates?wilaya_id=eq.${Number(id)}&select=home_delivery,stop_desk&limit=1`,{headers:H});
+  const data=await res.json();shipping=data[0]||{home_delivery:0,stop_desk:0};
+  document.getElementById('home-price').textContent=money(shipping.home_delivery);
+  document.getElementById('desk-price').textContent=money(shipping.stop_desk);
   if(delivery==='pickup')loadDesks();updateTotals();window.ARCODraft?.triggerCapture?.();
 }
 function populateCommunes(wilayaId){
@@ -1392,18 +1361,15 @@ function populateCommunes(wilayaId){
   sel.innerHTML='<option value="">اختر البلدية</option>'+communes.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
 }
 async function loadDesks(){
-  if(!document.getElementById('f-desk'))return;
-  if(!desks){try{const r=await fetch('/api/noest-desks');if(r.ok)desks=await r.json();}catch(e){}}
   const sel=document.getElementById('f-desk');if(!sel)return;
+  if(!desks){try{const r=await fetch('/api/noest-desks');if(r.ok)desks=await r.json();}catch(e){}}
   const id=(document.getElementById('f-wilaya').value||'').split('|')[0];
   const entries=Object.entries(desks||{}).filter(([code])=>id&&new RegExp('^'+id+'[A-Z]').test(code));
-  sel.innerHTML='<option value="">اختر النقطة</option>'+entries.map(([code,d])=>'<option value="'+esc(code)+'">'+esc(d.name||code)+'</option>').join('');
-  sel.value=entries.some(([code])=>code===selectedDesk)?selectedDesk:'';
-  selectedDesk=sel.value;
+  sel.innerHTML='<option value="">اختر النقطة</option>'+entries.map(([code,d])=>`<option value="${code}">${esc(d.name||code)}</option>`).join('');
 }
 function shippingCost(){return delivery==='home'?Number(shipping.home_delivery||0):Number(shipping.stop_desk||0);}
 function total(){return Number(variant.price||0)+shippingCost();}
-function updateTotals(){['sum-product','base-price'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=money(variant.price)});const s=document.getElementById('sum-ship'),t=document.getElementById('sum-total'),st=document.getElementById('sticky-total'),sticky=document.getElementById('sticky');if(s)s.textContent=document.getElementById('f-wilaya')?.value&&shippingCost()?money(shippingCost()):'التوصيل حسب الولاية';if(t)t.textContent=money(total());if(st)st.textContent=money(total());if(sticky)sticky.classList.toggle('visible',!!product);updateStickyCartBadge();if(isKidsProduct())updateKidsMeta();}
+function updateTotals(){['sum-product','base-price'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=money(variant.price)});const s=document.getElementById('sum-ship'),t=document.getElementById('sum-total'),st=document.getElementById('sticky-total'),sticky=document.getElementById('sticky');if(s)s.textContent=money(shippingCost());if(t)t.textContent=money(total());if(st)st.textContent=money(total());if(sticky)sticky.classList.toggle('visible',!!product);updateStickyCartBadge();if(isKidsProduct())updateKidsMeta();}
 function scrollToOrder(){const target=document.getElementById('addcart-btn')||document.getElementById('order-btn')||document.getElementById('order');if(target)target.scrollIntoView({behavior:'smooth',block:'center'});}
 function trackProductCheckout(){
   if(checkoutTracked||!window.ARCOMeta||!product)return;
@@ -1413,118 +1379,24 @@ function trackProductCheckout(){
     window.ARCOTikTok.trackInitiateCheckout({content_name:product.name,content_ids:[product.slug],content_category:variant.label,value:total(),currency:'DZD'});
   }
 }
-function normalizeProductPhone(value){
-  if(window.ARCOCart?.normalizePhone)return window.ARCOCart.normalizePhone(value);
-  if(window.ARCODraft?.normalizePhone)return window.ARCODraft.normalizePhone(value);
-  return String(value||'').replace(/\s/g,'');
-}
-let productCheckoutCompleted=false;
-function saveProductCheckout(){
-  if(productCheckoutCompleted||!document.getElementById('f-name'))return;
-  const data={
-    name:document.getElementById('f-name').value,
-    phone:document.getElementById('f-phone').value,
-    wilaya:document.getElementById('f-wilaya').value,
-    delivery_type:delivery,
-    commune:document.getElementById('f-commune').value,
-    station:selectedDesk||''
-  };
-  if(window.ARCOCart?.saveCheckout)window.ARCOCart.saveCheckout(data);
-  else{try{sessionStorage.setItem('arco_checkout_v1',JSON.stringify(data));}catch(e){}}
-}
-function restoreProductCheckout(){
-  let saved={};
-  try{saved=window.ARCOCart?.readCheckout?.()||JSON.parse(sessionStorage.getItem('arco_checkout_v1')||'{}')||{};}catch(e){}
-  const name=document.getElementById('f-name');if(!name)return;
-  name.value=saved.name||'';
-  document.getElementById('f-phone').value=saved.phone||'';
-  const wilaya=document.getElementById('f-wilaya');
-  wilaya.value=saved.wilaya||'';
-  delivery=saved.delivery_type==='pickup'?'pickup':'home';
-  selectedDesk=saved.station||'';
-  const home=document.getElementById('home-price')?.closest('button');
-  const pickup=document.getElementById('desk-price')?.closest('button');
-  home?.classList.toggle('active',delivery==='home');
-  pickup?.classList.toggle('active',delivery==='pickup');
-  document.getElementById('commune-wrap').style.display=delivery==='home'?'grid':'none';
-  document.getElementById('desk-wrap').style.display=delivery==='pickup'?'grid':'none';
-  if(wilaya.value){
-    populateCommunes(wilaya.value.split('|')[0]);
-    document.getElementById('f-commune').value=saved.commune||'';
-    const value=wilaya.value;
-    const request=++productShippingRequest;
-    fetch(SB_URL+'/shipping_rates?wilaya_id=eq.'+Number(value.split('|')[0])+'&select=home_delivery,stop_desk&limit=1',{headers:H})
-      .then(r=>r.json()).then(data=>{
-        if(request!==productShippingRequest||wilaya.value!==value)return;
-        shipping=(Array.isArray(data)&&data[0])||{home_delivery:0,stop_desk:0};
-        document.getElementById('home-price').textContent=shipping.home_delivery?money(shipping.home_delivery):'غير متوفر';
-        document.getElementById('desk-price').textContent=shipping.stop_desk?money(shipping.stop_desk):'غير متوفر';
-        updateTotals();
-      }).catch(()=>{});
-  }
-  if(delivery==='pickup')loadDesks();
-  ['f-name','f-phone','f-commune','f-desk'].forEach(id=>{
-    const el=document.getElementById(id);
-    const changed=()=>{
-      if(id==='f-desk')selectedDesk=el.value;
-      saveProductCheckout();
-      if(el.getAttribute('aria-invalid')==='true'){
-        el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');
-        const error=document.getElementById('product-checkout-error');if(error)error.hidden=true;
-      }
-    };
-    el.addEventListener('input',changed);
-    el.addEventListener('change',changed);
-  });
-  updateTotals();
-}
-function productCheckoutError(id,message){
-  const field=id?document.getElementById(id):null;
-  const root=document.getElementById('order')||document.getElementById('f-name')?.closest('.form')||document.getElementById('app');
-  root.querySelectorAll('[aria-invalid="true"]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');});
-  let error=document.getElementById('product-checkout-error');
-  if(!error){
-    error=document.createElement('div');error.id='product-checkout-error';error.className='product-checkout-error';error.setAttribute('role','alert');
-  }
-  error.textContent=message||'';error.hidden=!message;
-  if(!message)return;
-  if(field){
-    (field.closest('.field')||field).insertAdjacentElement('afterend',error);
-    field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',error.id);
-    field.focus({preventScroll:true});
-    field.scrollIntoView({block:'center',behavior:'instant'});
-  }else{
-    const button=document.getElementById('order-btn');
-    if(button)button.insertAdjacentElement('beforebegin',error);else root.appendChild(error);
-    error.scrollIntoView({block:'center',behavior:'instant'});
-  }
-}
 async function submitOrder(){
-  const name=document.getElementById('f-name').value.trim(),phone=normalizeProductPhone(document.getElementById('f-phone').value),wilayaVal=document.getElementById('f-wilaya').value,commune=document.getElementById('f-commune').value.trim();
+  const name=document.getElementById('f-name').value.trim(),phone=document.getElementById('f-phone').value.replace(/\s/g,''),wilayaVal=document.getElementById('f-wilaya').value,commune=document.getElementById('f-commune').value.trim();
   const btn=document.getElementById('order-btn');
   const btnAr=btn?.querySelector('.order-btn-ar');
   const btnFr=btn?.querySelector('.order-btn-fr');
   const restoreButton=()=>{ if(btnAr){btnAr.textContent='اطلب الآن';} else if(btn){btn.textContent='اطلب الآن';} if(btnFr){btnFr.textContent='Commander Maintenant';} };
-  productCheckoutError(null,'');
-  if(productSubmitting)return;
-  if(!name)return productCheckoutError('f-name','أدخل الاسم الكامل');
-  if(!/^0[567]\d{8}$/.test(phone))return productCheckoutError('f-phone','أدخل رقم هاتف جزائري صحيح، مثل 0555123456');
-  if(!wilayaVal)return productCheckoutError('f-wilaya','اختر الولاية');
-  if(!shippingCost())return productCheckoutError('f-wilaya','سعر التوصيل غير متوفر حالياً. أعد اختيار الولاية أو حاول بعد قليل.');
-  if(delivery==='home'&&!commune)return productCheckoutError('f-commune','اختر البلدية');
-  if(delivery==='pickup'&&!selectedDesk)return productCheckoutError('f-desk','اختر نقطة الاستلام');
-  productSubmitting=true;
-  document.getElementById('f-phone').value=phone;
+  if(!name)return toast('أدخل الاسم',true);
+  if(!/^0[567]\d{8}$/.test(phone))return toast('رقم الهاتف غير صحيح',true);
+  if(!wilayaVal)return toast('اختر الولاية',true);
+  if(!shippingCost())return toast('اختر ولاية متوفرة',true);
+  if(delivery==='home'&&!commune)return toast('اختر البلدية',true);
+  if(delivery==='pickup'&&!selectedDesk)return toast('اختر نقطة الاستلام',true);
   trackProductCheckout();
   const [wilayaId,wilaya]=wilayaVal.split('|');
   btn.classList.add('loading');
   if(btnAr){btnAr.textContent='جاري الإرسال...';} else if(btn){btn.textContent='جاري الإرسال...';}
   const payload={product_slug:product.slug,name,phone,wilaya,wilaya_id:Number(wilayaId),commune:delivery==='home'?commune:'',delivery_type:delivery==='home'?'home':'pickup',station_code:delivery==='pickup'?selectedDesk:null,variant_label:variant.label,selected_options:selectedOptions,event_source_url:location.href,attribution:window.ARCOAttribution?.getPayload?.(),draft_order_id:(window.ARCODraft?.getStoredDraftId({product_slug:product.slug,phone,variant_label:variant?.label||variant?.name||'Standard',delivery_type:delivery})||undefined)};
   try{
-    if(window.ARCODraft?.pauseProductDraft){
-      await window.ARCODraft.pauseProductDraft();
-      payload.draft_order_id=window.ARCODraft.getStoredDraftId({product_slug:product.slug,phone,variant_label:variant?.label||variant?.name||'Standard',delivery_type:delivery})||undefined;
-    }
     const r=await fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const result=await r.json().catch(()=>({}));
     if(!r.ok||!result.ok)throw new Error(result.error||'failed');
@@ -1535,8 +1407,6 @@ async function submitOrder(){
       window.ARCOTikTok.trackPurchase({content_name:product.name,content_ids:[product.slug],content_category:variant.label,value:total(),currency:'DZD',eventID:result.order_id});
     }
     if(window.ARCODraft){window.ARCODraft.clearStoredDraftId({product_slug:product.slug,phone,variant_label:variant?.label||variant?.name||'Standard',delivery_type:delivery});}
-    productCheckoutCompleted=true;
-    window.ARCOCart?.clearCheckout?.();
     document.getElementById('success-id').textContent='#'+result.order_id;document.getElementById('success').classList.add('show');
     const phoneBtn = document.getElementById('success-phone-btn');
     const copyToast = document.getElementById('success-copy-toast');
@@ -1566,12 +1436,10 @@ async function submitOrder(){
         window.__kidsSuccessCopyToastTimer = setTimeout(() => copyToast.classList.remove('show'), 1800);
       };
     }
-  }catch(e){productSubmitting=false;window.ARCODraft?.resumeProductDraft?.();btn.classList.remove('loading');restoreButton();const message=String(e&&e.message||'');productCheckoutError(null,/[\u0600-\u06ff]/.test(message)?message:'تعذر إرسال الطلب. تحقق من اتصالك وحاول مرة أخرى، معلوماتك محفوظة.');}
+  }catch(e){btn.classList.remove('loading');restoreButton();const m=(e&&e.message&&e.message!=='failed'&&e.message!=='Failed')?e.message:'حدث خطأ. حاول مرة أخرى';toast(m,true);}
 }
 let tt;function toast(msg,err=false){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>el.className='toast',2600);}
-let productSubmitting=false;
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadProduct,{once:true});
-else loadProduct();
+loadProduct();
 </script>
 </body>
 </html>
