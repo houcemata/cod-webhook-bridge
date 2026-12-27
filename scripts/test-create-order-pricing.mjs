@@ -17,7 +17,7 @@ const set = (slug) => ({
   variants: [{ name: "30x40 cm", label: "30x40 cm", price: 2900 }, { name: "40x60 cm", label: "40x60 cm", price: 3900 }],
 });
 const PRODUCTS = Object.fromEntries(
-  [poster("oran-01"), poster("london-02"), poster("paris-01"), poster("ace"), set("ess-liquid-set")].map((p) => [p.slug, p])
+  [poster("oran-01"), poster("london-02"), poster("paris-01"), poster("ace"), set("ess-liquid-set"), set("levi-split")].map((p) => [p.slug, p])
 );
 const SHIPPING = { 25: { home_delivery: 450, stop_desk: 300 } };
 let inserted = [];
@@ -35,7 +35,10 @@ function query(table) {
       if (table === "shipping_rates") return { data: SHIPPING[f.wilaya_id] || null, error: null };
       return { data: null, error: null }; // no drafts
     },
-    then: (ok) => ok({ count: 0, error: null }), // daily IP count query
+    in: (k, values) => ((f["in"] = values), q),
+    then: (ok) => ok(table === "products"
+      ? { data: (f.in || []).map((slug) => PRODUCTS[slug]).filter(Boolean), error: null }
+      : { count: 0, data: [], error: null }),
   };
   return q;
 }
@@ -173,4 +176,71 @@ test("non-bundle cart orders still get the order-value discount", async () => {
   assert.equal(six.row.items[0].order_discount, 500);
   const off = await order({ bundle: false, items: items(...Array(6).fill(["paris-01", L])) });
   assert.equal(off.row.prix_total, 4 * 1950 - 1000 + 450);
+});
+
+const SET = "ess-liquid-set", SET2 = "levi-split";
+const bundleCases = [
+  ["one small set", [[SET, S]], 2900],
+  ["one large set", [[SET, L]], 3900],
+  ["two small sets", [[SET, S], [SET2, S]], 5800],
+  ["two large sets", [[SET, L], [SET2, L]], 7800],
+  ["two sets of different sizes", [[SET, S], [SET2, L]], 6800],
+  ["small set and three small posters", [[SET, S], ["oran-01", S], ["london-02", S], ["ace", S]], 5800],
+  ["large set and three large posters", [[SET, L], ["oran-01", L], ["london-02", L], ["ace", L]], 7800],
+  ["small set and mixed posters", [[SET, S], ["oran-01", L], ["london-02", L], ["ace", S]], 6800],
+  ["large set and mixed posters", [[SET, L], ["oran-01", S], ["london-02", S], ["ace", L]], 7300],
+  ["single poster bundle", [["oran-01", L]], 1950],
+];
+
+for (const [name, pairs, expected] of bundleCases) {
+  test("bundle pricing: " + name, async () => {
+    const { row, value } = await order({
+      bundle: true,
+      phone: "+213 555-12-34-56",
+      items: pairs.map(([product_slug, variant_label]) => ({ product_slug, variant_label, price: 1, product_type: "poster" })),
+    });
+    assert.equal(row.phone, "0555123456");
+    assert.equal(row.prix_total, expected + 450);
+    assert.equal(value, expected + 450);
+    assert.ok(noOrderDiscount(row));
+    assert.deepEqual(row.items.map((i) => [i.product_slug, i.variant, i.product_type]),
+      pairs.map(([slug, size]) => [slug, size, PRODUCTS[slug].type]));
+    assert.ok(row.items.filter((i) => i.product_type === "set").every((i) => !i.is_free && i.line_price === i.price));
+  });
+}
+
+test("bundle orders normalize international, Arabic and dashed phone numbers", async () => {
+  for (const phone of ["+213555123456", "00213 555 123 456", "0555-12-34-56", "٠٥٥٥١٢٣٤٥٦", "+٢١٣ ٥٥٥ ١٢٣ ٤٥٦", "۰۵۵۵۱۲۳۴۵۶"]) {
+    const { row } = await order({ bundle: true, phone, items: items([SET, S]) });
+    assert.equal(row.phone, "0555123456", phone);
+  }
+  inserted = [];
+  let status;
+  const res = { status(c) { status = c; return res; }, json() { return res; } };
+  await handler({ method: "POST", headers: { host: "x" }, body: { ...customer, bundle: true, phone: "+213123", items: items([SET, S]) } }, res);
+  assert.equal(status, 400);
+  assert.equal(inserted.length, 0);
+});
+
+const { default: draftHandler } = await import(api("create-draft-order.js"));
+async function draft(body) {
+  inserted = []; analytics = [];
+  let status, json;
+  const res = { status(c) { status = c; return res; }, json(j) { json = j; return res; } };
+  await draftHandler({ method: "POST", headers: { host: "x" }, body: { ...customer, mode: "draft", ...body } }, res);
+  assert.equal(status, 200, JSON.stringify(json));
+  return inserted[0];
+}
+
+test("bundle drafts keep real sets, bundle prices and normalized phones without Purchase", async () => {
+  for (const [name, pairs, expected] of bundleCases) {
+    const row = await draft({ bundle: true, phone: "٠٠٢١٣٥٥٥١٢٣٤٥٦", items: items(...pairs) });
+    assert.equal(row.status, "draft", name);
+    assert.equal(row.phone, "0555123456", name);
+    assert.equal(row.prix_total, expected + 450, name);
+    assert.deepEqual(row.items.map((i) => [i.product_slug, i.product_type]), pairs.map(([slug]) => [slug, PRODUCTS[slug].type]));
+    assert.equal(analytics.length, 0);
+  }
+  const normal = await draft({ items: items([SET, S], [SET2, S]) });
+  assert.equal(normal.prix_total, 5800 - 500 + 450);
 });

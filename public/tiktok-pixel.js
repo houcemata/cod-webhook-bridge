@@ -81,6 +81,15 @@
         eventID ? { event_id: eventID } : undefined
       );
     },
+    trackAddToCart(input = {}) {
+      track("AddToCart", {
+        content_name: input.content_name,
+        content_ids: input.content_ids || [],
+        content_type: input.content_type || "product",
+        value: Number(input.value || 0),
+        currency: input.currency || "DZD",
+      });
+    },
     trackInitiateCheckout(input = {}) {
       const eventID = input.eventID || input.eventId;
       track(
