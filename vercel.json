@@ -17,6 +17,8 @@
     { "source": "/custom-print-orders", "destination": "/custom-print-orders.html" },
     { "source": "/p/:slug", "destination": "/p/product.html?slug=:slug" },
     { "source": "/c/:slug", "destination": "/c/collection.html?slug=:slug" },
+    { "source": "/bundle", "destination": "/bundle.html" },
+    { "source": "/bundle/:slug", "destination": "/bundle.html?c=:slug" },
     { "source": "/shipping", "destination": "/shipping.html" },
     { "source": "/returns", "destination": "/returns.html" },
     { "source": "/terms", "destination": "/terms.html" }

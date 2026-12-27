@@ -107,9 +107,9 @@
   function amount(v) { return Number(v || 0).toLocaleString('fr-DZ'); }
   function slugOf(item) { return String(item?.product_slug || item?.slug || '').trim().toLowerCase(); }
 
-  function trackFunnel(event, items, value) {
+  function trackFunnel(event, items, value, label) {
     const input = {
-      content_name: event === 'AddToCart' ? (items[0]?.product || 'Cart') : 'Cart',
+      content_name: label || (event === 'AddToCart' ? (items[0]?.product || 'Cart') : 'Cart'),
       content_ids: items.map(i => String(i.product_slug || '')),
       content_type: 'product',
       value: Number(value || 0),
@@ -220,6 +220,7 @@
     add(item) {
       const cart = read();
       cart.push(item);
+      coBundle = false;
       write(cart);
       trackFunnel('AddToCart', [item], item.price);
       openAdded(item);
@@ -231,7 +232,6 @@
       return read().some(item => String(item.product_slug || item.slug || '').trim().toLowerCase() === wanted);
     },
     items() { return read(); },
-    totals() { return computeTotals(read()); },
     bundle() { return bundleInfo(read()); },
     setCollection(slug, products, name) {
       activeCollection = { slug, name: name || '' };
@@ -245,16 +245,28 @@
     clearCheckout,
     showFieldError,
     arabicError,
-    checkout() {
+    open: openDrawer,
+    // Same math the server applies; lets landing pages show real prices.
+    totals(items) { return computeTotals(items || read()); },
+    discountTiers: THRESHOLDS.slice().reverse(),
+    discountNudge(items) { return discountNudge(items); },
+    track: trackFunnel,
+    // Replace the cart with these items and jump straight to the COD form.
+    checkout(items, opts = {}) {
       ensureUI();
-      if (!read().length) return;
-      document.getElementById('arco-ov').classList.add('show');
-      document.getElementById('arco-drawer').classList.add('show');
+      if (items) {
+        coBundle = opts.bundle === true;
+        coLabel = opts.label || '';
+        coNote = opts.note || '';
+        write(items);
+      } else if (!read().length) return;
       document.getElementById('arco-added').classList.remove('show');
       window.ARCOCart_checkout();
+      document.getElementById('arco-ov').classList.add('show');
+      document.getElementById('arco-drawer').classList.add('show');
     },
-    open: openDrawer,
   };
+  let coLabel = '', coNote = '', coBundle = false;
 
   function ensureUI() {
     if (document.getElementById('arco-drawer')) return;
@@ -383,6 +395,24 @@
         .arco-drawer:has(#co-phone) .arco-checkout-promo{display:none}
       }
 `;
+    style.textContent += [
+      '.arco-bundle-summary{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
+      '.arco-bundle-summary li{display:flex;align-items:center;gap:6px;min-width:0;padding:5px;border:1px solid rgba(255,255,255,.1);border-radius:9px;font-size:12px;line-height:1.3}',
+      '.arco-bundle-summary img{width:36px;height:36px;object-fit:cover;border-radius:5px;flex:none}',
+      '.arco-bundle-summary li>span{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
+      '.arco-bundle-summary small{display:block;color:#F5C500}',
+      '.arco-bundle-summary bdi{flex:none;color:#F5C500;font-weight:700}',
+      '.arco-bundle-summary li:only-child{grid-column:1 / -1}',
+      '.arco-bundle-summary li>span{display:block;overflow:visible;overflow-wrap:anywhere}'
+    ].join('');
+    style.textContent += [
+      '.arco-breakdown{margin:0 0 14px;padding:9px 11px;border:1px solid rgba(245,197,0,.3);border-radius:10px;background:#141414;font:600 .8rem/1.5 Changa,sans-serif}',
+      '.arco-breakdown>div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}',
+      '.arco-breakdown .discount{color:#9be7b1}',
+      '.arco-breakdown [data-breakdown]{direction:ltr;unicode-bidi:isolate}',
+      '.arco-breakdown .final{border-top:1px solid rgba(255,255,255,.1);margin-top:4px;padding-top:5px;font-weight:800}',
+      '.arco-breakdown-nudge{margin:7px 0 0;padding-top:7px;border-top:1px solid rgba(255,255,255,.1);color:#F5C500;font-size:.75rem;text-align:center}'
+    ].join('');
     document.head.appendChild(style);
 
     const ov = document.createElement('div'); ov.className = 'arco-ov'; ov.id = 'arco-ov'; ov.onclick = closeDrawer;
@@ -724,16 +754,79 @@
   const WILAYA_COMMUNES = Object.fromEntries(Object.entries(WILAYA_DATA).map(([key, value]) => [key.slice(0, 2), value]));
   let coShipping = { home_delivery: 0, stop_desk: 0 }, coDelivery = 'home', coDesks = null;
 
+  function discountNudge(cart) {
+    if (!cart.length) return null;
+    const t = computeTotals(cart);
+    const base = t.subtotal - t.posterFreeDiscount;
+    const next = nextThreshold(base);
+    const count = cart.reduce((n, i) => n + (normalizeType(i) === 'set' ? 3 : 1), 0);
+    const remaining = next ? next.min - base : 0;
+    if (count < 3 && !(next && remaining <= 500)) return null;
+    const neg = v => '\u2066-' + amount(v) + '\u2069';
+    const current = t.thresholdDiscount ? 'خصم ' + neg(t.thresholdDiscount) + ' مفعّل' : '';
+    if (!next) return { text: 'أعلى خصم إضافي ' + neg(t.thresholdDiscount) + ' دج مفعّل ✓', upgrade: false, freeUpgrade: false };
+
+    let best = null;
+    if (remaining <= 500) {
+      const seen = new Set();
+      cart.forEach((item, idx) => {
+        if (!upgradeFor(item)) return;
+        const key = slugOf(item) || String(idx);
+        if (seen.has(key)) return;
+        seen.add(key);
+        // Changing a design's size on /bundle changes every copy of that design.
+        const changed = cart.map((it, j) => {
+          const same = slugOf(item) ? slugOf(it) === slugOf(item) : j === idx;
+          const up = same ? upgradeFor(it) : null;
+          return up ? { ...it, price: up.price, variant: up.variant } : it;
+        });
+        const nt = computeTotals(changed);
+        if (nt.thresholdDiscount >= next.off && (!best || nt.total < best.total)) best = nt;
+      });
+    }
+    let text;
+    const freeUpgrade = !!best && best.total <= t.total;
+    if (freeUpgrade) {
+      text = 'كبّر لوحة إلى \u206640×60\u2069 بدون زيادة · خصم ' + neg(next.off) + ' دج!';
+    } else if (best) {
+      text = (current ? current + ' · ' : '') + 'كبّر لوحة لخصم ' + neg(next.off) + ' دج!';
+    } else {
+      text = (current ? current + ' · ' : '') + 'باقي ' + amount(remaining) + ' دج لخصم ' + neg(next.off) + ' دج';
+    }
+    return { text, upgrade: !!best, freeUpgrade };
+  }
+
+  function bundleBreakdownHTML(cart, t) {
+    const n = discountNudge(cart);
+    const row = (key, label, value, cls) => '<div class="' + (cls || '') + '"><span>' + label + '</span><span data-breakdown="' + key + '">' + value + '</span></div>';
+    return '<div class="arco-breakdown" id="co-breakdown" aria-label="تفاصيل السعر">'
+      + row('subtotal', 'المجموع قبل التخفيض', money(t.subtotal))
+      + row('free', 'لوحات مجانية' + (t.freeCount ? ' (' + t.freeCount + ')' : ''), (t.posterFreeDiscount ? '− ' : '') + money(t.posterFreeDiscount), 'discount')
+      + row('threshold', 'خصم إضافي على الطلب', (t.thresholdDiscount ? '− ' : '') + money(t.thresholdDiscount), 'discount')
+      + row('total', 'المجموع بدون توصيل', money(t.total), 'final')
+      + (n ? '<p class="arco-breakdown-nudge">' + esc(n.text) + '</p>' : '')
+      + '</div>';
+  }
+
+  function bundleSummaryHTML(cart) {
+    return '<ul class="arco-bundle-summary" aria-label="محتوى الباقة">' + cart.map(it =>
+      '<li>' + (it.image ? '<img src="' + esc(it.image) + '" alt="" width="36" height="36" decoding="async">' : '')
+      + '<span>' + esc(it.product) + (normalizeType(it) === 'set' ? '<small>باقة ثلاثية</small>' : '') + '</span>'
+      + '<bdi dir="ltr">' + esc(String(it.variant || '').replace(/^(\d+)x(\d+)\s*cm$/i, '$1×$2')) + '</bdi></li>'
+    ).join('') + '</ul>';
+  }
+
   window.ARCOCart_checkout = function () {
     const cart = read(); if (!cart.length) return;
     const alreadyCheckout = !!document.getElementById('co-phone');
     const t = computeTotals(cart);
     const d = document.getElementById('arco-drawer');
     d.innerHTML = `
-      <div class="arco-dh"><h3>إتمام الطلب</h3><button type="button" class="arco-back" onclick="ARCOCart.open()" aria-label="الرجوع إلى السلة">→</button>${closeButton()}</div>
+      <div class="arco-dh"><h3>إتمام الطلب</h3><button type="button" class="arco-back" onclick="${coBundle ? 'ARCOCart_close()' : 'ARCOCart.open()'}" aria-label="${coBundle ? 'الرجوع إلى اختيار اللوحات' : 'الرجوع إلى السلة'}">→</button>${closeButton()}</div>
       <div class="arco-items">
-        ${t.posterFreeDiscount > 0 ? `<div class="arco-promo arco-checkout-promo">🎁 لوحات مجانية: − ${money(t.posterFreeDiscount)}</div>` : ''}
-        ${t.thresholdDiscount > 0 ? `<div class="arco-promo arco-checkout-promo thresh active">💥 خصم الطلب: − ${money(t.thresholdDiscount)}</div>` : ''}
+        ${!coBundle && t.posterFreeDiscount > 0 ? `<div class="arco-promo arco-checkout-promo">🎁 لوحات مجانية: − ${money(t.posterFreeDiscount)}</div>` : ''}
+        ${!coBundle && t.thresholdDiscount > 0 ? `<div class="arco-promo arco-checkout-promo thresh active">💥 خصم الطلب: − ${money(t.thresholdDiscount)}</div>` : ''}
+        ${coBundle ? bundleSummaryHTML(cart) + bundleBreakdownHTML(cart, t) : ''}
         <div class="arco-field"><label for="co-name">الاسم الكامل</label><input id="co-name" name="name" type="text" autocomplete="name"></div>
         <div class="arco-field"><label for="co-phone">رقم الهاتف</label><input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX"></div>
         <div class="arco-field"><label for="co-wilaya">الولاية</label><select id="co-wilaya" onchange="ARCOCart_wilaya()"><option value="">اختر الولاية</option>${WILAYAS.map(w => `<option value="${w[0]}|${w[1]}">${w[0]} - ${w[1]}</option>`).join('')}</select></div>
@@ -775,7 +868,7 @@
       d.addEventListener('change', clearCartFieldError);
       d.dataset.errorBound = '1';
     }
-    if (!alreadyCheckout) trackFunnel('InitiateCheckout', cart, t.total);
+    if (!alreadyCheckout) trackFunnel('InitiateCheckout', cart, t.total, coBundle ? coLabel : '');
     if (saved.name && saved.phone) scheduleDraft();
     syncKeyboard();
   };
@@ -837,6 +930,7 @@
       station_code: delivery === 'pickup' ? (saved.station || null) : null,
       event_source_url: location.href,
       attribution: window.ARCOAttribution?.getPayload?.(),
+      ...(coBundle ? { bundle: true } : {}),
       items: cart.map(it => ({ product_slug: it.product_slug, variant_label: it.variant, selected_options: it.selected_options || null })),
     };
   }
@@ -997,6 +1091,8 @@
       event_source_url: location.href,
       attribution: window.ARCOAttribution?.getPayload?.(),
       cart_discount: t.totalDiscount,
+      ...(coBundle ? { bundle: true } : {}),
+      notes: coNote || undefined,
       items: cart.map(it => ({ product_slug: it.product_slug, variant_label: it.variant, selected_options: it.selected_options || null }))
     };
     try {
@@ -1007,8 +1103,8 @@
       const r = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const result = await r.json().catch(() => ({}));
       if (!r.ok || !result.ok) throw new Error(result.error || 'failed');
-      if (window.ARCOMeta) window.ARCOMeta.trackPurchase({ content_name: 'Cart', value, currency: 'DZD', eventID: result.order_id, num_items: cart.length });
-      if (window.ARCOTikTok) window.ARCOTikTok.trackPurchase({ content_name: 'Cart', value, currency: 'DZD', eventID: result.order_id });
+      if (window.ARCOMeta) window.ARCOMeta.trackPurchase({ content_name: coLabel || 'Cart', value, currency: 'DZD', eventID: result.order_id, num_items: cart.length });
+      if (window.ARCOTikTok) window.ARCOTikTok.trackPurchase({ content_name: coLabel || 'Cart', value, currency: 'DZD', eventID: result.order_id });
       localStorage.removeItem(KEY);
       clearCheckout();
       window.ARCODraft?.clearCartDraft?.();
