@@ -156,16 +156,23 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 .collection-whatsapp-trigger svg{width:25px;height:25px;fill:currentColor}
 
 .hero{margin-top:10px;border:1px solid rgba(245,197,0,.28);border-radius:12px;background:#111;overflow:hidden}
-.hero-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);min-height:104px}
+.hero-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);min-height:104px}
 .hero-copy{padding:10px 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;min-width:0}
-.hero h1{margin:0;max-width:100%;font:800 1.35rem/1.3 'Changa',sans-serif;color:#fff}
-.collection-switch{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;cursor:pointer}
+.hero h1{margin:0;max-width:100%;font:800 1.35rem/1.3 'Changa',sans-serif;color:var(--y)}
+.collection-switch{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:0 10px;border:1px solid var(--ln2);border-radius:10px;background:rgba(245,197,0,.08);color:var(--y);cursor:pointer}
+.collection-hint{display:flex;align-items:center;gap:5px;padding-inline-start:2px;width:100%;height:22px;min-width:0;color:#bdbdbd;font:500 .68rem/1.3 'Changa',sans-serif;white-space:nowrap;cursor:pointer;overflow:hidden}
+.collection-hint>span:not(#collectionHintName){flex:none}
+.collection-hint .hint-swap{color:var(--y);font-size:.8rem}
+.collection-hint .hint-dot{color:#777}
+#collectionHintName{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#e5e5e5;font-weight:700;transition:opacity .35s ease}
+#collectionHintName.fade{opacity:0}
+@media(prefers-reduced-motion:reduce){#collectionHintName{transition:none}}
 .collection-switch:focus-within{outline:2px solid var(--y);outline-offset:2px;border-radius:6px}
 #collectionLabel{overflow-wrap:anywhere}
 .collection-switch .arrow{color:var(--y);font-size:.85rem;flex:none}
 .collection-switch select,.type-filter select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px;background:#141414;color:var(--tx)}
 .collection-switch option,.type-filter option{background:#141414;color:var(--tx)}
-.hero-copy p{font:700 .94rem/1.4 'Changa',sans-serif;color:var(--y)}
+.hero-copy p{font:700 .9rem/1.45 'Changa',sans-serif;color:#f4f4f4;text-wrap:balance}
 .hero-image{position:relative;overflow:hidden;min-height:104px;background:#151515}
 .hero-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;transform:scale(1.9);transform-origin:left top;transition:opacity .18s}
 .hero-image.fallback img{object-position:center;transform:none}
@@ -180,12 +187,13 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 .pack[aria-checked="true"] .n{color:var(--y)}
 .pack .t{display:flex;align-items:center;justify-content:center;min-height:2.5em;font:700 .78rem/1.25 'Changa',sans-serif;color:var(--tx);text-wrap:balance}
 .pack .pr{margin-top:2px;font:900 1.05rem/1.2 'Playfair Display',serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pack .per{font:600 .72rem/1.4 'Changa',sans-serif;color:#aaa;white-space:nowrap}
 .pack .tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:max-content;padding:1px 10px;border-radius:999px;background:var(--y);color:#080808;font:800 .68rem/1.5 'Changa',sans-serif;white-space:nowrap}
 
 .pills{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:12px -12px 0;padding:2px 12px;scrollbar-width:none;overscroll-behavior-x:contain}
 .pill{flex:none;min-height:36px;min-width:44px;padding:0 13px;border:1px solid var(--ln);border-radius:999px;background:#161616;color:var(--tx);font:700 .8rem/1 'Changa',sans-serif;white-space:nowrap}
 .pill[aria-pressed="true"]{border-color:var(--y);background:var(--y);color:#080808}
-.type-filter{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:34px;margin-top:8px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:#141414;color:var(--tx);font:700 .78rem/1 'Changa',sans-serif;cursor:pointer}
+.type-filter{position:relative;display:flex;justify-content:space-between;width:100%;align-items:center;gap:9px;min-height:40px;margin-top:8px;padding:0 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:#141414;color:var(--tx);font:700 .78rem/1 'Changa',sans-serif;cursor:pointer}
 .type-filter .arrow{color:var(--y);font-size:.7rem}
 .type-filter.active{border-color:var(--ln2);color:var(--y)}
 .type-filter:focus-within{outline:2px solid var(--y);outline-offset:2px}
@@ -221,7 +229,8 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
     <div class="hero-main">
       <div class="hero-copy">
         <h1 id="heroTitle"><label class="collection-switch"><span id="collectionLabel">كل المجموعات</span><span class="arrow" aria-hidden="true">▾</span><select id="collectionSelect" aria-label="اختر المجموعة"><option value="all">كل المجموعات</option></select></label></h1>
-        <p>3 لوحات بـ <bdi dir="ltr" id="heroPrice">2 900</bdi> دج</p>
+        <label class="collection-hint" id="collectionHint" for="collectionSelect"><span class="hint-swap" aria-hidden="true">⇄</span><span>تغيير المجموعة</span><span class="hint-dot" aria-hidden="true">·</span><span id="collectionHintName"></span></label>
+        <p>اشترِ 2 واحصل على الثالثة مجاناً</p>
       </div>
       <div class="hero-image" id="heroImageWrap"><img id="heroImage" alt="" width="1829" height="1437" fetchpriority="high"></div>
     </div>
@@ -313,15 +322,15 @@ function sizeOf(slug){return state.tileSize[slug]||SIZES[0].label;}
 function renderPacks(){
   document.getElementById('packs').innerHTML=PACKS.map(p=>{
     const t=packTotals(p.n);
+    const per=t?Math.round(t.total/p.n):0;
     return '<button type="button" class="pack" role="radio" data-pack="'+p.n+'" aria-checked="'+(p.n===state.pack)+'">'
       +(p.tag?'<span class="tag">'+esc(p.tag)+'</span>':'')
       +'<span class="n num">'+p.n+'</span>'
       +'<span class="t">'+esc(p.title)+'</span>'
       +'<strong class="pr num" data-pack-price>'+(t?money(t.total):'…')+'</strong>'
+      +'<span class="per">'+(t?'<span class="num">'+money(per)+'</span> للوحة':'')+'</span>'
       +'</button>';
   }).join('');
-  const three=packTotals(3);
-  if(three)document.getElementById('heroPrice').textContent=Number(three.total).toLocaleString('fr-DZ');
 }
 
 function tileHTML(p,index){
@@ -391,12 +400,37 @@ function renderHero(){
     img.src=src;
   }
 }
+let hintIndex=0,hintFade=null;
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function hintCollections(){return colList().filter(c=>c.slug!==state.col);}
+function setCollectionHint(advance=false){
+  const name=document.getElementById('collectionHintName');
+  const cols=hintCollections();
+  clearTimeout(hintFade);
+  name.classList.remove('fade');
+  if(!cols.length){name.textContent='';return;}
+  if(advance)hintIndex++;
+  const next=cols[hintIndex%cols.length];
+  const value=next.name_ar||next.slug;
+  if(advance&&!reducedMotion.matches){
+    name.classList.add('fade');
+    hintFade=setTimeout(()=>{name.textContent=value;name.classList.remove('fade');},350);
+  }else name.textContent=value;
+}
+setInterval(()=>{
+  if(document.hidden||reducedMotion.matches)return;
+  if(document.activeElement===document.getElementById('collectionSelect'))return;
+  setCollectionHint(true);
+},3200);
+reducedMotion.addEventListener?.('change',()=>setCollectionHint(false));
+
 function renderPills(){
   const cols=colList();
   const select=document.getElementById('collectionSelect');
   select.innerHTML=cols.map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name_ar||c.slug)+'</option>').join('')+'<option value="all">الكل</option>';
   select.value=state.col;
   renderHero();
+  setCollectionHint(false);
 
   const row=document.getElementById('subPills');
   const scroll=row.scrollLeft;
