@@ -123,10 +123,6 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 .bar-sum span{display:none}
 .bar-row{display:contents}
 .cta{min-height:48px;padding:6px 8px;font-size:.86rem;width:100%}
-.notice{grid-column:1 / -1;padding:8px 10px;border:1px solid var(--ln2);border-radius:10px;background:#1b180b;font:600 .8rem/1.45 'Changa',sans-serif}
-.notice[hidden]{display:none}
-.notice-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.notice-actions button{min-height:44px;padding:4px 12px;border:1px solid var(--ln2);border-radius:999px;background:#141414;font:700 .78rem/1.2 'Changa',sans-serif}
 .toast{bottom:calc(var(--bar-h,150px) + 10px);text-align:center}
 .more{min-height:44px}
 @media(max-width:359px){
@@ -138,7 +134,7 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 }
 @media(min-width:560px){
  .bar.six .wrap{display:flex;flex-wrap:wrap}
- .bar.six .bar-top,.bar.six .notice{width:100%}
+ .bar.six .bar-top{width:100%}
  .bar.six .slots{display:flex;flex:none}
  .bar.six .slot{width:52px;flex:0 0 52px}
  .bar.six .set-group{display:flex}
@@ -205,6 +201,12 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 @media(min-width:800px){
  .hero-main,.hero-image{min-height:180px}
 }
+.bar.many .slots{grid-column:1 / -1;display:flex;gap:6px;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:2px;scrollbar-width:thin;scrollbar-color:rgba(245,197,0,.4) transparent}
+.bar.many .slot{flex:0 0 48px;width:48px;height:48px}
+.bar.many .set-group{display:flex;flex:none;margin:0;padding:2px}
+.bar.many .set-group .slot{height:44px}
+.bar.many .cta{grid-column:1 / -1}
+.bar.many #barHint{font-size:.82rem;text-wrap:balance}
 </style>
 <script src="/meta-pixel.js?v=20261227-bundle-sets" defer></script>
 <script src="/tiktok-pixel.js?v=20261227-bundle-sets" defer></script>
@@ -259,7 +261,6 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 <div class="bar" role="region" aria-label="ملخص الباقة">
   <div class="progress" aria-hidden="true"><i id="progress"></i></div>
   <div class="wrap">
-    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
     <div class="bar-top"><span id="barHint" aria-live="polite">اختر اللوحة الأولى (1/3)</span><div class="bar-sum"><strong class="num" id="total">—</strong><span id="totalSub">التوصيل حسب الولاية</span></div></div>
     <div class="slots" id="slots" aria-label="لوحات الباقة"></div>
     <button class="cta" id="cta" type="button" aria-disabled="true">اختر 3 تصاميم</button>
@@ -293,7 +294,7 @@ function slugFromUrl(){
   const raw=(q||(seg[0]==='bundle'&&seg[1])||'').trim().toLowerCase();
   return ALIASES[raw]||raw;
 }
-const state={pack:3,tileSize:{},picks:[],all:[],cols:[],adSlug:'',col:'all',sub:'all',type:'all',shown:PAGE,bySlug:new Map(),collection:null};
+const state={pack:3,base:3,tileSize:{},picks:[],all:[],cols:[],adSlug:'',col:'all',sub:'all',type:'all',shown:PAGE,bySlug:new Map(),collection:null};
 
 function variantFor(p,size){
   const vs=Array.isArray(p.variants)?p.variants:[];
@@ -474,8 +475,27 @@ function refreshTiles(){
     el.querySelector('.sel').value=sizeOf(el.dataset.slug);
   });
 }
-function stepPrompt(count,n){
-  if(count===n)return 'الباقة جاهزة! أتمم الطلب الآن';
+function canCheckout(){
+  const count=used();
+  return count>0&&(count>=state.pack||count>=state.base||count>=4);
+}
+function nudge(count){
+  const target=Math.ceil((count+1)/3)*3;
+  const ordinal={3:'الثالثة',6:'السادسة',9:'التاسعة'}[target];
+  const add=target-count===2?'زيد لوحتين':'زيد لوحة';
+  return add+' وخذ '+(ordinal||'لوحة رقم '+target)+' مجاناً!';
+}
+function stepPrompt(count,n,t){
+  if(count>6){
+    const label=count+(count<=10?' لوحات':' لوحة');
+    if(count%3===0){
+      const free=t?t.freeCount:0;
+      return label+(free?' ('+free+' مجاناً!)':'')+' — الباقة جاهزة';
+    }
+    return label+' — '+nudge(count);
+  }
+  if(count===4||count===5)return count+'/6 — '+nudge(count);
+  if(count>0&&count>=n)return 'الباقة جاهزة! أتمم الطلب الآن';
   const next=count+1;
   if(n===1)return 'اختر لوحتك (1/1)';
   if(n===3){
@@ -488,11 +508,13 @@ function stepPrompt(count,n){
   if(next===3)return 'اختر اللوحة الثالثة (3/6)';
   return 'اختر اللوحة '+next+' من 6'+(next===6?' (مجاناً!)':'');
 }
+let renderedCount=0;
 function renderBar(){
   const n=state.pack,count=used();
   const items=state.picks.map(itemFor);
   const t=totalsFor(items);
-  const freeIdx=count===n&&t?t.freeCartIdx:new Set();
+  const enabled=canCheckout();
+  const freeIdx=enabled&&t?t.freeCartIdx:new Set();
   let index=0;
   const html=state.picks.map((pick,pi)=>{
     const p=state.bySlug.get(pick.slug);
@@ -510,19 +532,36 @@ function renderBar(){
     return set?'<div class="set-group" role="group" aria-label="باقة ثلاثية">'+group+'</div>':group;
   });
   for(;index<n;index++)html.push('<span class="slot'+(index===count?' active':'')+'" aria-label="اللوحة '+(index+1)+' فارغة">'+ (index+1) +'</span>');
-  document.getElementById('slots').innerHTML=html.join('');
+  const slots=document.getElementById('slots');
+  const previousScroll=slots.scrollLeft;
+  slots.innerHTML=html.join('');
   const bar=document.querySelector('.bar');
-  bar.classList.toggle('six',n===6);
-  bar.classList.toggle('ready',count===n);
-  document.getElementById('progress').style.width=(count/n*100)+'%';
+  const visibleCount=Math.max(n,count);
+  bar.classList.toggle('six',visibleCount>3&&visibleCount<=6);
+  bar.classList.toggle('many',visibleCount>6);
+  bar.classList.toggle('ready',enabled&&(count>=n||count%3===0));
+  if(visibleCount>6){
+    slots.scrollLeft=previousScroll;
+    if(count>renderedCount){
+      const last=[...slots.querySelectorAll('.slot.filled')].pop();
+      if(last){
+        const a=slots.getBoundingClientRect(),b=last.getBoundingClientRect();
+        if(b.left<a.left)slots.scrollLeft-=a.left-b.left+2;
+        else if(b.right>a.right)slots.scrollLeft+=b.right-a.right+2;
+      }
+    }
+  }
+  renderedCount=count;
+  const target=count>6?Math.ceil(count/3)*3:n;
+  document.getElementById('progress').style.width=Math.min(100,count/target*100)+'%';
   document.getElementById('bundleCartCount').textContent=String(count);
-  document.getElementById('barHint').textContent=stepPrompt(count,n);
-  const shown=count===n?t:packTotals(n);
+  document.getElementById('barHint').textContent=stepPrompt(count,n,t);
+  const shown=enabled?t:packTotals(n);
   document.getElementById('total').textContent=shown?money(shown.total):'—';
   document.getElementById('totalSub').textContent=shown&&shown.totalDiscount?'توفّر '+money(shown.totalDiscount)+' + التوصيل':'التوصيل حسب الولاية';
   const cta=document.getElementById('cta');
-  cta.setAttribute('aria-disabled',String(count!==n));
-  cta.textContent=count===n?'أتمم الطلب':'باقي '+designsWord(n-count);
+  cta.setAttribute('aria-disabled',String(!enabled));
+  cta.textContent=enabled?'أتمم الطلب':count===0&&n===1?'اختر تصميم واحد':'باقي '+designsWord(n-count);
   syncBarHeight();
 }
 function syncBarHeight(){
@@ -534,62 +573,33 @@ function render(){renderPacks();renderBar();}
 let toastT;
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200);}
 
-let pending=null;
-function clearNotice(){
-  pending=null;
-  const el=document.getElementById('notice');
-  el.hidden=true;el.innerHTML='';
-  syncBarHeight();
-}
-function notice(message,actions,data){
-  pending=data;
-  const el=document.getElementById('notice');
-  el.innerHTML='<div>'+esc(message)+'</div><div class="notice-actions">'
-    +actions.map(([id,label])=>'<button type="button" data-notice="'+id+'">'+esc(label)+'</button>').join('')
-    +'<button type="button" data-notice="dismiss">إلغاء</button></div>';
-  el.hidden=false;
-  syncBarHeight();
-}
-const snapshot=()=>({pack:state.pack,picks:state.picks.map(k=>({...k})),tileSize:{...state.tileSize}});
 function changed(){refreshTiles();render();}
 
-function commitPick(slug){
+function addPick(slug){
+  const p=state.bySlug.get(slug);if(!p)return;
   const pick={slug,size:sizeOf(slug)};
   state.picks.push(pick);
-  clearNotice();
+  const count=used();
+  if(count>state.pack){
+    state.pack=count<=3?3:6;
+    if(isSet(p)&&count===3){
+      state.base=3;
+      toast('تم اختيار باقة 3 لوحات وإضافة الباقة الثلاثية كاملة');
+    }
+  }
   changed();
   const item=itemFor(pick);
   window.ARCOCart?.track('AddToCart',[item],item.price);
 }
-function addPick(slug){
-  const p=state.bySlug.get(slug);if(!p)return;
-  const w=weight(p),count=used();
-  if(isSet(p)&&state.pack===1){
-    const before=snapshot();
-    state.pack=3;state.picks=[];
-    commitPick(slug);
-    if(before.picks.length){
-      notice('تم تحويل باقتك إلى 3 لوحات واستبدال اللوحة السابقة بالباقة الثلاثية.',[['undo','تراجع']],{before});
-    }else toast('تم اختيار باقة 3 لوحات وإضافة الباقة الثلاثية كاملة');
-    return;
-  }
-  if(count+w>state.pack){
-    if(isSet(p)){
-      const remaining=state.pack-count;
-      const actions=[['replace','استبدل اختياراتي بهذه الباقة الثلاثية']];
-      if(state.pack<6&&count+w<=6)actions.push(['expand','أضفها إلى باقة 6 لوحات']);
-      actions.push(['clear','إفراغ الباقة']);
-      notice('الباقة الثلاثية تحتاج 3 أماكن، والمتبقي الآن: '+remaining+'. أزل بعض اللوحات أو اختر أحد الحلول التالية.',actions,{slug});
-    }else{
-      toast(state.pack<6?'الباقة ممتلئة. أزل تصميماً أو اختر باقة أكبر':'الباقة ممتلئة. أزل تصميماً لتغييره');
-    }
-    return;
-  }
-  commitPick(slug);
-}
 function removeAt(i){
   if(i<0||i>=state.picks.length)return;
-  state.picks.splice(i,1);clearNotice();changed();
+  state.picks.splice(i,1);
+  const count=used();
+  if(state.pack>state.base){
+    const needed=count<=1?1:count<=3?3:6;
+    state.pack=Math.max(state.base,needed);
+  }
+  changed();
 }
 
 document.addEventListener('change',e=>{
@@ -606,35 +616,13 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   const t=e.target;
   if(t.closest('.sel')||(t.closest('.ctl')&&!t.closest('button')))return;
-  const action=t.closest('[data-notice]');
-  if(action){
-    const a=action.dataset.notice,data=pending;
-    if(a==='undo'&&data?.before){
-      state.pack=data.before.pack;state.picks=data.before.picks;state.tileSize=data.before.tileSize;
-      clearNotice();changed();
-    }else if(a==='replace'&&data?.slug){
-      state.picks=[];commitPick(data.slug);
-    }else if(a==='expand'&&data?.slug){
-      state.pack=6;commitPick(data.slug);
-    }else if(a==='clear'){
-      state.picks=[];clearNotice();changed();
-    }else clearNotice();
-    return;
-  }
   const pack=t.closest('[data-pack]');
   if(pack){
     const next=Number(pack.dataset.pack);
     if(next===state.pack)return;
-    const before=snapshot();
     state.pack=next;
-    let count=0;
-    state.picks=state.picks.filter(k=>{
-      const w=pickWeight(k);
-      if(count+w>next)return false;
-      count+=w;return true;
-    });
-    clearNotice();changed();
-    if(state.picks.length<before.picks.length)notice('تم حذف اللوحات الزائدة لتناسب الباقة الجديدة.',[['undo','تراجع']],{before});
+    state.base=next;
+    changed();
     return;
   }
   const slot=t.closest('[data-slot]');
@@ -644,7 +632,7 @@ document.addEventListener('click',e=>{
   const ps=t.closest('[data-sub]');
   if(ps){pickFilter(state.col,ps.dataset.sub);return;}
   if(t.closest('#bundleCart')){
-    if(used()===state.pack)checkout();
+    if(canCheckout())checkout();
     else toast(document.getElementById('barHint').textContent);
     return;
   }
@@ -653,15 +641,15 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-more]')){state.shown+=PAGE*2;renderCatalog();return;}
   if(t.closest('#retry')){load();return;}
   if(t.closest('#cta')){
-    if(used()===state.pack)checkout();
+    if(canCheckout())checkout();
     else{toast('اختر '+designsWord(state.pack-used())+' لإكمال الباقة');document.getElementById('designs').scrollIntoView({behavior:'smooth',block:'start'});}
   }
 });
 
 function checkout(){
-  if(used()!==state.pack||!window.ARCOCart)return;
-  const items=state.picks.map(itemFor);
-  window.ARCOCart.checkout(items,{bundle:true,label:'Bundle '+state.pack,note:'باقة '+state.pack+' لوحات ('+items.map(i=>i.variant).join(' + ')+') من /bundle'});
+  if(!canCheckout()||!window.ARCOCart)return;
+  const items=state.picks.map(itemFor),count=used();
+  window.ARCOCart.checkout(items,{bundle:true,label:'Bundle '+count,note:'باقة '+count+' لوحات ('+items.map(i=>i.variant).join(' + ')+') من /bundle'});
 }
 
 async function getJson(url){const r=await fetch(url,{headers:H});if(!r.ok)throw new Error(r.status);return r.json();}

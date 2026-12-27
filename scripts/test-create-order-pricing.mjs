@@ -244,3 +244,61 @@ test("bundle drafts keep real sets, bundle prices and normalized phones without 
   const normal = await draft({ items: items([SET, S], [SET2, S]) });
   assert.equal(normal.prix_total, 5800 - 500 + 450);
 });
+
+const { readFileSync } = await import("node:fs");
+const { runInNewContext } = await import("node:vm");
+const cartSource = readFileSync(new URL("../public/cart.js", import.meta.url), "utf8");
+const pricingStart = cartSource.indexOf("  function normalizeType(");
+const pricingEnd = cartSource.indexOf("  function normalizePhone(");
+assert.ok(pricingStart >= 0 && pricingEnd > pricingStart);
+const clientTotals = runInNewContext(cartSource.slice(pricingStart, pricingEnd) + "\ncomputeTotals;", { coBundle: true });
+
+const extendedCases = [];
+for (let n = 1; n <= 10; n++) {
+  const free = Math.floor(n / 3);
+  extendedCases.push([n + " small singles", Array(n).fill(["ace", S]), (n - free) * 1450, free]);
+  extendedCases.push([n + " large singles", Array(n).fill(["ace", L]), (n - free) * 1950, free]);
+}
+extendedCases.push(
+  ["one set + one single = 4 panels", [[SET, S], ["ace", S]], 4350, 0],
+  ["one set + two singles = 5 panels", [[SET, S], ["ace", S], ["oran-01", L]], 6300, 0],
+  ["two sets + one single = 7 panels", [[SET, S], [SET2, S], ["ace", S]], 7250, 0],
+  ["two sets + two singles = 8 panels", [[SET, L], [SET2, S], ["ace", S], ["oran-01", S]], 9700, 0],
+  ["three small sets = 9 panels", [[SET, S], [SET2, S], [SET, S]], 8700, 0],
+  ["three large sets = 9 panels", [[SET, L], [SET2, L], [SET, L]], 11700, 0],
+  ["three sets + one single = 10 panels", [[SET, S], [SET2, S], [SET, S], ["ace", L]], 10650, 0],
+  ["one set + four singles = 7 panels", [["ace", L], [SET, S], ["oran-01", S], ["ace", L], ["london-02", S]], 2900 + 1950 + 1950 + 1450, 1],
+  ["one set + six singles = 9 panels", [...Array(6).fill(["ace", S]), [SET2, L]], 3900 + 5800, 2],
+  ["two sets + four singles = 10 panels", [[SET, S], ...Array(4).fill(["ace", S]), [SET2, S]], 5800 + 4350, 1],
+  ["ten mixed singles", Array.from({ length: 10 }, (_, i) => ["ace", i % 2 ? L : S]), 2 * 1450 + 5 * 1950, 3],
+);
+
+for (const [name, pairs, expected, free] of extendedCases) {
+  test("extended bundle pricing: " + name, async () => {
+    const { row, json, value } = await order({ bundle: true, items: items(...pairs) });
+    const client = clientTotals(pairs.map(([slug, size]) => {
+      const p = PRODUCTS[slug];
+      return { price: p.variants.find((v) => v.label === size).price, product_type: p.type };
+    }), true);
+    assert.equal(row.prix_total, expected + 450);
+    assert.equal(value, expected + 450);
+    assert.equal(json.free_count, free);
+    assert.equal(row.items.filter((i) => i.is_free).length, free);
+    assert.ok(noOrderDiscount(row));
+    assert.equal(client.total, expected);
+    assert.equal(client.freeCount, free);
+    assert.equal(client.thresholdDiscount, 0);
+    assert.deepEqual([...client.freeCartIdx].sort((a, b) => a - b),
+      row.items.flatMap((i, index) => i.is_free ? [index] : []));
+    assert.deepEqual(row.items.map((i) => [i.product_slug, i.variant, i.product_type]),
+      pairs.map(([slug, size]) => [slug, size, PRODUCTS[slug].type]));
+    assert.ok(row.items.filter((i) => i.product_type === "set").every((i) => !i.is_free && i.line_price === i.price));
+  });
+}
+
+test("extended bundle drafts keep the same prices", async () => {
+  for (const [name, pairs, expected] of extendedCases) {
+    const row = await draft({ bundle: true, items: items(...pairs) });
+    assert.equal(row.prix_total, expected + 450, name);
+  }
+});
