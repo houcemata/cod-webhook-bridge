@@ -195,10 +195,34 @@ async function enableAlerts(){
     setAppStatus('Alerts enabled — new orders will use the system sound.','good');button.textContent='Alerts on';toast('Alerts enabled for this device');
   }catch(error){setAppStatus(error.message||'Could not enable alerts','warn');toast(error.message||'Could not enable alerts',true)}finally{button.disabled=false}
 }
-async function authHeaders(){const {data:{session:s}}=await sb.auth.getSession();session=s;return {apikey:SB_KEY,Authorization:`Bearer ${s?.access_token||SB_KEY}`,'Content-Type':'application/json'} }
+const SESSION_KEY='sb-mpkpehuatqsubohltssi-auth-token';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const savedSession=()=>{try{return !!localStorage.getItem(SESSION_KEY)}catch{return false}};
+const isNetworkError=e=>!!e&&(e.name==='AuthRetryableFetchError'||e.name==='TypeError'||(!e.code&&(!e.status||e.status===0)));
+async function freshSession(){
+  const {data:{session:s}}=await sb.auth.getSession();
+  session=s;
+  if(s&&s.expires_at*1000-Date.now()<60000){const {data}=await sb.auth.refreshSession();if(data?.session)session=data.session}
+  return session;
+}
+async function authHeaders(){const s=await freshSession();return {apikey:SB_KEY,Authorization:`Bearer ${s?.access_token||SB_KEY}`,'Content-Type':'application/json'} }
+// fetch that, on 401, checks the session with the auth server, refreshes once and retries
+async function authFetch(url,options={}){
+  let res=await fetch(url,{...options,headers:{...(options.headers||{}),...await authHeaders()}});
+  if(res.status!==401||!session)return res;
+  const {error}=await sb.auth.getUser(session.access_token);
+  if(error&&isNetworkError(error))return res;
+  const {data,error:refreshError}=await sb.auth.refreshSession();
+  if(data?.session){
+    session=data.session;
+    return fetch(url,{...options,headers:{...(options.headers||{}),...await authHeaders()}});
+  }
+  if(refreshError&&!isNetworkError(refreshError))showLogin('Your session ended. Please sign in again.');
+  return res;
+}
 async function fetchRows(resource,query){
   const headers=await authHeaders();let all=[],start=0;const page=1000;
-  while(true){const res=await fetch(`${SB_URL}/${resource}?${query}`,{headers:{...headers,Range:`${start}-${start+page-1}`}});const data=await res.json().catch(()=>[]);if(!res.ok)throw new Error(data?.message||data?.error||`Could not load ${resource}`);if(!Array.isArray(data)||!data.length)break;all=all.concat(data);if(data.length<page)break;start+=page}
+  while(true){const res=await authFetch(`${SB_URL}/${resource}?${query}`,{headers:{...headers,Range:`${start}-${start+page-1}`}});const data=await res.json().catch(()=>[]);if(!res.ok)throw new Error(data?.message||data?.error||`Could not load ${resource}`);if(!Array.isArray(data)||!data.length)break;all=all.concat(data);if(data.length<page)break;start+=page}
   return all;
 }
 async function loadOrders(r){
@@ -210,7 +234,7 @@ async function loadDeliveryEvents(r){
   return fetchRows('order_history',q);
 }
 async function loadMetaSpend(r){
-  const headers=await authHeaders();const res=await fetch(`/api/ad-performance?from=${r.adFrom}&to=${r.adTo}`,{headers});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Meta spend unavailable');return {total:Number(data?.meta?.total_spend||0),daily:Array.isArray(data?.daily)?data.daily:[]};
+  const headers=await authHeaders();const res=await authFetch(`/api/ad-performance?from=${r.adFrom}&to=${r.adTo}`,{headers});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Meta spend unavailable');return {total:Number(data?.meta?.total_spend||0),daily:Array.isArray(data?.daily)?data.daily:[]};
 }
 let selectedKpi=localStorage.getItem('arco_tracker_kpi')||'orders';let chartMode='trend';let chartSnapshot=null;
 const KPI_META={orders:{title:'Total orders',unit:'orders',value:d=>d.total},confirmed:{title:'Confirmed orders',unit:'orders',value:d=>d.confirmed},cohort:{title:'Delivered from cohort',unit:'orders',value:d=>d.cohortDelivered},aov:{title:'Average order value',unit:'DZD',value:d=>d.aov},spend:{title:'Total ad spend',unit:'DZD',value:d=>d.totalSpend},cpl:{title:'Cost per lead',unit:'DZD',value:d=>d.cpl},cpc:{title:'Cost per confirmed',unit:'DZD',value:d=>d.cpc},cpo:{title:'Cost per delivered',unit:'DZD',value:d=>d.cpo}};
@@ -224,7 +248,7 @@ function drawChartFixed(points,meta,r){const svg=$('trend-chart'),empty=$('chart
 function renderChart(orders,adSummary,r,stats){const meta=KPI_META[selectedKpi]||KPI_META.orders;const points=buildChartPoints(orders,adSummary,readTikTok(),r,stats);$('chart-title').textContent=meta.title;$('chart-summary').textContent=formatKpiValue(meta,stats[selectedKpi]);$('chart-note').textContent=`${r.fromKey===r.toKey?'Hourly':'Daily'} trend · ${r.fromKey===r.toKey?r.fromKey:`${r.fromKey} → ${r.toKey}`}`;drawChartFixed(points,meta,r)}
 async function runTracker(){
   const btn=$('run-btn');btn.disabled=true;btn.querySelector('span:last-child').textContent='Updating Noest…';
-  try{const headers=await authHeaders();const res=await fetch('/api/track-orders',{headers});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Tracker failed');toast(`Tracker updated ${data.orders_updated||0} orders`);await loadDashboard()}catch(e){toast(e.message||'Tracker failed',true)}finally{btn.disabled=false;btn.querySelector('span:last-child').textContent='Run Tracker & Refresh'}
+  try{const headers=await authHeaders();const res=await authFetch('/api/track-orders',{headers});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Tracker failed');toast(`Tracker updated ${data.orders_updated||0} orders`);await loadDashboard()}catch(e){toast(e.message||'Tracker failed',true)}finally{btn.disabled=false;btn.querySelector('span:last-child').textContent='Run Tracker & Refresh'}
 }
 function render(orders,events,adSummary,tiktokSpend,r){
   const spend=Number(adSummary?.total||0),real=orders.filter(o=>o.from_draft!==true);const total=real.length;const confirmed=real.filter(o=>CONFIRMED.has(o.status)).length;const cohortDelivered=real.filter(o=>o.status==='delivered').length;const deliveredEvents=new Set(events.map(e=>e.order_id)).size;
@@ -238,20 +262,62 @@ function render(orders,events,adSummary,tiktokSpend,r){
 }
 async function loadDashboard(){
   const r=getRange();if(!r){toast('Choose a valid date range',true);return}
-  $('run-btn').disabled=true;try{const [orders,events,spend]=await Promise.all([loadOrders(r),loadDeliveryEvents(r),loadMetaSpend(r)]);render(orders,events,spend,tiktokForRange(r),r)}catch(e){toast(e.message||'Unable to load tracker',true)}finally{$('run-btn').disabled=false}}
+  $('run-btn').disabled=true;try{const [orders,events,spend]=await Promise.all([loadOrders(r),loadDeliveryEvents(r),loadMetaSpend(r)]);render(orders,events,spend,tiktokForRange(r),r)}catch(e){if($('app').style.display==='block')toast(e.message||'Unable to load tracker',true)}finally{$('run-btn').disabled=false}}
 function setupPullRefresh(){
   const indicator=$('pull-refresh');let startY=0,distance=0,pulling=false,refreshing=false;
   window.addEventListener('touchstart',event=>{if(refreshing||window.scrollY>0||$('app').style.display==='none')return;startY=event.touches[0].clientY;distance=0;pulling=true},{passive:true});
   window.addEventListener('touchmove',event=>{if(!pulling||window.scrollY>0)return;distance=event.touches[0].clientY-startY;if(distance>18){indicator.classList.add('show');indicator.textContent=distance>78?'Release to refresh':'Pull to refresh'}},{passive:true});
   window.addEventListener('touchend',async()=>{if(!pulling)return;pulling=false;if(distance>78&&!refreshing){refreshing=true;indicator.classList.add('show');indicator.textContent='Refreshing...';try{await loadDashboard();toast('Tracker refreshed')}finally{refreshing=false;setTimeout(()=>indicator.classList.remove('show'),450)}}else indicator.classList.remove('show')});
 }
-async function login(){const email=$('email').value.trim(),password=$('password').value,btn=$('login-btn');if(!email||!password){$('login-error').textContent='Enter email and password';return}btn.disabled=true;try{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;const {data:role}=await sb.from('user_roles').select('role').eq('user_id',data.user.id).eq('role','admin').maybeSingle();if(!role)throw new Error('Admin access required');session=data.session;$('login').classList.add('hidden');$('app').style.display='block';showPeriod();await loadDashboard()}catch(e){$('login-error').textContent=e.message||'Sign in failed'}finally{btn.disabled=false}}
-async function boot(){const {data:{session:s}}=await sb.auth.getSession();if(s){session=s;const {data:role}=await sb.from('user_roles').select('role').eq('user_id',s.user.id).eq('role','admin').maybeSingle();if(role){$('login').classList.add('hidden');$('app').style.display='block';showPeriod();await loadDashboard()}}}
+let waitingForNetwork=false,retryTimer=null;
+function showLogin(message='',retry=false){
+  $('app').style.display='none';$('login').classList.remove('hidden');$('login-error').textContent=message;
+  $('toast').className='toast';waitingForNetwork=retry;clearTimeout(retryTimer);
+  if(retry)retryTimer=setTimeout(()=>{if(waitingForNetwork)boot()},15000);
+}
+function showApp(){$('login').classList.add('hidden');$('app').style.display='block'}
+let booting=null;
+function boot(){return booting||(booting=bootOnce().finally(()=>{booting=null}))}
+async function bootOnce(){
+  for(let attempt=0;;attempt++){
+    const {data:{session:s},error}=await sb.auth.getSession();
+    if(!s){
+      // offline / server hiccup: the saved login is still there, so retry instead of asking for the password
+      // supabase-js keeps the saved login unless the refresh token was rejected, so a saved login here means a temporary failure
+      if(savedSession()&&attempt<3){await sleep(1000*(attempt+1));continue}
+      if(savedSession()){showLogin('No connection. Your login is saved, retrying…',true);return}
+      showLogin();return
+    }
+    session=s;
+    const {data:role,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',s.user.id).eq('role','admin').maybeSingle();
+    if(roleError&&isNetworkError(roleError)&&attempt<3){await sleep(1000*(attempt+1));continue}
+    if(roleError&&isNetworkError(roleError)){showLogin('No connection. Your login is saved, retrying…',true);return}
+    if(!role){showLogin();return}
+    const {error:userError}=await sb.auth.getUser(s.access_token);
+    if(userError&&!isNetworkError(userError)){
+      // token still looks valid but the session was ended on the server
+      const {data,error:refreshError}=await sb.auth.refreshSession();
+      if(data?.session){session=data.session}
+      else if(refreshError&&isNetworkError(refreshError)){}
+      else{showLogin('Your session ended. Please sign in again.');return}
+    }
+    $('login-error').textContent='';showApp();showPeriod();await loadDashboard();return
+  }
+}
+let lastResume=0;
+async function onResume(){
+  if(document.visibilityState!=='visible'||Date.now()-lastResume<2000)return;
+  lastResume=Date.now();
+  if($('app').style.display!=='block'){if(waitingForNetwork)return boot();return}
+  await freshSession();await loadDashboard();
+}
+async function login(){const email=$('email').value.trim(),password=$('password').value,btn=$('login-btn');if(!email||!password){$('login-error').textContent='Enter email and password';return}btn.disabled=true;try{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;const {data:role}=await sb.from('user_roles').select('role').eq('user_id',data.user.id).eq('role','admin').maybeSingle();if(!role)throw new Error('Admin access required');session=data.session;$('login-error').textContent='';showApp();showPeriod();await loadDashboard()}catch(e){$('login-error').textContent=e.message||'Sign in failed'}finally{btn.disabled=false}}
+
 document.querySelectorAll('.kpi-card').forEach(card=>card.addEventListener('click',()=>{selectedKpi=card.dataset.kpi;localStorage.setItem('arco_tracker_kpi',selectedKpi);if(chartSnapshot)renderChart(chartSnapshot.orders,chartSnapshot.adSummary,chartSnapshot.r,chartSnapshot.stats);document.querySelectorAll('.kpi-card').forEach(item=>item.classList.toggle('active',item===card))}));document.querySelectorAll('.chart-mode').forEach(button=>button.addEventListener('click',()=>{chartMode=button.dataset.chartMode;document.querySelectorAll('.chart-mode').forEach(item=>item.classList.toggle('active',item===button));if(chartSnapshot)renderChart(chartSnapshot.orders,chartSnapshot.adSummary,chartSnapshot.r,chartSnapshot.stats)}));
 document.querySelectorAll('.period-tab').forEach(btn=>btn.addEventListener('click',()=>{period=btn.dataset.period;localStorage.setItem('arco_tracker_period',period);showPeriod();if(period!=='custom')loadDashboard()}));
 $('aov-filter').value=aovFilter;$('aov-filter').addEventListener('change',e=>{aovFilter=e.target.value;localStorage.setItem('arco_tracker_aov',aovFilter);loadDashboard()});
 $('tiktok-save').addEventListener('click',()=>{const r=getRange();if(!r||r.fromKey!==r.toKey){toast('Select one specific day before saving TikTok spend',true);return}const amount=Number($('tiktok-input').value);if(!Number.isFinite(amount)||amount<0){toast('Enter a valid TikTok spend in USD',true);return}const saved=readTikTok();saved[r.fromKey]=amount;localStorage.setItem(TIKTOK_KEY,JSON.stringify(saved));toast('TikTok spend saved');loadDashboard()});
- $('date-from').addEventListener('change',()=>{if(period==='custom')loadDashboard()});$('date-to').addEventListener('change',()=>{if(period==='custom')loadDashboard()});$('run-btn').addEventListener('click',runTracker);$('login-btn').addEventListener('click',login);$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});$('admin-btn').addEventListener('click',()=>location.href='/admin.html');$('logout-btn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});$('notify-btn').addEventListener('click',enableAlerts);$('install-btn').addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice.outcome==='accepted')hideInstall();return}setAppStatus(/iPad|iPhone|iPod/.test(navigator.userAgent)?'Use Safari Share → Add to Home Screen.':'This app is already installed or your browser controls installation.','warn')});setupPwa();boot();
+ $('date-from').addEventListener('change',()=>{if(period==='custom')loadDashboard()});$('date-to').addEventListener('change',()=>{if(period==='custom')loadDashboard()});$('run-btn').addEventListener('click',runTracker);$('login-btn').addEventListener('click',login);$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});$('admin-btn').addEventListener('click',()=>location.href='/admin.html');$('logout-btn').addEventListener('click',async()=>{await sb.auth.signOut({scope:'local'});location.reload()});$('notify-btn').addEventListener('click',enableAlerts);$('install-btn').addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice.outcome==='accepted')hideInstall();return}setAppStatus(/iPad|iPhone|iPod/.test(navigator.userAgent)?'Use Safari Share → Add to Home Screen.':'This app is already installed or your browser controls installation.','warn')});setupPwa();boot();document.addEventListener('visibilitychange',onResume);window.addEventListener('pageshow',e=>{if(e.persisted)onResume()});window.addEventListener('online',()=>{lastResume=0;onResume()});
 document.querySelectorAll('.period-tab').forEach(button=>button.classList.add('hidden'));$('period-select').value=period;$('period-select').addEventListener('change',event=>{period=event.target.value;localStorage.setItem('arco_tracker_period',period);showPeriod();if(period!=='custom')loadDashboard()});$('dismiss-app-tools').addEventListener('click',hideAppTools);$('logout-btn').addEventListener('click',()=>sessionStorage.removeItem('arco_tracker_app_tools_dismissed'),true);
 </script>
 <script>

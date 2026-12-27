@@ -2,344 +2,757 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1729">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="manifest" href="/manifest-stock.webmanifest">
-<title>ARCO Stock</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>ARCO Workshop</title>
+<link rel="preload" href="/fonts/stock/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#050505;--panel:#0b0b0c;--card:#111114;--line:#222226;--line2:#33333a;--text:#f7f7f8;--muted:#8c8d96;--muted2:#62636c;--red:#e11d48;--green:#22c55e;--amber:#f5c500;--blue:#38bdf8}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}.hidden{display:none!important}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login-card{width:min(390px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.mark{width:44px;height:44px;border-radius:13px;background:var(--red);display:grid;place-items:center;font:900 24px/1 "Bebas Neue";color:#fff;margin:0 auto 12px}.login h1{text-align:center;font-size:25px}.login p{text-align:center;color:var(--muted);font-size:13px;margin:7px 0 18px}
-.field{display:grid;gap:6px;margin-top:10px}.field label{font-size:12px;font-weight:850;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.field input,.field select,.field textarea{width:100%;background:#080809;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;outline:none}.field textarea{resize:vertical;min-height:72px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,29,72,.15)}
-.btn{min-height:40px;border:1px solid var(--line2);border-radius:11px;background:#141417;color:var(--text);padding:9px 13px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:hover:not(:disabled){border-color:#44444d;background:#19191d}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn.green{background:var(--green);border-color:var(--green);color:#041007}.btn.ghost{background:transparent}.btn.danger{color:#fb7185;border-color:rgba(225,29,72,.45);background:rgba(225,29,72,.08)}.btn.icon{width:40px;padding:0}.btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.error{min-height:18px;color:#fb7185;text-align:center;font-size:13px;margin-top:12px}.app{display:none;min-height:100vh}.topbar{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.top-inner{max-width:1180px;margin:auto;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand .mark{margin:0;width:38px;height:38px;border-radius:11px;font-size:21px}.brand h1{font-size:19px;white-space:nowrap}.brand span{display:block;color:var(--muted);font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.08em}.actions{display:flex;gap:8px;align-items:center}
-.shell{max-width:1180px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:3px;margin-bottom:14px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:10px 14px;white-space:nowrap;font-weight:850}.tab.active{color:#fff;border-color:rgba(225,29,72,.75);background:rgba(225,29,72,.14)}
-.section{display:none}.section.active{display:block}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.kpi{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.kpi small{display:block;color:var(--muted);font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}.kpi strong{display:block;font:400 31px/1 "Bebas Neue";letter-spacing:.02em}.kpi .sub{color:var(--muted2);font-size:12px;margin-top:6px}
-.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.head h2{font-size:16px}.head p{color:var(--muted);font-size:12px;margin-top:4px}.list{display:grid;gap:8px}.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px}.row.low{border-color:rgba(225,29,72,.55)}.row-title{font-weight:900;overflow:hidden;text-overflow:ellipsis}.row-meta{color:var(--muted);font-size:12px;margin-top:3px}.qty{font:400 29px/1 "Bebas Neue";letter-spacing:.02em;text-align:right}.qty.good{color:var(--green)}.qty.low{color:#fb7185}.qty.blue{color:var(--blue)}.qty.amber{color:var(--amber)}.row-actions{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}.pill{display:inline-flex;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:850;border:1px solid var(--line2);color:var(--muted);margin-top:7px}.pill.low{color:#fb7185;border-color:rgba(225,29,72,.4);background:rgba(225,29,72,.09)}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.empty{border:1px dashed var(--line2);border-radius:14px;padding:26px;text-align:center;color:var(--muted)}.notice{background:rgba(245,197,0,.08);border:1px solid rgba(245,197,0,.25);border-radius:14px;padding:12px;color:#ffe58a;font-size:13px}.muted{color:var(--muted)}.formula{display:grid;gap:8px;margin-top:10px}.formula div{background:#101013;border:1px solid var(--line);border-radius:12px;padding:10px;color:#d9d9df;font-size:12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.history{display:grid;gap:8px;max-height:560px;overflow:auto}.history-row{background:#101013;border:1px solid var(--line);border-radius:12px;padding:11px}.history-row strong{display:block}.history-row span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;padding:14px}.modal.show{display:flex}.dialog{width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:16px;box-shadow:0 24px 90px rgba(0,0,0,.55)}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.dialog-head h3{font-size:17px}.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;background:#18181b;border:1px solid var(--line2);color:#fff;border-radius:999px;padding:11px 15px;box-shadow:0 14px 40px rgba(0,0,0,.45);max-width:calc(100% - 28px);text-align:center}.toast.bad{background:#3b0a14;border-color:rgba(225,29,72,.45)}
-@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.brand span{display:none}}@media(max-width:560px){.top-inner{padding:10px}.shell{padding:12px 10px 84px}.kpis{gap:7px}.kpi{padding:11px}.kpi strong{font-size:26px}.row{grid-template-columns:1fr}.qty{text-align:left}.row-actions{justify-content:flex-start}.split{grid-template-columns:1fr}.actions .btn:not(.icon){display:none}.tab{padding:9px 12px}.card{padding:12px}}
+/* Inter (OFL), self-hosted variable 400-800. Arabic falls back to IBM Plex Sans Arabic, only fetched when Arabic text appears. */
+@font-face{font-family:"ARCO Sans";src:url(/fonts/stock/inter-latin.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"ARCO Sans";src:url(/fonts/stock/inter-latin-ext.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"ARCO Arabic";src:url(/fonts/stock/plex-arabic-400.woff2) format("woff2");font-weight:400 500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"ARCO Arabic";src:url(/fonts/stock/plex-arabic-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"ARCO Arabic";src:url(/fonts/stock/plex-arabic-700.woff2) format("woff2");font-weight:700 800;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+:root{
+  --ink:#0f1729;--ink2:#162139;--ink3:#1e2b47;--rule:#2a3a5c;--paper:#eef1f6;--mute:#93a0ba;--mute2:#6b7894;
+  --cyan:#3cc6ef;--magenta:#f0468e;--yellow:#f5c431;--ok:#5fd4a0;
+  --r-lg:18px;--r-md:12px;--r-sm:8px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100dvh;background:var(--ink);color:var(--paper);font:15px/1.45 "ARCO Sans","ARCO Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
+.wide{letter-spacing:-.025em}
+.owed{color:var(--magenta)}.incoming{color:var(--cyan)}.warn{color:var(--yellow)}.muted{color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:999px;font-weight:700}
+.skip:focus{top:8px}
+h1,h2,h3{text-wrap:balance}
+@media (pointer:fine){html{overscroll-behavior:none}}
+.tab:hover,.seg button:hover{color:var(--paper)}
+.btn:hover:not(:disabled){border-color:var(--mute2);filter:brightness(1.08)}
+.add-btn:hover,.icon-btn:hover{filter:brightness(1.12);color:var(--paper)}
+a{color:inherit}
+
+/* login */
+.login{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.login form{width:min(380px,100%);display:grid;gap:14px}
+.login h1{font-size:34px;line-height:1;font-weight:800}
+.login p{color:var(--mute)}
+
+/* shell */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--ink) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
+.top-in{max-width:1120px;margin:auto;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:19px;display:flex;align-items:baseline;gap:8px;margin-right:auto}
+.brand small{font-weight:500;font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:4px}
+.tab{border:0;background:none;color:var(--mute);padding:9px 12px;border-radius:999px;font-weight:650}
+.tab[aria-selected=true]{background:var(--ink3);color:var(--paper)}
+.icon-btn{width:40px;height:40px;border-radius:999px;border:1px solid var(--rule);background:none;display:grid;place-items:center;color:var(--mute)}
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.add-btn{border:0;background:var(--paper);color:var(--ink);font-weight:750;border-radius:999px;padding:9px 16px;display:inline-flex;gap:6px;align-items:center}
+.add-btn[aria-selected=true]{background:var(--cyan)}
+main.page{max-width:1120px;margin:auto;padding:18px 16px max(40px,env(safe-area-inset-bottom))}
+@media (max-width:760px){
+  main.page{padding:14px 12px max(32px,env(safe-area-inset-bottom))}
+  .brand small{display:none}
+  .hero dl{grid-template-columns:1fr}
+  .hide-sm{display:none}
+}
+
+/* type + blocks */
+h2{font-size:22px;font-weight:800;line-height:1.15}
+h3{font-size:16px;font-weight:700}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 0 10px}
+.sec-head:first-child{margin-top:4px}
+.sec-head p{color:var(--mute);font-size:13px}
+.surface{background:var(--ink2);border-radius:var(--r-lg);padding:16px}
+.list{display:grid;gap:1px;background:var(--rule);border-radius:var(--r-lg);overflow:hidden}
+.list>*{background:var(--ink2)}
+.li{display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:52px;width:100%;border:0;text-align:left}
+button.li:hover{background:var(--ink3)}
+.li .main{flex:1;min-width:0}
+.li .main span{display:block;color:var(--mute);font-size:13px}
+.li .main span.chip{display:inline-flex;color:var(--paper);font-size:12px;vertical-align:middle;margin-left:4px}
+.li .amt{font-size:22px;font-weight:700;text-align:right;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:650;background:var(--ink3);color:var(--paper);white-space:nowrap}
+.chip.warn{background:color-mix(in srgb,var(--yellow) 16%,transparent);color:var(--yellow)}
+.chip.owed{background:color-mix(in srgb,var(--magenta) 16%,transparent)}
+.chip.incoming{background:color-mix(in srgb,var(--cyan) 14%,transparent)}
+.empty{padding:22px 16px;color:var(--mute);text-align:center}
+.alerts{display:grid;gap:8px;margin-top:14px}
+.alert{display:block;padding:11px 14px;border-radius:var(--r-md);background:color-mix(in srgb,var(--yellow) 10%,var(--ink));color:#f9e3a0;font-size:14px}
+.alert b{color:var(--yellow)}
+
+/* hero: owed vs coming in */
+.hero{display:grid;gap:14px}
+.hero-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hero .fig{font-size:clamp(26px,8.2vw,64px);font-weight:750;line-height:1;letter-spacing:-.03em}
+.hero .lbl{font-size:14px;color:var(--mute);margin-bottom:4px;white-space:nowrap}
+.hero .lbl b{color:var(--paper);font-weight:700}
+.scale{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--ink3)}
+.scale i{display:block;height:100%}
+.scale .o{background:var(--magenta)}.scale .c{background:var(--cyan)}
+.hero dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13px}
+.hero dl div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--rule);white-space:nowrap}
+.hero dt{color:var(--mute)}.hero dd{font-weight:650}
+.net-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;white-space:nowrap}
+
+/* stock bars */
+.meter{height:6px;border-radius:999px;background:var(--ink3);margin-top:7px;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:999px}
+.meter.low i{background:var(--magenta)}
+.meter b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--yellow)}
+
+/* batch ticket */
+.tickets{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.ticket{background:var(--ink2);border-radius:var(--r-lg);padding:14px 16px;display:grid;gap:10px;border-left:4px solid var(--cyan)}
+.ticket header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--mute);font-size:13px}
+.ticket header strong{color:var(--paper);font-size:15px}
+.ticket .dims{font-size:30px;font-weight:750;line-height:1}
+.ticket .dims small{font-size:15px;color:var(--mute);font-weight:600;margin-left:6px}
+.ticket .row{display:flex;flex-wrap:wrap;gap:6px}
+.ticket .debts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px dashed var(--rule);padding-top:10px}
+.ticket .debts div span{display:block;font-size:12px;color:var(--mute)}
+.ticket .debts div b{font-size:19px;font-weight:700}
+.ticket .used{font-size:13px;color:var(--mute)}
+.ticket .used b{color:var(--paper);font-weight:600}
+.ticket .note{font-size:13px;color:var(--mute);font-style:italic}
+
+/* totals strip */
+.totals{display:flex;flex-wrap:wrap;background:var(--ink2);border-radius:var(--r-lg);overflow:hidden;margin-bottom:14px}
+.totals div{flex:1 1 110px;padding:11px 14px;box-shadow:inset -1px -1px 0 var(--rule)}
+.totals span{display:block;font-size:12px;color:var(--mute)}
+.totals b{font-size:22px;font-weight:700;white-space:nowrap}
+
+/* controls */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--ink2);border-radius:22px;padding:3px;gap:2px;max-width:100%}
+.seg button{border:0;background:none;color:var(--mute);padding:8px 14px;border-radius:999px;font-weight:650;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:650;color:var(--mute)}
+input,select,textarea{background-color:var(--ink);color:var(--paper);border:1px solid var(--rule);border-radius:var(--r-md);padding:11px 12px;font-size:16px;width:100%;min-height:44px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:0;border-color:transparent}
+.bar input,.bar select{width:auto}
+.form{display:grid;gap:12px;max-width:560px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.checks{display:flex;gap:8px;flex-wrap:wrap}
+.checks label{display:flex;align-items:center;gap:8px;background:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:9px 14px;font-weight:650;color:var(--paper);cursor:pointer}
+.checks input{width:18px;height:18px;min-height:0;accent-color:var(--cyan)}
+.btn{border:1px solid var(--rule);background:var(--ink3);border-radius:999px;padding:11px 18px;font-weight:700;min-height:44px}
+.btn.primary{background:var(--cyan);color:var(--ink);border-color:var(--cyan)}
+.btn:disabled{opacity:.5;cursor:progress}
+.btn.small{padding:6px 12px;min-height:34px;font-size:13px}
+.preview{background:var(--ink);border:1px dashed var(--rule);border-radius:var(--r-md);padding:12px;font-size:14px;display:grid;gap:4px}
+.preview div{display:flex;justify-content:space-between;gap:10px}
+.err{color:var(--magenta);font-size:14px;min-height:1em}
+.help{font-size:13px;color:var(--mute)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:var(--r-lg);background:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th{font-weight:650;color:var(--mute);font-size:12px;position:sticky;top:0;background:var(--ink2)}
+th:first-child,td:first-child{text-align:left}
+tr.missing td{background:color-mix(in srgb,var(--yellow) 6%,transparent)}
+td .flag{color:var(--yellow);font-size:12px}
+.show-sm{display:none}
+@media(max-width:760px){.show-sm{display:table-cell}}
+
+/* sheet */
+dialog{overscroll-behavior:contain;margin:auto auto 0;width:min(620px,100%);max-height:88dvh;border:0;border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--ink2);color:var(--paper);padding:0}
+@media(min-width:761px){dialog{margin:auto;border-radius:var(--r-lg)}}
+dialog::backdrop{background:rgba(5,9,18,.7)}
+.sheet-head{position:sticky;top:0;background:var(--ink2);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.sheet-body{padding:14px 16px 20px;overflow:auto}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--paper);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:650;max-width:calc(100% - 24px);text-align:center}
+.toast.bad{background:var(--magenta);color:#fff}
+@media(prefers-reduced-motion:no-preference){.scale i{transition:width .5s ease}}
+
+/* phones: the hero breakdown stacks (the earlier media rule was overridden by the later .hero dl rule) */
+.hero{grid-template-columns:minmax(0,1fr)}
+@media (max-width:760px){.hero dl{grid-template-columns:1fr}}
+
+/* finances: four numbers + stock strip */
+.fin4{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:761px){.fin4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fin-card{display:grid;gap:8px;align-content:start}
+.fin-card h3{font-size:15px;font-weight:650;color:var(--mute)}
+.fin-card .fig{font-size:clamp(30px,9vw,44px);font-weight:750;line-height:1.05;letter-spacing:-.03em;overflow-wrap:anywhere}
+.kv{display:grid;gap:0;font-size:14px}
+.kv div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--rule)}
+.kv dt{color:var(--mute);min-width:0}.kv dd{font-weight:700;white-space:nowrap}
+.owe-line{border-top:1px solid var(--rule);padding-top:10px;display:grid;gap:4px}
+.owe-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
+.owe-head .num{white-space:nowrap;flex:none}
+.owe-line ul{list-style:none;padding:0;margin:0}
+.owe-line li button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;color:var(--paper);padding:7px 0;min-height:36px;font-size:14px;text-align:left}
+.owe-line li button span:first-child{min-width:0}
+.owe-line li button .num{white-space:nowrap}
+.owe-line li button:hover span:first-child{text-decoration:underline}
+.strip{list-style:none;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.strip li{background:var(--ink2);border-radius:var(--r-md);padding:10px 12px;display:grid;gap:2px;border:1px solid transparent}
+.strip li span{font-size:13px;color:var(--mute)}
+.strip li b{font-size:22px;font-weight:700}
+.strip li small{font-size:12px;color:var(--mute)}
+.strip li.low{border-color:var(--magenta);background:color-mix(in srgb,var(--magenta) 14%,var(--ink2))}
+.strip li.low b,.strip li.low small{color:var(--magenta)}
+
+/* main nav: one pill row under the header, scrolls sideways on narrow phones */
+.nav-row{max-width:1120px;margin:auto;padding:0 16px 10px}
+.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .tab{flex:none;padding:8px 14px;white-space:nowrap}
+.tabs .tab[aria-selected=true]{background:var(--paper);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+@media(max-width:760px){.nav-row{padding:0 12px 8px}}
+
+/* money */
+.cash{display:grid;gap:10px}
+.cash-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.cash .fig{font-size:clamp(34px,9vw,60px);font-weight:750;line-height:1;letter-spacing:-.03em}
+.cash .lbl{font-size:14px;color:var(--mute);margin-bottom:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{font-size:12px;color:var(--mute);text-align:center;padding:2px 0}
+.day{background:var(--ink2);border:1px solid transparent;border-radius:10px;min-height:64px;padding:6px 5px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font-size:11.5px;line-height:1.25;min-width:0;overflow:hidden;color:var(--paper)}
+.day b{font-size:13px;font-weight:700;margin-bottom:2px}
+.day .o{color:var(--magenta)}.day .i{color:var(--cyan)}
+.day.today{border-color:var(--cyan)}
+.day.blank{background:none;pointer-events:none}
+.day:hover{background:var(--ink3)}
+@media(min-width:761px){.day{min-height:84px;padding:8px;font-size:13px}.day b{font-size:15px}}
+.li.void{opacity:.55}.li.void .amt{text-decoration:line-through}
+.legend{margin-top:22px}
+.legend summary{cursor:pointer;font-weight:700;font-size:16px;padding:4px 0}
+.legend dl{display:grid;gap:1px;background:var(--rule);border-radius:var(--r-lg);overflow:hidden;margin-top:10px}
+.legend dl div{background:var(--ink2);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:13px}
+.legend dt{font-weight:700}.legend dd{color:var(--mute)}
+.legend .chip{margin-left:4px}
+.sheet-body .legend{margin-top:14px}
+@media(max-width:760px){.legend dl div{grid-template-columns:1fr;gap:2px}}
+.spend-bars{display:grid;gap:10px}
+.spend-bars div{display:grid;gap:4px;font-size:14px}
+.spend-bars p{display:flex;justify-content:space-between;gap:8px}
+.spend-bars i{display:block;height:6px;border-radius:999px;background:var(--magenta)}
+.counts{font-size:13px;color:var(--mute);background:var(--ink);border:1px dashed var(--rule);border-radius:var(--r-md);padding:10px 12px}
+.counts b{color:var(--paper)}
 </style>
 </head>
 <body>
-<main id="login" class="login">
-  <div class="login-card">
-    <div class="mark">A</div>
-    <h1>ARCO Stock</h1>
+<a class="skip" href="#page">Skip to content</a>
+<main id="login" class="login hidden">
+  <form id="login-form" autocomplete="on">
+    <h1 class="wide">ARCO workshop</h1>
     <p>Sign in with your ARCO admin account.</p>
-    <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div>
-    <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
-    <button id="login-btn" class="btn primary" style="width:100%;margin-top:14px">Sign in</button>
-    <div id="login-error" class="error"></div>
-  </div>
+    <label class="f">Email<input id="email" name="email" type="email" autocomplete="username" spellcheck="false" required></label>
+    <label class="f">Password<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+    <button id="login-btn" class="btn primary" type="submit">Sign in</button>
+    <p id="login-error" class="err" role="alert" aria-live="polite"></p>
+  </form>
 </main>
 
-<main id="app" class="app">
-  <header class="topbar">
-    <div class="top-inner">
-      <div class="brand"><div class="mark">A</div><div><h1>ARCO Stock</h1><span id="user-chip">Workshop stock</span></div></div>
-      <div class="actions">
-        <button class="btn icon" id="push-btn" title="Enable push alerts" aria-label="Enable push alerts"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
-        <button class="btn icon" id="refresh-btn" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.8-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.8 4L21 14"/><path d="M21 20v-6h-6"/></svg></button>
-        <button class="btn ghost" id="logout-btn">Sign out</button>
-      </div>
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-in">
+      <h1 class="brand wide"><span translate="no">ARCO</span> <small id="user-chip">workshop</small></h1>
+      <button class="add-btn" data-tab="add" aria-selected="false"><span aria-hidden="true">+</span> Add</button>
+      <button class="icon-btn" id="refresh-btn" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.8 4L21 14"/><path d="M21 20v-6h-6"/></svg></button>
+      <button class="icon-btn" id="push-btn" title="Turn on stock alerts" aria-label="Turn on stock alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      <button class="icon-btn" id="logout-btn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
     </div>
+    <div class="nav-row"><nav class="seg tabs" role="tablist" aria-label="Sections" id="top-tabs"></nav></div>
   </header>
-  <div class="shell">
-    <nav class="tabs">
-      <button class="tab active" data-section="overview">Overview</button>
-      <button class="tab" data-section="materials">Materials</button>
-      <button class="tab" data-section="production">Production</button>
-      <button class="tab" data-section="debts">Debts</button>
-      <button class="tab" data-section="settings">Settings</button>
-    </nav>
-
-    <section id="overview" class="section active">
-      <div class="kpis">
-        <div class="kpi"><small>Small ready panels</small><strong id="ready-m-panels">0</strong><div class="sub" id="ready-m-sets">0 sets equivalent</div></div>
-        <div class="kpi"><small>Large ready panels</small><strong id="ready-l-panels">0</strong><div class="sub" id="ready-l-sets">0 sets equivalent</div></div>
-        <div class="kpi"><small>Ready stock cost</small><strong id="ready-cost">0</strong><div class="sub">M 290, L 500 per panel</div></div>
-        <div class="kpi"><small>Ready selling value</small><strong id="ready-selling">0</strong><div class="sub">2900 / 3900 per 3 panels</div></div>
-      </div>
-      <div class="grid">
-        <div class="card">
-          <div class="head"><div><h2>Workshop materials</h2><p>Autocollant in meters, MDF in panels, double-face tape in meters.</p></div></div>
-          <div id="material-overview" class="list"></div>
-        </div>
-        <div class="card">
-          <div class="head"><div><h2>Debt snapshot</h2><p>Unpaid autocollant, print, and employee work.</p></div></div>
-          <div id="debt-overview" class="list"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="materials" class="section">
-      <div class="grid">
-        <div class="card">
-          <div class="head"><div><h2>Material stock</h2><p>Update current meters and panel counts directly.</p></div></div>
-          <div id="materials-list" class="list"></div>
-        </div>
-        <div class="card">
-          <div class="head"><div><h2>Add purchase</h2><p>Use this when you buy rolls or MDF and pay later.</p></div></div>
-          <div class="field"><label>Material</label><select id="purchase-material"><option value="autocollant">Rouleau d'autocollant</option><option value="scotch_double_face">Scotch double face</option><option value="mdf_m">Panneaux MDF M</option><option value="mdf_l">Panneaux MDF L</option></select></div>
-          <div class="split">
-            <div class="field"><label>Quantity / length</label><input id="purchase-qty" type="number" min="0" step="0.01" value="50"></div>
-            <div class="field"><label>Unit</label><input id="purchase-unit" value="meters"></div>
-          </div>
-          <div class="toolbar" style="margin-top:8px"><button class="btn" onclick="setPurchaseLength(50)">50m roll</button><button class="btn" onclick="setPurchaseLength(100)">100m roll</button></div>
-          <div class="split">
-            <div class="field"><label>Amount owed</label><input id="purchase-owed" type="number" min="0" step="0.01" value="0"></div>
-            <div class="field"><label>Paid now</label><input id="purchase-paid" type="number" min="0" step="0.01" value="0"></div>
-          </div>
-          <div class="field"><label>Supplier / note</label><input id="purchase-note" placeholder="Optional"></div>
-          <button id="save-purchase-btn" class="btn primary" style="width:100%;margin-top:12px">Save purchase</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="production" class="section">
-      <div class="grid">
-        <div class="card">
-          <div class="head"><div><h2>Add production batch</h2><p>Deducts autocollant, MDF panels, and Scotch double face.</p></div></div>
-          <div class="split">
-            <div class="field"><label>Date</label><input id="prod-date" type="date"></div>
-            <div class="field"><label>Print length meters</label><input id="prod-length" type="number" min="0" step="0.01" value="0"></div>
-          </div>
-          <div class="split">
-            <div class="field"><label>M panels produced</label><input id="prod-m" type="number" min="0" value="0"></div>
-            <div class="field"><label>L panels produced</label><input id="prod-l" type="number" min="0" value="0"></div>
-          </div>
-          <div class="split">
-            <div class="field"><label>Shipping included</label><select id="shipping-included"><option value="no">No</option><option value="yes">Yes, add 200 DZD</option></select></div>
-            <div class="field"><label>Shipping extra goes to</label><select id="shipping-employee"><option value="employee_1">Employee 1</option><option value="employee_2">Employee 2</option></select></div>
-          </div>
-          <div class="field"><label>Notes</label><textarea id="prod-notes"></textarea></div>
-          <div id="batch-preview" class="formula"></div>
-          <button id="save-production-btn" class="btn green" style="width:100%;margin-top:12px">Save production batch</button>
-        </div>
-        <div class="card">
-          <div class="head"><div><h2>Production history</h2><p>Latest batches and debts created.</p></div></div>
-          <div id="production-list" class="history"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="debts" class="section">
-      <div class="grid">
-        <div class="card">
-          <div class="head"><div><h2>Debt totals</h2><p>Totals minus recorded payments.</p></div></div>
-          <div id="debt-list" class="list"></div>
-        </div>
-        <div class="card">
-          <div class="head"><div><h2>Record payment</h2><p>Subtract payments from debt totals.</p></div></div>
-          <div class="field"><label>Debt type</label><select id="pay-type"><option value="autocollant">Autocollant</option><option value="print">Print</option><option value="employee_1">Employee 1</option><option value="employee_2">Employee 2</option></select></div>
-          <div class="field"><label>Amount paid</label><input id="pay-amount" type="number" min="0" step="0.01" value="0"></div>
-          <div class="field"><label>Note</label><input id="pay-note" placeholder="Optional"></div>
-          <button id="save-payment-btn" class="btn primary" style="width:100%;margin-top:12px">Save payment</button>
-          <div class="head" style="margin-top:18px"><div><h2>Recent payments</h2></div></div>
-          <div id="payment-list" class="history"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="settings" class="section">
-      <div class="grid">
-        <div class="card">
-          <div class="head"><div><h2>Notification settings</h2><p>These alerts run without adding new Vercel functions.</p></div></div>
-          <div class="field"><label>Print debt alert limit</label><input id="print-limit" type="number" min="0" step="100" value="50000"></div>
-          <div class="field"><label>Material below threshold alerts</label><select id="material-alerts"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
-          <div class="field"><label>Production batch saved alerts</label><select id="production-alerts"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
-          <div class="field"><label>Print debt limit alerts</label><select id="print-alerts"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
-          <button id="save-settings-btn" class="btn primary" style="width:100%;margin-top:12px">Save settings</button>
-        </div>
-        <div class="card">
-          <div class="head"><div><h2>Material thresholds</h2><p>Edit each material threshold from the Materials tab.</p></div></div>
-          <div class="formula">
-            <div>Autocollant and Scotch thresholds are meters.</div>
-            <div>MDF M and MDF L thresholds are panel counts.</div>
-            <div>Alerts fire when the app is opened/refreshed or after production is saved.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-</main>
-
-<div id="modal" class="modal" aria-hidden="true">
-  <div class="dialog">
-    <div class="dialog-head"><h3 id="modal-title">Adjust stock</h3><button class="btn icon ghost" id="modal-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <div id="modal-body"></div>
-  </div>
+  <main class="page" id="page" tabindex="-1"></main>
 </div>
-<div id="toast" class="toast hidden"></div>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head"><h3 id="sheet-title"></h3><button class="icon-btn" id="sheet-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="sheet-body" id="sheet-body"></div>
+</dialog>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
 <script>
-const SB_PROJECT='https://mpkpehuatqsubohltssi.supabase.co';
+const SB_URL='https://mpkpehuatqsubohltssi.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wa3BlaHVhdHFzdWJvaGx0c3NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5OTc0NzUsImV4cCI6MjA5NTU3MzQ3NX0.v65rahP8E26xAnbcfOHJToKsja6q_A8v3Kxki8LAymk';
-const sb=supabase.createClient(SB_PROJECT,SB_KEY);
+const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
-const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
-const money=v=>`${Math.round(Number(v||0)).toLocaleString()} DZD`;
-const SETTINGS={mPanelCost:290,lPanelCost:500,mSetPrice:2900,lSetPrice:3900,printMeterDebt:571.5,employeePerPanel:30,shippingExtra:200,scotchM:0.10,scotchL:0.20};
-const DEFAULT_ALERTS={id:true,print_debt_alert_limit:50000,material_alerts_enabled:true,production_alerts_enabled:true,print_debt_alerts_enabled:true};
-let currentUser=null, stockItems=[], readyStock=[], batches=[], purchases=[], payments=[], alertSettings={...DEFAULT_ALERTS}, toastTimer=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+const n=v=>Number(v||0);
+const fmt=v=>nf.format(n(v));
+// Money shows in the Algerian million: 1m = 10,000 DZD, up to 2 decimals, no trailing zeros. Display only.
+// Estimated parcels that will arrive = in transit × delivery rate (noest_delivered / (delivered + returned)), from finance_pipeline. '' when unknown.
+function estParcels(p){if(!p||p.in_transit_count==null||p.noest_delivered==null||p.noest_returned==null)return '';const d=n(p.noest_delivered)+n(p.noest_returned);if(d<=0)return '';return '~'+fmt(Math.round(n(p.in_transit_count)*n(p.noest_delivered)/d))+' parcels est. · '}
+const mil=v=>{const r=Math.round(n(v)/100)/100;return (r<0?'−':'')+fmt(Math.abs(r))+'m'};
+const dfmt=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const fmtDate=d=>d?dfmt.format(new Date(d+'T00:00:00Z')):'';
+function todayISO(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Algiers'}).format(new Date())}
+const monthISO=()=>todayISO().slice(0,7);
+function monthRange(m){const[y,mo]=m.split('-').map(Number);const last=new Date(Date.UTC(y,mo,0)).getUTCDate();return[m+'-01',m+'-'+String(last).padStart(2,'0')]}
+const monthLabel=m=>new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z'));
+const WORKERS=['wail','jouda'];const NAME={wail:'Wail',jouda:'Jouda'};
+const KEYS=[['board_m','M board','pcs'],['board_l','L board','pcs'],['autocollant','Autocollant','m'],['scotch','Scotch','m'],['board_xl','XL board','pcs'],['board_xxl','XXL board','pcs']];
+const keyLabel=k=>(KEYS.find(x=>x[0]===k)||[k,k])[1];
+const keyUnit=k=>(KEYS.find(x=>x[0]===k)||[k,k,''])[2];
+const TABS=[['overview','Overview'],['money','Money'],['batches','Batches'],['stock','Stock'],['finances','Finances'],['settings','Settings']];
 
-function toast(msg,bad=false){const el=$('toast');el.textContent=msg;el.className='toast'+(bad?' bad':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast hidden',2800)}
-function today(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
-function fmtDate(v){if(!v)return'';return new Date(v).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
-function num(v){return Number(v||0)}
-function sizeKey(v){const s=String(v||'').toLowerCase().replace(/×/g,'x');if(/30\s*x\s*40|\bm\b/.test(s))return'M';if(/40\s*x\s*60|\bl\b/.test(s))return'L';return''}
-function material(key){return stockItems.find(i=>materialKey(i)===key)}
-function materialKey(i){const n=String(i.name||'').toLowerCase(),s=String(i.size||'').toLowerCase();if(n.includes('autocollant'))return'autocollant';if(n.includes('scotch')||n.includes('double face'))return'scotch_double_face';if(n.includes('m board')||n.includes('mdf m')||s.includes('30x40'))return'mdf_m';if(n.includes('l board')||n.includes('mdf l')||s.includes('40x60'))return'mdf_l';return''}
-function materialLabel(key){return{autocollant:"Rouleau d'autocollant",scotch_double_face:'Scotch double face',mdf_m:'Panneaux MDF M',mdf_l:'Panneaux MDF L'}[key]||key}
-function materialUnit(key){return key==='mdf_m'||key==='mdf_l'?'pieces':'meters'}
-function readyPanelSummary(){
-  let m=0,l=0;
-  readyStock.forEach(r=>{const mult=String(r.product_type||'').toLowerCase()==='set'?3:1;const q=num(r.quantity)*mult;const size=sizeKey(r.size);if(size==='M')m+=q;if(size==='L')l+=q});
-  const cost=m*SETTINGS.mPanelCost+l*SETTINGS.lPanelCost;
-  const selling=(m/3)*SETTINGS.mSetPrice+(l/3)*SETTINGS.lSetPrice;
-  return{m,l,mSets:m/3,lSets:l/3,cost,selling};
-}
-function debtTotals(){
-  const paid=t=>payments.filter(p=>p.debt_type===t).reduce((s,p)=>s+num(p.amount),0);
-  const autocollant=purchases.filter(p=>p.material_key==='autocollant').reduce((s,p)=>s+num(p.amount_owed)-num(p.amount_paid),0)-paid('autocollant');
-  const print=batches.reduce((s,b)=>s+num(b.print_debt),0)-paid('print');
-  const employee1=batches.reduce((s,b)=>s+num(b.employee_1_debt),0)-paid('employee_1');
-  const employee2=batches.reduce((s,b)=>s+num(b.employee_2_debt),0)-paid('employee_2');
-  return{autocollant,print,employee1,employee2,total:autocollant+print+employee1+employee2};
-}
-function batchMath(){
-  const length=num($('prod-length')?.value),m=Math.max(0,parseInt($('prod-m')?.value)||0),l=Math.max(0,parseInt($('prod-l')?.value)||0),panels=m+l;
-  const scotch=m*SETTINGS.scotchM+l*SETTINGS.scotchL,printDebt=length*SETTINGS.printMeterDebt;
-  const shipping=$('shipping-included')?.value==='yes',shipTo=$('shipping-employee')?.value||'employee_1';
-  const base=panels*SETTINGS.employeePerPanel;
-  return{length,m,l,panels,autocollant:length,scotch,printDebt,employee1:base+(shipping&&shipTo==='employee_1'?SETTINGS.shippingExtra:0),employee2:base+(shipping&&shipTo==='employee_2'?SETTINGS.shippingExtra:0),shipping,shipTo};
-}
+const S={tab:'overview',money:'days',mMonth:monthISO(),mCat:'',cats:[],cash:null,add:'batch',month:monthISO(),worker:'all',settings:null,stock:[],balances:[],summary:null,pipeline:null,snapshot:null};
+let toastT;
+function toast(msg,bad=false){const t=$('toast');t.textContent=msg;t.className='toast'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast hidden',3200)}
+async function q(p){const{data,error}=await p;if(error)throw error;return data}
+async function rpc(fn,args){return q(sb.rpc(fn,args))}
+async function busy(btn,fn){if(btn.disabled)return;const label=btn.textContent;btn.disabled=true;btn.textContent='Saving…';try{await fn()}catch(e){toast(e.message||String(e),true)}finally{btn.disabled=false;btn.textContent=label}}
 
-async function ensureAdmin(user){const{data,error}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','admin').maybeSingle();return !error&&!!data}
-async function authHeaders(){const{data:{session}}=await sb.auth.getSession();return{'Content-Type':'application/json',Authorization:`Bearer ${session?.access_token||''}`}}
-async function signIn(){const btn=$('login-btn');btn.disabled=true;$('login-error').textContent='';const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error||!data.user||!(await ensureAdmin(data.user))){$('login-error').textContent=error?.message||'Admin access required';await sb.auth.signOut()}else{currentUser=data.user;showApp()}btn.disabled=false}
-async function boot(){const{data:{session}}=await sb.auth.getSession();if(session?.user&&await ensureAdmin(session.user)){currentUser=session.user;showApp()}else{$('login').classList.remove('hidden')}$('login-btn').onclick=signIn;$('password').addEventListener('keydown',e=>{if(e.key==='Enter')signIn()});$('logout-btn').onclick=()=>sb.auth.signOut().then(()=>location.reload());$('refresh-btn').onclick=loadAll;$('push-btn').onclick=enablePush;$('save-purchase-btn').onclick=savePurchase;$('save-production-btn').onclick=saveProduction;$('save-payment-btn').onclick=savePayment;$('save-settings-btn').onclick=saveSettings;$('modal-close').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});['prod-length','prod-m','prod-l','shipping-included','shipping-employee'].forEach(id=>$(id).addEventListener('input',renderBatchPreview));document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showSection(b.dataset.section));$('prod-date').value=today()}
-function showApp(){$('login').style.display='none';$('app').style.display='block';$('user-chip').textContent=currentUser.email;loadAll();syncStockPushSubscription()}
-function showSection(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.section===id));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id))}
+/* ---------- auth (same flow as the old app: email + password, admin role required) ---------- */
+async function isAdmin(user){const{data,error}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','admin').maybeSingle();return!error&&!!data}
+async function boot(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(session?.user&&await isAdmin(session.user))return start(session.user);
+  $('login').classList.remove('hidden');
+  $('login-form').onsubmit=async e=>{e.preventDefault();const b=$('login-btn');b.disabled=true;$('login-error').textContent='';
+    const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    if(error||!data.user||!(await isAdmin(data.user))){$('login-error').textContent=error?.message||'This account is not an admin.';await sb.auth.signOut({scope:'local'})}else{$('login').classList.add('hidden');start(data.user)}
+    b.disabled=false};
+}
+function start(user){
+  $('app').classList.remove('hidden');$('user-chip').textContent=user.email;
+  const tabsHtml=TABS.map(([id,l])=>'<button class="tab" data-tab="'+id+'" role="tab" aria-selected="false" aria-controls="page" tabindex="-1">'+l+'</button>').join('');
+  $('top-tabs').innerHTML=tabsHtml;
+  $('top-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const t=[...$('top-tabs').querySelectorAll('[role=tab]')],i=t.indexOf(document.activeElement);const k=e.key==='Home'?0:e.key==='End'?t.length-1:(i+(e.key==='ArrowRight'?1:-1)+t.length)%t.length;e.preventDefault();t[k].focus();t[k].click()});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+  $('refresh-btn').onclick=()=>loadCore().then(render);
+  $('logout-btn').onclick=()=>sb.auth.signOut({scope:'local'}).then(()=>location.reload());
+  $('push-btn').onclick=enablePush;
+  $('sheet-close').onclick=()=>$('sheet').close();
+  $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close()});
+  const[h,sub]=location.hash.slice(1).split('/');if([...TABS.map(t=>t[0]),'add'].includes(h))S.tab=h;if(h==='add'&&ADD.some(a=>a[0]===sub))S.add=sub;if(h==='money'&&['days','list','budget','investor'].includes(sub))S.money=sub;
+  loadCore().then(()=>{render();checkAlerts()});
+}
+function go(tab){S.tab=tab;syncHash();render();window.scrollTo(0,0)}
+function syncHash(){history.replaceState(null,'','#'+S.tab+(S.tab==='add'?'/'+S.add:S.tab==='money'?'/'+S.money:''))}
 
-async function loadAll(){
-  const [stock,ready,batchRows,purchaseRows,paymentRows,settingsRow]=await Promise.all([
-    sb.from('stock_items').select('*').eq('stock_kind','production_material').order('id'),
-    sb.from('print_stock_items').select('*').gt('quantity',0).order('product_name').limit(1000),
-    sb.from('workshop_production_batches').select('*').order('production_date',{ascending:false}).order('id',{ascending:false}).limit(80),
-    sb.from('workshop_material_purchases').select('*').order('purchase_date',{ascending:false}).order('id',{ascending:false}).limit(120),
-    sb.from('workshop_debt_payments').select('*').order('payment_date',{ascending:false}).order('id',{ascending:false}).limit(120),
-    sb.from('workshop_stock_settings').select('*').eq('id',true).maybeSingle()
-  ]);
-  const err=[stock,ready,batchRows,purchaseRows,paymentRows,settingsRow].find(r=>r.error)?.error;if(err){toast(err.message,true);return}
-  stockItems=stock.data||[];readyStock=ready.data||[];batches=batchRows.data||[];purchases=purchaseRows.data||[];payments=paymentRows.data||[];
-  alertSettings={...DEFAULT_ALERTS,...(settingsRow.data||{})};
-  renderAll();
-  await checkPassiveAlerts();
-}
-function renderAll(){renderReady();renderMaterials();renderDebts();renderProduction();renderSettings();renderBatchPreview()}
-function renderReady(){
-  const r=readyPanelSummary();$('ready-m-panels').textContent=r.m.toLocaleString();$('ready-l-panels').textContent=r.l.toLocaleString();$('ready-m-sets').textContent=`${r.mSets.toFixed(1)} sets equivalent`;$('ready-l-sets').textContent=`${r.lSets.toFixed(1)} sets equivalent`;$('ready-cost').textContent=money(r.cost).replace(' DZD','');$('ready-selling').textContent=money(r.selling).replace(' DZD','');
-}
-function renderMaterials(){
-  const keys=['autocollant','mdf_m','mdf_l','scotch_double_face'];
-  const rows=keys.map(key=>{const i=material(key)||{};const qty=num(i.quantity);const low=qty<=num(i.low_stock_threshold);return `<div class="row ${low?'low':''}"><div><div class="row-title">${materialLabel(key)}</div><div class="row-meta">${materialUnit(key)} - threshold ${num(i.low_stock_threshold).toLocaleString()} - current DB name: ${esc(i.name||'missing')}</div>${low?'<span class="pill low">Low stock</span>':''}</div><div><div class="qty ${low?'low':'good'}">${qty.toLocaleString(undefined,{maximumFractionDigits:2})}</div><div class="row-actions"><button class="btn" onclick="openAdjust('${key}',1)">Add</button><button class="btn danger" onclick="openAdjust('${key}',-1)">Deduct</button><button class="btn ghost" onclick="openThreshold('${key}')">Threshold</button></div></div></div>`}).join('');
-  $('materials-list').innerHTML=rows;$('material-overview').innerHTML=rows;
-}
-function renderDebts(){
-  const d=debtTotals();
-  const rows=[['autocollant','Autocollant debt',d.autocollant],['print','Print debt',d.print],['employee_1','Employee 1 debt',d.employee1],['employee_2','Employee 2 debt',d.employee2]];
-  const html=rows.map(([k,label,value])=>`<div class="row"><div><div class="row-title">${label}</div><div class="row-meta">${k==='print'?'571.5 DZD per printed meter':k.includes('employee')?'30 DZD per panel, plus shipping extra when selected':'Unpaid roll purchases'}</div></div><div class="qty amber">${money(Math.max(0,value)).replace(' DZD','')}</div></div>`).join('')+`<div class="row"><div><div class="row-title">Total open debt</div><div class="row-meta">All tracked workshop debts</div></div><div class="qty low">${money(Math.max(0,d.total)).replace(' DZD','')}</div></div>`;
-  $('debt-list').innerHTML=html;$('debt-overview').innerHTML=html;
-  $('payment-list').innerHTML=payments.length?payments.slice(0,10).map(p=>`<div class="history-row"><strong>${materialLabel(p.debt_type)||p.debt_type} - ${money(p.amount)}</strong><span>${fmtDate(p.payment_date)}${p.notes?' - '+esc(p.notes):''}</span></div>`).join(''):'<div class="empty">No payments recorded yet.</div>';
-}
-function renderProduction(){
-  $('production-list').innerHTML=batches.length?batches.slice(0,20).map(b=>`<div class="history-row"><strong>${fmtDate(b.production_date)} - ${num(b.m_panels)+num(b.l_panels)} panels</strong><span>Print ${num(b.print_length_m)}m - M ${b.m_panels} - L ${b.l_panels} - scotch ${num(b.scotch_used_m).toFixed(2)}m</span><span>Print debt ${money(b.print_debt)} - Employee 1 ${money(b.employee_1_debt)} - Employee 2 ${money(b.employee_2_debt)}</span></div>`).join(''):'<div class="empty">No production batches yet.</div>';
-}
-function renderSettings(){
-  $('print-limit').value=num(alertSettings.print_debt_alert_limit);
-  $('material-alerts').value=String(alertSettings.material_alerts_enabled!==false);
-  $('production-alerts').value=String(alertSettings.production_alerts_enabled!==false);
-  $('print-alerts').value=String(alertSettings.print_debt_alerts_enabled!==false);
-}
-function renderBatchPreview(){
-  if(!$('batch-preview'))return;const b=batchMath();
-  $('batch-preview').innerHTML=`<div>Deduct autocollant: ${b.autocollant.toFixed(2)}m</div><div>Deduct Scotch double face: ${b.scotch.toFixed(2)}m (${b.m} M x 10cm + ${b.l} L x 20cm)</div><div>Deduct MDF: ${b.m} M panels and ${b.l} L panels</div><div>Print debt: ${money(b.printDebt)}. Employee 1: ${money(b.employee1)}. Employee 2: ${money(b.employee2)}.</div>`;
-}
-function openModal(title,html){$('modal-title').textContent=title;$('modal-body').innerHTML=html;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false')}
-function closeModal(){$('modal').classList.remove('show');$('modal').setAttribute('aria-hidden','true');$('modal-body').innerHTML=''}
-function openAdjust(key,dir){const row=material(key);if(!row){toast('Material row missing in Supabase',true);return}openModal(`${dir>0?'Add':'Deduct'} ${materialLabel(key)}`,`<div class="notice">Current: ${num(row.quantity).toLocaleString()} ${materialUnit(key)}</div><div class="field"><label>Quantity</label><input id="adjust-qty" type="number" min="0" step="0.01" value="1"></div><button class="btn ${dir>0?'primary':'danger'}" style="width:100%;margin-top:14px" onclick="saveAdjust('${key}',${dir})">${dir>0?'Add':'Deduct'}</button>`)}
-function openThreshold(key){const row=material(key);if(!row){toast('Material row missing in Supabase',true);return}openModal(`${materialLabel(key)} threshold`,`<div class="notice">Alert when current stock is at or below this number. Unit: ${materialUnit(key)}.</div><div class="field"><label>Threshold</label><input id="threshold-value" type="number" min="0" step="0.01" value="${num(row.low_stock_threshold)}"></div><button class="btn primary" style="width:100%;margin-top:14px" onclick="saveThreshold('${key}')">Save threshold</button>`)}
-async function changeMaterial(key,delta){const row=material(key);if(!row)throw new Error(`${materialLabel(key)} row missing`);const next=num(row.quantity)+delta;if(next<0)throw new Error(`Not enough ${materialLabel(key)}`);const{error}=await sb.from('stock_items').update({quantity:next,unit:materialUnit(key),stock_kind:'production_material'}).eq('id',row.id);if(error)throw error;row.quantity=next}
-async function saveThreshold(key){const row=material(key);if(!row)return toast('Material row missing',true);const value=Math.max(0,num($('threshold-value').value));const{error}=await sb.from('stock_items').update({low_stock_threshold:value}).eq('id',row.id);if(error){toast(error.message,true);return}row.low_stock_threshold=value;closeModal();renderAll();toast('Threshold saved')}
-function checkMaterialDeductions(deductions){
-  deductions.forEach(([key,qty])=>{const row=material(key);if(!row)throw new Error(`${materialLabel(key)} row missing`);if(num(row.quantity)<qty)throw new Error(`Not enough ${materialLabel(key)}. Available ${num(row.quantity).toLocaleString()}, needed ${qty.toLocaleString()}`)});
-}
-async function saveAdjust(key,dir){try{const qty=Math.max(0,num($('adjust-qty').value));if(!qty)return toast('Enter quantity',true);await changeMaterial(key,qty*dir);closeModal();renderAll();toast('Stock updated');await sendStockPush('ARCO stock updated',`${materialLabel(key)} ${dir>0?'added':'deducted'} ${qty.toLocaleString()} ${materialUnit(key)}. Current stock ${num(material(key).quantity).toLocaleString()} ${materialUnit(key)}.`,'arco-stock-updated');await checkPassiveAlerts(true,true)}catch(e){toast(e.message,true)}}
-function setPurchaseLength(v){$('purchase-qty').value=v;$('purchase-unit').value='meters'}
-async function savePurchase(){
-  try{const key=$('purchase-material').value,qty=Math.max(0,num($('purchase-qty').value));if(!qty)return toast('Enter quantity',true);const payload={purchase_date:today(),material_key:key,quantity:qty,unit:$('purchase-unit').value.trim()||materialUnit(key),amount_owed:num($('purchase-owed').value),amount_paid:num($('purchase-paid').value),notes:$('purchase-note').value.trim(),created_by:currentUser.id};const{error}=await sb.from('workshop_material_purchases').insert(payload);if(error)throw error;await changeMaterial(key,qty);$('purchase-owed').value='0';$('purchase-paid').value='0';$('purchase-note').value='';await loadAll();toast('Purchase saved');await sendStockPush('ARCO material purchase saved',`${materialLabel(key)} +${qty.toLocaleString()} ${materialUnit(key)}. Owed ${money(payload.amount_owed)}.`,'arco-stock-purchase');await checkPassiveAlerts(true,true)}catch(e){toast(e.message,true)}
-}
-async function saveProduction(){
-  try{const b=batchMath();if(!b.length&&!b.panels)return toast('Enter production',true);const deductions=[['autocollant',b.autocollant],['mdf_m',b.m],['mdf_l',b.l],['scotch_double_face',b.scotch]].filter(x=>x[1]>0);checkMaterialDeductions(deductions);const payload={production_date:$('prod-date').value||today(),print_length_m:b.length,m_panels:b.m,l_panels:b.l,autocollant_used_m:b.autocollant,scotch_used_m:b.scotch,print_debt:b.printDebt,employee_1_debt:b.employee1,employee_2_debt:b.employee2,shipping_included:b.shipping,shipping_employee:b.shipTo,notes:$('prod-notes').value.trim(),created_by:currentUser.id};const{error}=await sb.from('workshop_production_batches').insert(payload);if(error)throw error;for(const [key,qty] of deductions)await changeMaterial(key,-qty);['prod-length','prod-m','prod-l'].forEach(id=>$(id).value='0');$('prod-notes').value='';await loadAll();toast('Production batch saved');await notifyProductionSaved(b);await checkPassiveAlerts(true,true)}catch(e){await loadAll();toast(e.message,true)}
-}
-async function savePayment(){const type=$('pay-type').value,amount=num($('pay-amount').value);if(amount<=0)return toast('Enter paid amount',true);const{error}=await sb.from('workshop_debt_payments').insert({payment_date:today(),debt_type:type,amount,notes:$('pay-note').value.trim(),created_by:currentUser.id});if(error){toast(error.message,true);return}$('pay-amount').value='0';$('pay-note').value='';await loadAll();toast('Payment saved')}
-async function saveSettings(){const payload={id:true,print_debt_alert_limit:Math.max(0,num($('print-limit').value)),material_alerts_enabled:$('material-alerts').value==='true',production_alerts_enabled:$('production-alerts').value==='true',print_debt_alerts_enabled:$('print-alerts').value==='true',updated_by:currentUser.id,updated_at:new Date().toISOString()};const{error}=await sb.from('workshop_stock_settings').upsert(payload,{onConflict:'id'});if(error){toast(error.message,true);return}alertSettings={...DEFAULT_ALERTS,...payload};toast('Settings saved');await checkPassiveAlerts(true)}
-
-function base64ToBytes(value){const padding='='.repeat((4-value.length%4)%4);const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
-async function savePushSubscription({requestPermission=false}={}){
-  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Push not supported on this browser');
-  const permission=Notification.permission==='granted'?'granted':requestPermission?await Notification.requestPermission():Notification.permission;
-  if(permission!=='granted')throw new Error('Notification permission denied');
-  const configResponse=await fetch('/api/push-config');const config=await configResponse.json().catch(()=>({}));if(!configResponse.ok)throw new Error(config.error||'Push is not configured yet');
-  const registration=await navigator.serviceWorker.register('/push-sw.js');let subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64ToBytes(config.publicKey)});
-  const response=await fetch('/api/push-subscribe',{method:'POST',headers:await authHeaders(),body:JSON.stringify({subscription:subscription.toJSON(),app_context:'stock'})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Could not save this device');
-  localStorage.setItem('arco_stock_push_enabled','1');
-}
-async function syncStockPushSubscription(){if(!('Notification'in window)||Notification.permission!=='granted')return;try{await savePushSubscription()}catch(e){console.warn('[stock] push sync failed:',e.message||e)}}
-async function enablePush(){
-  try{await savePushSubscription({requestPermission:true});toast('Stock push alerts enabled')}catch(e){toast(e.message,true)}
-}
-async function notify(title,body,tag){
-  if(Notification.permission!=='granted'||!('serviceWorker'in navigator))return;
-  const registration=await navigator.serviceWorker.ready;
-  registration.showNotification(title,{body,icon:'/arco-icon.svg',badge:'/arco-badge.svg',tag,renotify:true,data:{url:'/stock.html'}});
-}
-async function sendStockPush(title,body,tag){
+/* ---------- data ---------- */
+async function loadCore(){
   try{
-    const response=await fetch('/api/push?action=stock-alert',{method:'POST',headers:await authHeaders(),body:JSON.stringify({title,body,tag})});
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok||result.skipped)throw new Error(result.error||'Stock push skipped');
-    return true;
-  }catch(error){
-    console.warn('[stock] server push failed:',error.message||error);
-    return false;
+    const[settings,stock,balances,summary,snap]=await Promise.all([
+      q(sb.from('ws_settings').select('*').maybeSingle()),
+      q(sb.from('stock_items').select('id,key,name,quantity,low_stock_threshold,unit').not('key','is',null).order('id')),
+      q(sb.from('debt_balances').select('*').order('balance',{ascending:false})),
+      q(sb.from('finance_summary').select('*').maybeSingle()),
+      q(sb.from('noest_snapshots').select('*').order('date',{ascending:false}).limit(1).maybeSingle()),
+    ]);
+    Object.assign(S,{settings,stock,balances,summary,snapshot:snap,pipeline:summary?S.pipeline:null});
+  }catch(e){toast('Could not load: '+(e.message||e),true)}
+}
+const lowItems=()=>S.stock.filter(i=>n(i.quantity)<=n(i.low_stock_threshold));
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  document.querySelectorAll('#top-tabs [role=tab]').forEach(b=>b.tabIndex=b.dataset.tab===S.tab||(S.tab==='add'&&b.dataset.tab==='overview')?0:-1);
+  document.querySelector('#top-tabs [aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+  const page=$('page');
+  ({overview:renderOverview,money:renderMoney,batches:renderBatches,stock:renderStock,finances:renderFinances,settings:renderSettings,add:renderAdd}[S.tab]||renderOverview)(page);
+}
+function seg(name,options,current){return '<div class="seg" role="group" aria-label="'+esc(name)+'">'+options.map(([v,l])=>'<button type="button" data-seg="'+esc(name)+'" data-v="'+esc(v)+'" aria-pressed="'+(v===current)+'">'+esc(l)+'</button>').join('')+'</div>'}
+function bindSeg(root,name,fn){root.querySelectorAll('[data-seg="'+name+'"]').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
+
+function heroHtml(){
+  const s=S.summary||{};const owed=n(s.owed_total),coming=n(s.coming_in_total),max=Math.max(owed,coming,1);
+  return '<section class="surface hero" aria-label="Owed versus coming in">'+
+   '<div class="hero-row"><div><div class="lbl">You owe</div><div class="fig num owed">'+mil(owed)+'</div></div>'+
+   '<div><div class="lbl">Coming in <span class="chip incoming">estimate</span></div><div class="fig num incoming">'+mil(coming)+'</div></div></div>'+
+   '<div class="scale" aria-hidden="true"><i class="o" style="width:'+(owed/max*50)+'%"></i><span style="flex:1"></span><i class="c" style="width:'+(coming/max*50)+'%"></i></div>'+
+   '<dl><div><dt>Debts</dt><dd class="num">'+mil(s.debts_total)+'</dd></div><div><dt>Noest net</dt><dd class="num">'+mil(s.net_to_collect)+'</dd></div>'+
+   '<div><dt>Owed to Noest</dt><dd class="num">'+mil(s.owed_to_noest)+'</dd></div><div><dt>Transit estimate</dt><dd class="num">'+mil(s.pipeline_estimate)+'</dd></div></dl>'+
+   '<div class="net-line"><span class="muted">Coming in − owed</span><b class="num '+(coming-owed>=0?'incoming':'owed')+'">'+(coming-owed>=0?'+':'')+mil(coming-owed)+'</b></div>'+
+   (s.snapshot_date?'':'<p class="help">No Noest snapshot recorded yet, so Noest amounts count as 0.</p>')+
+  '</section>';
+}
+function alertsHtml(){
+  const a=[];const low=lowItems();
+  if(low.length)a.push('<b>Low stock</b> '+low.map(i=>esc(keyLabel(i.key))+' '+esc(fmt(i.quantity))+' (limit '+esc(fmt(i.low_stock_threshold))+')').join(', '));
+  const print=S.balances.find(b=>b.name==='Print');const lim=n(S.settings?.print_debt_alert_limit);
+  if(print&&lim>0&&n(print.balance)>=lim)a.push('<b>Print debt</b> is '+mil(print.balance)+', over the '+mil(lim)+' limit');
+  if(S.snapshot&&S.snapshot.date<todayISO())a.push('<b>Noest</b> last snapshot is from '+esc(fmtDate(S.snapshot.date)));
+  return a.length?'<div class="alerts">'+a.map(x=>'<div class="alert">'+x+'</div>').join('')+'</div>':'';
+}
+function debtsListHtml(rows,clickable){
+  if(!rows.length)return '<div class="list"><div class="empty">No creditors yet.</div></div>';
+  return '<div class="list">'+rows.map(b=>{const tag=clickable?'button':'div';return '<'+tag+' class="li"'+(clickable?' data-cred="'+b.creditor_id+'"':'')+'><div class="main"><b>'+esc(b.name)+'</b><span>'+esc(b.kind)+(b.last_entry?', last entry '+esc(fmtDate(b.last_entry)):'')+'</span></div><div class="amt num '+(n(b.balance)>0?'owed':n(b.balance)<0?'incoming':'muted')+'">'+mil(b.balance)+'</div></'+tag+'>'}).join('')+'</div>';
+}
+function stockListHtml(items,withActions){
+  return '<div class="list">'+items.map(i=>{const q=n(i.quantity),t=n(i.low_stock_threshold),max=Math.max(q,t*2,1),low=q<=t;
+    return '<div class="li"><div class="main"><b>'+esc(keyLabel(i.key))+'</b><span>'+esc(i.name)+', alert at '+esc(fmt(t))+' '+esc(keyUnit(i.key))+'</span><div class="meter'+(low?' low':'')+'" aria-hidden="true"><i style="width:'+Math.max(0,q/max*100)+'%"></i><b style="left:'+(t/max*100)+'%"></b></div></div>'+
+    '<div class="amt num '+(low?'owed':'')+'">'+esc(fmt(Math.round(q*100)/100))+' <small class="muted">'+esc(keyUnit(i.key))+'</small></div>'+
+    (withActions?'<button class="btn small" data-adjust="'+esc(i.key)+'">Adjust</button>':'')+'</div>'}).join('')+'</div>';
+}
+function ticketHtml(b){
+  const workers=WORKERS.filter(w=>b[w+'_worked']);
+  return '<article class="ticket"><header><strong>'+esc(fmtDate(b.date))+'</strong><span>batch '+esc(b.id)+'</span></header>'+
+   '<div class="dims num">'+esc(fmt(b.print_width_m))+' × '+esc(fmt(b.print_length_m))+' m<small>'+esc(fmt(b.print_area_m2))+' m²</small></div>'+
+   '<div class="row"><span class="chip">M '+esc(b.m_panels)+'</span><span class="chip">L '+esc(b.l_panels)+'</span>'+workers.map(w=>'<span class="chip incoming">'+NAME[w]+'</span>').join('')+(b.shipping_worker?'<span class="chip warn">Shipping: '+NAME[b.shipping_worker]+'</span>':'')+'</div>'+
+   '<div class="debts"><div><span>Print</span><b class="num">'+mil(b.print_debt)+'</b></div><div><span>Wail</span><b class="num">'+mil(b.wail_debt)+'</b></div><div><span>Jouda</span><b class="num">'+mil(b.jouda_debt)+'</b></div></div>'+
+   '<div class="used">Used <b>'+esc(fmt(b.autocollant_used))+' m</b> autocollant, <b>'+esc(fmt(b.scotch_used))+' m</b> scotch, <b>'+esc(b.m_panels)+'</b> M and <b>'+esc(b.l_panels)+'</b> L boards. Rate '+mil(b.rates?.print_rate_m2)+'/m², '+mil(b.rates?.panel_rate)+'/panel</div>'+
+   (b.notes?'<div class="note">'+esc(b.notes)+'</div>':'')+'</article>';
+}
+
+async function renderOverview(page){
+  page.innerHTML=heroHtml()+alertsHtml()+'<section><div class="sec-head"><h2>Last 7 days</h2><p><a href="#money" class="muted" data-go="money">Money</a></p></div><div id="week" class="totals"><div><span>Loading</span><b>…</b></div></div></section><div class="cols" style="margin-top:6px"><section><div class="sec-head"><h2>Debts</h2><p><a href="#finances" class="muted" data-go="finances">Ledger</a></p></div>'+debtsListHtml(S.balances.filter(b=>b.active))+'</section>'+
+   '<section><div class="sec-head"><h2>Stock</h2></div>'+stockListHtml(S.stock.filter(i=>['board_m','board_l','autocollant','scotch'].includes(i.key)))+'</section></div>'+
+   '<section><div class="sec-head"><h2>This month</h2><p id="mtd-note"></p></div><div id="mtd" class="totals"><div><span>Loading</span><b>…</b></div></div></section>'+
+   '<section><div class="sec-head"><h2>Latest batches</h2><p><a href="#batches" class="muted" data-go="batches">All batches</a></p></div><div id="latest" class="tickets"></div></section>';
+  page.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
+  const[from,to]=monthRange(monthISO());
+  weekCard().then(h=>{if(S.tab==='overview')$('week').innerHTML=h}).catch(e=>{if($('week'))$('week').innerHTML='<div><span>Money</span><b>–</b></div>'});
+  try{
+    const[latest,profit,month]=await Promise.all([
+      q(sb.from('ws_batches').select('*').order('date',{ascending:false}).order('id',{ascending:false}).limit(3)),
+      rpc('profit_by_day',{p_from:from,p_to:todayISO()}),
+      q(sb.from('ws_batches').select('m_panels,l_panels,print_area_m2').gte('date',from).lte('date',to)),
+    ]);
+    if(S.tab!=='overview')return;
+    $('latest').innerHTML=latest.length?latest.map(ticketHtml).join(''):'<div class="surface empty">No batches yet. Record one from Add.</div>';
+    const p=sumProfit(profit);
+    $('mtd').innerHTML='<div><span>Net so far</span><b class="num '+(p.net>=0?'incoming':'owed')+'">'+mil(p.net)+'</b></div><div><span>COD delivered</span><b class="num">'+mil(p.cod)+'</b></div><div><span>Spent</span><b class="num">'+mil(p.out)+'</b></div><div><span>Panels made</span><b class="num">'+esc(fmt(month.reduce((s,b)=>s+b.m_panels+b.l_panels,0)))+'</b></div><div><span>Printed</span><b class="num">'+esc(fmt(month.reduce((s,b)=>s+n(b.print_area_m2),0)))+' m²</b></div>';
+    $('mtd-note').innerHTML=p.missing?'<span class="chip warn">incomplete: '+p.missing+' day'+(p.missing>1?'s':'')+' missing</span>':'<span class="chip">complete</span>';
+  }catch(e){toast(e.message,true)}
+}
+const dayMissing=r=>!r.has_snapshot||!r.has_expenses||r.cod_in==null;
+function sumProfit(rows){let cod=0,out=0,missing=0,payouts=0;rows.forEach(r=>{cod+=n(r.cod_in);out+=n(r.money_out);payouts+=n(r.payouts);if(dayMissing(r))missing++});return{cod,out,payouts,net:cod-out,missing}}
+
+async function renderBatches(page){
+  page.innerHTML='<div class="sec-head"><h2>Batches</h2><p>'+esc(monthLabel(S.month))+'</p></div><div class="bar"><label class="sr" for="b-month">Month</label><input id="b-month" type="month" value="'+esc(S.month)+'">'+seg('worker',[['all','Everyone'],['wail','Wail'],['jouda','Jouda']],S.worker)+'</div><div id="b-totals" class="totals"></div><div id="b-list" class="tickets"><div class="surface empty">Loading…</div></div>';
+  $('b-month').onchange=e=>{S.month=e.target.value||monthISO();renderBatches(page)};
+  bindSeg(page,'worker',v=>{S.worker=v;renderBatches(page)});
+  const[from,to]=monthRange(S.month);
+  let qb=sb.from('ws_batches').select('*').gte('date',from).lte('date',to).order('date',{ascending:false}).order('id',{ascending:false});
+  if(S.worker!=='all')qb=qb.eq(S.worker+'_worked',true);
+  try{
+    const rows=await q(qb);if(S.tab!=='batches')return;
+    const t=rows.reduce((a,b)=>({m:a.m+b.m_panels,l:a.l+b.l_panels,area:a.area+n(b.print_area_m2),print:a.print+n(b.print_debt),wail:a.wail+n(b.wail_debt),jouda:a.jouda+n(b.jouda_debt)}),{m:0,l:0,area:0,print:0,wail:0,jouda:0});
+    $('b-totals').innerHTML=[['Batches',rows.length],['M panels',t.m],['L panels',t.l],['Printed m²',Math.round(t.area*100)/100],['Print debt',t.print],['Wail',t.wail],['Jouda',t.jouda]].map(([l,v],i)=>'<div><span>'+l+'</span><b class="num">'+(i<4?esc(fmt(v)):mil(v))+'</b></div>').join('');
+    $('b-list').innerHTML=rows.length?rows.map(ticketHtml).join(''):'<div class="surface empty">No batches in '+esc(monthLabel(S.month))+(S.worker!=='all'?' for '+NAME[S.worker]:'')+'.</div>';
+  }catch(e){toast(e.message,true)}
+}
+
+async function renderStock(page){
+  page.innerHTML='<div class="sec-head"><h2>Stock</h2><p>Boards in pieces, rolls in metres</p></div>'+stockListHtml(S.stock,true)+'<div class="sec-head"><h2>Movements</h2><p>Last 50</p></div><div id="moves" class="tbl-wrap"><div class="empty">Loading…</div></div>';
+  page.querySelectorAll('[data-adjust]').forEach(b=>b.onclick=()=>openAdjust(b.dataset.adjust));
+  try{
+    const rows=await q(sb.from('stock_movements').select('*').order('created_at',{ascending:false}).limit(50));if(S.tab!=='stock')return;
+    $('moves').innerHTML=rows.length?'<table><thead><tr><th>When</th><th>Item</th><th>Change</th><th>After</th><th>Why</th></tr></thead><tbody>'+rows.map(m=>'<tr><td>'+esc(new Date(m.created_at).toLocaleString('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</td><td>'+esc(keyLabel(m.item_key))+'</td><td class="num '+(n(m.delta)<0?'owed':'incoming')+'">'+(n(m.delta)>0?'+':'')+esc(fmt(m.delta))+'</td><td class="num">'+esc(fmt(m.qty_after))+'</td><td>'+esc(m.reason)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No movements yet. Batches, purchases and adjustments show up here.</div>';
+  }catch(e){toast(e.message,true)}
+}
+function openAdjust(key){
+  sheet('Adjust '+keyLabel(key),'<form class="form" id="adj-form" autocomplete="off"><div class="two"><label class="f">Change ('+esc(keyUnit(key))+')<input id="adj-delta" type="number" step="any" inputmode="decimal" required placeholder="-5 or 20…"></label><label class="f">Reason<input id="adj-reason" required placeholder="Counted the shelf…"></label></div><p class="help">Use a minus sign to remove stock. Every change is logged.</p><button class="btn primary" id="adj-save">Save adjustment</button></form>');
+  $('adj-form').onsubmit=e=>{e.preventDefault();busy($('adj-save'),async()=>{const r=await rpc('adjust_stock',{p_item_key:key,p_delta:Number($('adj-delta').value),p_reason:$('adj-reason').value});$('sheet').close();toast(keyLabel(key)+' is now '+fmt(r.qty_after));await loadCore();render()})};
+}
+function sheet(title,body){$('sheet-title').textContent=title;$('sheet-body').innerHTML=body;$('sheet').showModal()}
+
+const STRIP_KEYS=['board_m','board_l','board_xl','board_xxl','autocollant','scotch'];
+const shortDate=d=>new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
+function oweLineHtml(title,rows){
+  const tot=rows.reduce((a,r)=>a+n(r.balance),0);
+  return '<div class="owe-line"><div class="owe-head"><b class="owe-title">'+esc(title)+'</b><b class="num '+(tot>0?'owed':'muted')+'">'+mil(tot)+'</b></div><ul>'+
+   rows.map(r=>'<li><button type="button" data-cred="'+r.creditor_id+'"><span>'+esc(r.name)+(r.date_note?' <small class="muted">'+esc(r.date_note)+'</small>':'')+'</span><span class="num">'+mil(r.balance)+'</span></button></li>').join('')+'</ul></div>';
+}
+function iOweHtml(rows){
+  const thu=rows.filter(r=>r.pay_schedule==='weekly'||r.pay_schedule==='biweekly'),me=rows.filter(r=>r.pay_schedule==='month_end'),other=rows.filter(r=>!r.pay_schedule&&n(r.balance)!==0);
+  const first=thu.map(r=>r.next_due_date).sort()[0];
+  thu.forEach(r=>{r.date_note=r.next_due_date!==first?shortDate(r.next_due_date):''});
+  const total=[...thu,...me,...other].reduce((a,r)=>a+n(r.balance),0);
+  return '<p class="fig num owed">'+mil(total)+'</p>'+
+   (thu.length?oweLineHtml('Due '+(first?shortDate(first):'Thursday'),thu):'')+
+   (me.length?oweLineHtml('Due at month end'+(me[0].next_due_date?', '+fmtDate(me[0].next_due_date):''),me):'')+
+   (other.length?oweLineHtml('No set day',other):'');
+}
+function stockStripHtml(){
+  const items=STRIP_KEYS.map(k=>S.stock.find(i=>i.key===k)).filter(Boolean);
+  if(!items.length)return '';
+  return '<section aria-labelledby="strip-h"><div class="sec-head"><h2 id="strip-h">Stock</h2><p>Red = at or under its alert level</p></div><ul class="strip">'+
+   items.map(i=>{const low=n(i.quantity)<=n(i.low_stock_threshold);return '<li class="'+(low?'low':'')+'" data-key="'+esc(i.key)+'"><span>'+esc(keyLabel(i.key))+'</span><b class="num">'+esc(fmt(Math.round(n(i.quantity)*100)/100))+'</b><small>'+esc(keyUnit(i.key))+(low?', low':'')+'</small></li>'}).join('')+'</ul></section>';
+}
+async function renderFinances(page){
+  const today=todayISO();
+  page.innerHTML='<div class="sec-head"><h2>Finances</h2><p>'+esc(fmtDate(today))+'</p></div><div class="fin4">'+
+   ['cash','profit','noest','owe'].map(k=>'<section class="surface fin-card" id="f-'+k+'" aria-live="polite"><h3>'+{cash:'Cash in hand',profit:'Today\'s profit',noest:'Coming from Noest',owe:'I owe'}[k]+'</h3><p class="fig num muted">…</p></section>').join('')+
+   '</div>'+stockStripHtml();
+  const put=(k,h)=>{if(S.tab==='finances'&&$('f-'+k))$('f-'+k).innerHTML='<h3>'+$('f-'+k).querySelector('h3').textContent+'</h3>'+h};
+  const fail=(k,e)=>put(k,'<p class="fig num muted">—</p><p class="help">Could not load: '+esc(e.message||e)+'</p>');
+  Promise.all([q(sb.from('cash_in_hand').select('*').maybeSingle()).catch(()=>null),q(sb.from('money_cash').select('balance,anchor_at').maybeSingle()).catch(()=>null)]).then(([h,c])=>{
+    const biz='<dl class="kv"><div><dt>Business cash <span class="chip">hypothetical</span></dt><dd class="num">'+(c&&c.balance!=null?mil(c.balance):'—')+'</dd></div></dl><p class="help">Business cash is what the business would have if personal spending had not come out of it. Not cash in hand.</p>';
+    if(!h)return put('cash','<p class="fig num muted">—</p><p class="help">No cash count yet.</p>'+biz);
+    const av=n(h.available),spent=n(h.spent_since),inc=n(h.income_since)+n(h.noest_collected_since);
+    put('cash','<p class="fig num">'+mil(h.total_in_hand)+'</p><p class="help">Counted '+esc(fmtDate(h.date))+(spent?', minus '+mil(spent)+' spent since ('+esc(fmt(h.expenses_since))+(n(h.expenses_since)===1?' expense':' expenses')+')':'')+(inc?', plus '+mil(inc)+' income since':'')+'.</p>'+
+     '<dl class="kv"><div><dt>Available</dt><dd class="num'+(av<0?' owed':'')+'">'+mil(av)+'</dd></div><div><dt>Car</dt><dd class="num">'+mil(h.car)+'</dd></div><div><dt>Savings</dt><dd class="num">'+mil(h.savings)+'</dd></div></dl>'+
+     (av<0?'<p class="help owed">Available is below 0: spending since the count is more than the available part.</p>':'')+biz)});
+  rpc('profit_by_day',{p_from:today,p_to:today}).then(rows=>{
+    const costs=n((rows[0]||{}).money_out),sn=S.snapshot,costLine='Costs so far today: '+mil(costs)+'.';
+    if(!sn||!('delivered_net' in sn))return put('profit','<p class="fig num muted">—</p><p class="help">Waiting for the profit fix (delivered after Noest fees). '+costLine+'</p>');
+    if(sn.date!==today||sn.delivered_net==null)return put('profit','<p class="fig num muted">—</p><p class="help">Shows after tonight\'s Noest snapshot. '+costLine+'</p>');
+    const net=n(sn.delivered_net)-costs;
+    put('profit','<p class="fig num '+(net>=0?'incoming':'owed')+'">'+(net>=0?'+':'')+mil(net)+'</p><p class="help">Delivered after Noest fees '+mil(sn.delivered_net)+' minus costs '+mil(costs)+'. Earned, not cash yet.</p>');
+  }).catch(e=>fail('profit',e));
+  q(sb.from('finance_pipeline').select('*').maybeSingle()).then(p=>{
+    const s=S.snapshot,unc=s?n(s.uncollected_total):null,uc=s?.raw?.uncollected_count??s?.raw?.uncollected?.count;
+    put('noest',(s?'<p class="fig num incoming">'+mil(unc)+'</p><p class="help">Delivered, not collected yet'+(uc!=null?' ('+esc(fmt(uc))+' parcels)':'')+'.</p>':'<p class="fig num muted">—</p><p class="help">No Noest snapshot yet.</p>')+
+     '<dl class="kv"><div><dt>In transit'+(p?.in_transit_count!=null?', '+esc(fmt(p.in_transit_count))+' parcels':'')+'</dt><dd class="num">'+(p?.in_transit_value!=null?mil(p.in_transit_value):'—')+'</dd></div>'+
+     '<div><dt>Likely to arrive <span class="chip warn">estimate</span></dt><dd class="num">'+estParcels(p)+(p?.estimated_income!=null?mil(p.estimated_income):'—')+'</dd></div></dl>'+
+     (s?'<p class="help">Noest numbers from '+esc(fmtDate(s.date))+'.</p>':''));
+  }).catch(e=>fail('noest',e));
+  rpc('debts_due',{}).then(rows=>{put('owe',iOweHtml(rows));$('f-owe').querySelectorAll('[data-cred]').forEach(b=>b.onclick=()=>openLedger(b.dataset.cred))}).catch(e=>fail('owe',e));
+}
+async function openLedger(id){
+  const c=S.balances.find(b=>String(b.creditor_id)===String(id));
+  sheet(c.name+' ledger','<div class="empty">Loading…</div>');
+  const rows=await q(sb.from('debt_ledger').select('*').eq('creditor_id',id).order('date',{ascending:false}).order('id',{ascending:false}).limit(300));
+  let auto='';if(c.name==='Confirmatrice'){const a=await q(sb.from('confirmatrice_accruals').select('delivered_orders,amount'));auto='<p class="help" style="margin:-4px 0 12px">Added includes '+esc(fmt(a.reduce((x,r)=>x+r.delivered_orders,0)))+' delivered orders × '+mil(S.settings?.confirmatrice_rate)+', counted automatically from the CRM.</p>'}
+  else if(c.name==='Page'){const a=await q(sb.rpc('page_accruals',{}));auto='<p class="help" style="margin:-4px 0 12px">'+(a.length?'Added includes '+a.length+(a.length===1?' month':' months')+' of pay, added automatically on each month\'s last day.':pagePay()?'Her '+mil(pagePay())+' monthly pay is added on the last day of each month.':'No monthly pay set.')+'</p>'}
+  $('sheet-body').innerHTML='<div class="totals"><div><span>Opening</span><b class="num">'+mil(c.opening)+'</b></div><div><span>Added</span><b class="num">'+mil(c.accrued)+'</b></div><div><span>Paid</span><b class="num">'+mil(c.paid)+'</b></div><div><span>Balance</span><b class="num owed">'+mil(c.balance)+'</b></div></div>'+auto+
+   (rows.length?'<div class="list">'+rows.map(l=>'<div class="li"><div class="main"><b>'+esc({opening:'Opening balance',accrual:'Added',payment:'Paid'}[l.entry_type])+(l.category&&l.category!==l.entry_type?' <span class="chip">'+esc(l.category)+'</span>':'')+'</b><span>'+esc(fmtDate(l.date))+(l.batch_id?', batch '+esc(l.batch_id):'')+(l.purchase_id?', purchase '+esc(l.purchase_id):'')+(l.note?', '+esc(l.note):'')+'</span></div><div class="amt num '+(l.entry_type==='payment'?'incoming':'')+'" style="font-size:18px">'+(l.entry_type==='payment'?'−':'+')+mil(l.amount)+'</div></div>').join('')+'</div>':'<div class="empty">No entries yet.</div>');
+}
+function renderSettings(page){
+  const s=S.settings||{};const f=(k,l,step='any',suf='')=>'<label class="f">'+l+'<input type="number" step="'+step+'" inputmode="decimal" name="'+k+'" value="'+esc(s[k]??'')+'" required>'+(suf?'<span class="help">'+suf+'</span>':'')+'</label>';
+  page.innerHTML='<div class="sec-head"><h2>Rates</h2><p>New batches use these. Old batches keep the rates they were saved with.</p></div>'+
+   '<form class="form surface" id="rates-form" autocomplete="off"><div class="two">'+f('print_rate_m2','Print, DZD per m²')+f('default_width_m','Default print width, m')+f('panel_rate_shared','Per panel, both work (each)')+f('panel_rate_solo','Per panel, one works')+f('shipping_extra','Shipping extra, DZD')+f('print_debt_alert_limit','Print debt alert at, DZD')+f('scotch_per_m_panel','Scotch per M panel, m')+f('scotch_per_l_panel','Scotch per L panel, m')+f('pipeline_window_days','Delivery rate window, days','1')+f('transit_stale_days','Stale in-transit after, days','1')+'</div><button class="btn primary" id="rates-save">Save rates</button></form>'+
+   '<div class="sec-head"><h2>Low-stock alerts</h2><p>Alert when stock is at or under the limit</p></div><form class="form surface" id="thr-form" autocomplete="off"><div class="two">'+S.stock.map(i=>'<label class="f">'+esc(keyLabel(i.key))+' ('+esc(keyUnit(i.key))+')<input type="number" step="any" inputmode="decimal" data-id="'+i.id+'" value="'+esc(i.low_stock_threshold)+'" required></label>').join('')+'</div><button class="btn primary" id="thr-save">Save limits</button></form>';
+  $('rates-form').onsubmit=e=>{e.preventDefault();busy($('rates-save'),async()=>{const patch={updated_at:new Date().toISOString()};new FormData(e.target).forEach((v,k)=>patch[k]=Number(v));const r=await q(sb.from('ws_settings').update(patch).eq('id',true).select().single());S.settings=r;toast('Rates saved')})};
+  $('thr-form').onsubmit=e=>{e.preventDefault();busy($('thr-save'),async()=>{for(const inp of e.target.querySelectorAll('[data-id]'))await q(sb.from('stock_items').update({low_stock_threshold:Number(inp.value)}).eq('id',inp.dataset.id));await loadCore();toast('Limits saved')})};
+}
+
+/* ---------- add forms (same RPCs STOKO calls) ---------- */
+const ADD=[['batch','Batch'],['purchase','Purchase'],['payment','Payment'],['expenses','Expenses'],['noest','Noest'],['opening','Opening balance']];
+function renderAdd(page){
+  page.innerHTML='<div class="sec-head"><h2>Add</h2><p>Each form saves in one step, or not at all</p></div><div class="bar">'+seg('add',ADD,S.add)+'</div><div id="add-body"></div>';
+  bindSeg(page,'add',v=>{S.add=v;syncHash();renderAdd(page)});
+  ({batch:addBatch,purchase:addPurchase,payment:addPayment,expenses:addExpenses,noest:addNoest,opening:addOpening}[S.add])($('add-body'));
+}
+const credOptions=(kinds)=>S.balances.filter(b=>b.active&&(!kinds||kinds.includes(b.kind))).map(b=>'<option>'+esc(b.name)+'</option>').join('');
+const dateField=(id,l='Date')=>'<label class="f">'+l+'<input id="'+id+'" type="date" value="'+todayISO()+'" required></label>';
+function done(msg,warn){toast(msg+(warn&&warn.length?' Warning: '+warn.join(', '):''),!!(warn&&warn.length));loadCore()}
+
+function batchMath(){
+  const s=S.settings||{};const v=id=>Number($(id).value||0);
+  const width=v('ab-width')||n(s.default_width_m),len=v('ab-len'),m=Math.max(0,parseInt($('ab-m').value)||0),l=Math.max(0,parseInt($('ab-l').value)||0);
+  const ws=WORKERS.filter(w=>$('ab-'+w).checked),ship=$('ab-ship').value||null,panels=m+l;
+  const rate=ws.length===2?n(s.panel_rate_shared):n(s.panel_rate_solo);
+  const debt=w=>(ws.includes(w)?panels*rate:0)+(ship===w?n(s.shipping_extra):0);
+  return{width,len,m,l,ws,ship,area:width*len,print:Math.round(width*len*n(s.print_rate_m2)*100)/100,wail:debt('wail'),jouda:debt('jouda'),scotch:m*n(s.scotch_per_m_panel)+l*n(s.scotch_per_l_panel)};
+}
+function addBatch(el){
+  const s=S.settings||{};
+  el.innerHTML='<form class="form surface" id="ab" autocomplete="off"><div class="two">'+dateField('ab-date')+'<label class="f">Print width, m<input id="ab-width" type="number" step="0.01" inputmode="decimal" value="'+esc(s.default_width_m??1.27)+'" required></label></div>'+
+   '<div class="three"><label class="f">Print length, m<input id="ab-len" type="number" step="0.01" min="0.01" inputmode="decimal" required></label><label class="f">M panels<input id="ab-m" type="number" min="0" step="1" inputmode="numeric" value="0" required></label><label class="f">L panels<input id="ab-l" type="number" min="0" step="1" inputmode="numeric" value="0" required></label></div>'+
+   '<fieldset style="border:0;display:grid;gap:6px"><legend class="help" style="margin-bottom:6px">Who worked</legend><div class="checks"><label><input type="checkbox" id="ab-wail" checked>Wail</label><label><input type="checkbox" id="ab-jouda" checked>Jouda</label></div></fieldset>'+
+   '<label class="f">Shipping done by<select id="ab-ship"><option value="">Nobody</option><option value="wail">Wail</option><option value="jouda">Jouda</option></select></label>'+
+   '<label class="f">Notes<input id="ab-notes" placeholder="Optional…"></label><div class="preview" id="ab-prev"></div><p class="err" id="ab-err" role="alert"></p><button class="btn primary" id="ab-save">Save batch</button></form>';
+  const prev=()=>{const b=batchMath();$('ab-prev').innerHTML='<div><span>Print '+esc(fmt(b.width))+' × '+esc(fmt(b.len))+' = '+esc(fmt(Math.round(b.area*100)/100))+' m²</span><b class="num">'+mil(b.print)+'</b></div><div><span>Wail</span><b class="num">'+mil(b.wail)+'</b></div><div><span>Jouda</span><b class="num">'+mil(b.jouda)+'</b></div><div><span>Uses</span><span class="num">'+esc(fmt(b.len))+' m autocollant, '+esc(fmt(b.scotch))+' m scotch, '+b.m+' M + '+b.l+' L boards</span></div>'};
+  el.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',prev));prev();
+  $('ab').onsubmit=e=>{e.preventDefault();const b=batchMath();$('ab-err').textContent='';
+    if(!b.ws.length){$('ab-err').textContent='Tick at least one worker.';return}
+    if(b.m+b.l===0){$('ab-err').textContent='Enter at least one panel.';return}
+    busy($('ab-save'),async()=>{const r=await rpc('record_production_batch',{p_date:$('ab-date').value,p_width_m:b.width,p_length_m:b.len,p_m_panels:b.m,p_l_panels:b.l,p_workers:b.ws,p_shipping_worker:b.ship,p_notes:$('ab-notes').value||null});
+      done('Batch '+r.batch.id+' saved.',r.warnings);e.target.reset();$('ab-date').value=todayISO();$('ab-width').value=s.default_width_m??1.27;prev()})};
+}
+function addPurchase(el){
+  el.innerHTML='<form class="form surface" id="ap" autocomplete="off"><div class="two">'+dateField('ap-date')+'<label class="f">Supplier<input id="ap-cred" list="ap-creds" required placeholder="Autocollant, or a new name…"><datalist id="ap-creds">'+credOptions(['supplier','printer','other'])+'</datalist></label></div>'+
+   '<div class="two"><label class="f">Category<input id="ap-cat" value="materials" list="ap-cats" required><datalist id="ap-cats"><option>materials</option><option>packaging</option><option>tools</option><option>other</option></datalist></label><label class="f">Total cost, DZD<input id="ap-amt" type="number" min="0" step="any" inputmode="decimal" required></label></div>'+
+   '<div class="two"><label class="f">Paid now, DZD<input id="ap-paid" type="number" min="0" step="any" inputmode="decimal" value="0"></label><label class="f">Adds to stock<select id="ap-key"><option value="">Nothing</option>'+S.stock.map(i=>'<option value="'+esc(i.key)+'">'+esc(keyLabel(i.key))+'</option>').join('')+'</select></label></div>'+
+   '<label class="f" id="ap-qty-wrap">Quantity<input id="ap-qty" type="number" min="0" step="any" inputmode="decimal"></label><label class="f">Notes<input id="ap-notes" placeholder="Optional…"></label>'+
+   '<p class="help">A new supplier name creates that creditor. The unpaid part is added to what you owe them.</p><button class="btn primary" id="ap-save">Save purchase</button></form>';
+  const sync=()=>{const k=$('ap-key').value;$('ap-qty-wrap').classList.toggle('hidden',!k);$('ap-qty').required=!!k};$('ap-key').onchange=sync;sync();
+  $('ap').onsubmit=e=>{e.preventDefault();busy($('ap-save'),async()=>{const k=$('ap-key').value||null;const r=await rpc('record_purchase',{p_date:$('ap-date').value,p_creditor:$('ap-cred').value,p_category:$('ap-cat').value,p_amount:Number($('ap-amt').value),p_paid_now:Number($('ap-paid').value||0),p_item_key:k,p_qty:k?Number($('ap-qty').value):null,p_notes:$('ap-notes').value||null});done('Purchase saved. '+r.balance.name+' balance '+mil(r.balance.balance)+'.');e.target.reset();$('ap-date').value=todayISO();sync()})};
+}
+function addPayment(el){
+  el.innerHTML='<form class="form surface" id="apy" autocomplete="off"><div class="two">'+dateField('apy-date')+'<label class="f">Paid to<select id="apy-cred" required>'+credOptions()+'</select></label></div><label class="f">Amount, DZD<input id="apy-amt" type="number" min="1" step="any" inputmode="decimal" required></label><label class="f">Notes<input id="apy-notes" placeholder="Optional…"></label><p class="help">Paid in cash from the business? Use Money, Add entry instead, so it also leaves the cash balance. Saving it here too would count the payment twice.</p><button class="btn primary" id="apy-save">Save payment</button></form>';
+  $('apy').onsubmit=e=>{e.preventDefault();busy($('apy-save'),async()=>{const r=await rpc('record_payment',{p_date:$('apy-date').value,p_creditor:$('apy-cred').value,p_amount:Number($('apy-amt').value),p_notes:$('apy-notes').value||null});done('Payment saved. '+r.balance.name+' balance '+mil(r.balance.balance)+'.');e.target.reset();$('apy-date').value=todayISO()})};
+}
+function addExpenses(el){
+  const c=[['ads','Ads'],['materials','Materials'],['packaging','Packaging'],['shipping','Shipping'],['other','Other']];
+  el.innerHTML='<form class="form surface" id="ae" autocomplete="off">'+dateField('ae-date','Day')+'<div class="two">'+c.map(([k,l])=>'<label class="f">'+l+', DZD<input id="ae-'+k+'" type="number" min="0" step="any" inputmode="decimal" placeholder="Not reported"></label>').join('')+'</div><label class="f">Note<input id="ae-note" placeholder="Optional…"></label><p class="help">Leave a box empty when it was not reported. Enter 0 for a day with no spending, so the day counts as complete. Each box becomes one entry in Money (ads as usdt, materials as mdf, packaging as carton, shipping and other as misc).</p><button class="btn primary" id="ae-save">Save expenses</button></form>';
+  $('ae').onsubmit=e=>{e.preventDefault();busy($('ae-save'),async()=>{const v=k=>$('ae-'+k).value===''?null:Number($('ae-'+k).value);await rpc('record_daily_expenses',{p_date:$('ae-date').value,p_ads:v('ads'),p_materials:v('materials'),p_packaging:v('packaging'),p_shipping:v('shipping'),p_other:v('other'),p_note:$('ae-note').value||null});done('Expenses saved for '+fmtDate($('ae-date').value)+'.')})};
+}
+function addNoest(el){
+  const f=(k,l)=>'<label class="f">'+l+'<input id="an-'+k+'" type="number" min="0" step="any" inputmode="decimal" required value="0"></label>';
+  el.innerHTML='<form class="form surface" id="an" autocomplete="off">'+dateField('an-date','Snapshot date')+'<div class="two">'+f('count','Delivered parcels')+f('cod','COD delivered (running total), DZD')+f('uncol','Uncollected, DZD')+f('fees','Fees, DZD')+f('net','Net to collect, DZD')+f('owed','Owed to Noest, DZD')+'</div><p class="help">Saving the same date again replaces it. Payouts are added by STOKO with their ids.</p><button class="btn primary" id="an-save">Save snapshot</button></form>';
+  $('an').onsubmit=e=>{e.preventDefault();busy($('an-save'),async()=>{const v=k=>Number($('an-'+k).value||0);await rpc('record_noest_snapshot',{p_date:$('an-date').value,p_delivered_count:v('count'),p_cod_delivered:v('cod'),p_uncollected_total:v('uncol'),p_fees:v('fees'),p_net_to_collect:v('net'),p_owed_to_noest:v('owed'),p_payouts:[]});done('Snapshot saved.')})};
+}
+function addOpening(el){
+  el.innerHTML='<form class="form surface" id="ao" autocomplete="off"><div class="two"><label class="f">Creditor<input id="ao-cred" list="ao-creds" required><datalist id="ao-creds">'+credOptions()+'</datalist></label>'+dateField('ao-date','As of')+'</div><label class="f">Opening balance, DZD<input id="ao-amt" type="number" step="any" inputmode="decimal" required></label><label class="f">Notes<input id="ao-notes" placeholder="Optional…"></label><p class="help">Replaces any earlier opening balance for this creditor. A new name creates the creditor.</p><button class="btn primary" id="ao-save">Save opening balance</button></form>';
+  $('ao').onsubmit=e=>{e.preventDefault();busy($('ao-save'),async()=>{const r=await rpc('set_opening_balance',{p_creditor:$('ao-cred').value,p_amount:Number($('ao-amt').value),p_date:$('ao-date').value,p_notes:$('ao-notes').value||null});done('Opening saved. '+r.balance.name+' balance '+mil(r.balance.balance)+'.');e.target.reset();$('ao-date').value=todayISO()})};
+}
+
+
+/* ---------- money: one business cash ledger ---------- */
+const PEOPLE=['confirmatrice','page','jouda','wail','zizou'];
+const DEBT_PEOPLE=['wail','jouda','confirmatrice','page'];
+const pagePay=()=>{const s=S.settings||{};return s.page_monthly_pay==null||n(s.page_monthly_pay)<=0?null:n(s.page_monthly_pay)};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const catLabel=k=>(S.cats.find(c=>c.key===k)||{}).proposal?k+' (proposed)':k;
+const biz=t=>t.category!=='personal';
+const signed=t=>t.kind==='income'?n(t.amount):-n(t.amount);
+const dtfmt=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Algiers'});
+function isoAdd(d,k){const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+k);return x.toISOString().slice(0,10)}
+async function loadMoney(){
+  try{const[cats,cash]=await Promise.all([q(sb.from('money_categories').select('*').order('sort')),q(sb.from('money_cash').select('*').maybeSingle())]);S.cats=cats;S.cash=cash}
+  catch(e){S.cats=S.cats||[];toast('Could not load money: '+(e.message||e),true)}
+}
+function howCounts(cat,person){
+  if(cat==='employees payment'){
+    if(!person)return 'Pick who was paid.';
+    return DEBT_PEOPLE.includes(person)?'Pays down the '+cap(person)+' debt. Not in profit: '+(person==='confirmatrice'?'her pay is counted per delivered order':person==='page'?(pagePay()?'her '+mil(pagePay())+' monthly pay is counted on each month\'s last day':'no monthly pay is set yet'):'batches already count their pay')+'.':'Profit: other, saved with '+cap(person)+'.';
   }
+  return (S.cats.find(c=>c.key===cat)||{}).how||'';
 }
-async function alertStock(title,body,tag,useServer=false){
-  const sent=useServer?await sendStockPush(title,body,tag):false;
-  if(!sent)await notify(title,body,tag);
+function legendHtml(open){
+  const s=S.settings||{};const rate=fmt(s.confirmatrice_rate??150),inv=Math.round(n(s.investor_rate??0.1)*100);
+  const rows=S.cats.map(c=>'<div><dt>'+esc(c.key)+(c.proposal?'<span class="chip warn">proposed</span>':'')+'</dt><dd>'+esc(c.how)+'</dd></div>').join('')+
+   '<div><dt>confirmatrice pay</dt><dd>Her debt grows by '+mil(rate)+' per order delivered in the CRM after '+esc(s.confirmatrice_accrue_after?dtfmt.format(new Date(s.confirmatrice_accrue_after)):'the start time')+' (earlier ones are in her opening). Profit counts '+mil(rate)+' per delivered order from '+esc(fmtDate(s.confirmatrice_profit_from))+'.</dd></div>'+
+   '<div><dt>page pay</dt><dd>'+(pagePay()?'Her debt grows by '+mil(pagePay())+' on the last day of each month from '+esc(monthLabel((s.page_pay_from||'').slice(0,7)))+'. Profit counts it on that same day.':'No monthly pay set, so nothing is added.')+'</dd></div>'+
+   '<div><dt>investor share</dt><dd>'+inv+'% of each month\'s profit after all costs, counted from '+esc(fmtDate(s.investor_from))+'. A losing month owes 0 and the loss is not carried. A month is due once it ends and is locked when closed.</dd></div>';
+  return '<details class="legend"'+(open?' open':'')+'><summary>How each category counts</summary><dl>'+rows+'</dl><p class="help" style="margin-top:8px">Income from sales in profit comes from Noest snapshots, so the income category only moves cash.</p></details>';
 }
-async function notifyProductionSaved(b){
-  if(alertSettings.production_alerts_enabled===false)return;
-  await alertStock('Production batch saved',`${b.panels} panels - print ${b.length.toFixed(2)}m - print debt ${money(b.printDebt)}`,'arco-stock-production-saved',true);
+function cashHtml(){
+  const c=S.cash;
+  if(!c||c.anchor_amount==null)return '<div class="cash-top"><div><div class="lbl">Business cash <span class="chip">hypothetical</span></div><div class="fig num">–</div></div><button class="btn primary" data-madd>Add entry</button></div><p class="help">No starting balance yet.</p>';
+  return '<div class="cash-top"><div><div class="lbl">Business cash <span class="chip">hypothetical</span></div><div class="fig num '+(n(c.balance)>=0?'':'owed')+'">'+mil(c.balance)+'</div></div><button class="btn primary" data-madd>Add entry</button></div>'+
+   '<p class="help num">'+mil(c.anchor_amount)+' on '+esc(dtfmt.format(new Date(c.anchor_at)))+', then <span class="incoming">+'+mil(c.in_since_anchor)+'</span> in, <span class="owed">−'+mil(c.out_since_anchor)+'</span> out.</p>';
 }
-async function checkPassiveAlerts(force=false,useServer=false){
-  if(alertSettings.material_alerts_enabled!==false){
-    const low=['autocollant','mdf_m','mdf_l','scotch_double_face'].filter(k=>{const i=material(k);return i&&num(i.quantity)<=num(i.low_stock_threshold)});
-    if(low.length){const key=`${today()}-${low.join(',')}`;if(force||localStorage.getItem('arco_stock_low_notified')!==key){localStorage.setItem('arco_stock_low_notified',key);await alertStock('ARCO material below threshold',low.map(k=>`${materialLabel(k)}: ${num(material(k).quantity).toLocaleString()} ${materialUnit(k)}`).join(', '),'arco-stock-low-material',useServer)}}
-  }
-  const d=debtTotals(),limit=num(alertSettings.print_debt_alert_limit);
-  if(alertSettings.print_debt_alerts_enabled!==false&&limit>0&&d.print>=limit){const key=`${today()}-${Math.floor(d.print)}-${limit}`;if(force||localStorage.getItem('arco_stock_print_debt_notified')!==key){localStorage.setItem('arco_stock_print_debt_notified',key);await alertStock('ARCO print debt limit passed',`Print debt is ${money(d.print)}. Limit is ${money(limit)}.`,'arco-stock-print-debt',useServer)}}
+async function renderMoney(page){
+  await loadMoney();if(S.tab!=='money')return;
+  page.innerHTML='<div class="sec-head"><h2>Money</h2><p>Business cash (hypothetical), not real cash in hand</p></div><section class="surface cash" id="cash">'+cashHtml()+'</section>'+
+   '<div class="bar" style="margin-top:14px">'+seg('money',[['days','Days'],['list','List'],['budget','Budget'],['investor','Investor']],S.money)+'</div><div id="money"></div>'+legendHtml(true);
+  bindSeg(page,'money',v=>{S.money=v;syncHash();renderMoney(page)});
+  page.querySelectorAll('[data-madd]').forEach(b=>b.onclick=()=>openMoneyAdd());
+  try{await({days:moneyDays,list:moneyList,budget:moneyBudget,investor:moneyInvestor}[S.money]||moneyDays)($('money'))}catch(e){toast(e.message,true)}
+}
+function monthBar(id){return '<label class="sr" for="'+id+'">Month</label><input id="'+id+'" type="month" value="'+esc(S.mMonth)+'">'}
+function bindMonth(id,el,fn){$(id).onchange=e=>{S.mMonth=e.target.value||monthISO();fn(el)}}
+async function monthTx(withVoid){const[from,to]=monthRange(S.mMonth);let qq=sb.from('business_transactions').select('id,date,category,kind,amount,person,note,bucket,voided_at,void_reason,source,exclude_from_budget').gte('date',from).lte('date',to).order('date',{ascending:false}).order('id',{ascending:false});if(!withVoid)qq=qq.is('voided_at',null);return q(qq)}
+function txRow(t,withVoid){
+  const v=!!t.voided_at;
+  return '<div class="li'+(v?' void':'')+'"><div class="main"><b>'+esc(catLabel(t.category))+(t.person?' · '+esc(cap(t.person)):'')+(v?' <span class="chip warn">void</span>':'')+(t.exclude_from_budget?' <span class="chip">not in budget</span>':'')+(biz(t)?'':' <span class="chip">not business cash</span>')+'</b><span>'+esc(fmtDate(t.date))+(t.note?', '+esc(t.note):'')+(v?', voided: '+esc(t.void_reason):'')+(t.source==='import'?', imported':'')+'</span></div>'+
+   '<div class="amt num '+(t.kind==='income'?'incoming':biz(t)?'owed':'muted')+'" style="font-size:18px">'+(t.kind==='income'?'+':'−')+mil(t.amount)+'</div>'+(withVoid&&!v?'<button class="btn small" data-void="'+t.id+'">Void</button>':'')+'</div>';
+}
+function bindVoid(root,rows,after){root.querySelectorAll('[data-void]').forEach(b=>b.onclick=()=>openVoid(rows.find(r=>String(r.id)===b.dataset.void),after))}
+async function moneyDays(el){
+  el.innerHTML='<div class="bar">'+monthBar('m-month')+'</div><div class="totals" id="m-tot"></div><div class="cal" id="m-cal" role="group" aria-label="Days of the month"></div>';
+  bindMonth('m-month',el,moneyDays);
+  const rows=await monthTx(false);if(S.tab!=='money'||S.money!=='days')return;
+  const by={};let tin=0,tout=0;rows.filter(biz).forEach(t=>{const d=by[t.date]||(by[t.date]={i:0,o:0});if(t.kind==='income'){d.i+=n(t.amount);tin+=n(t.amount)}else{d.o+=n(t.amount);tout+=n(t.amount)}});
+  $('m-tot').innerHTML='<div><span>In</span><b class="num incoming">'+mil(tin)+'</b></div><div><span>Out</span><b class="num owed">'+mil(tout)+'</b></div><div><span>Net</span><b class="num '+(tin-tout>=0?'incoming':'owed')+'">'+(tin-tout>0?'+':'')+mil(tin-tout)+'</b></div>';
+  const[from,to]=monthRange(S.mMonth);const lead=(new Date(from+'T00:00:00Z').getUTCDay()+6)%7;const last=Number(to.slice(8));const today=todayISO();
+  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<div class="wd" aria-hidden="true">'+w+'</div>').join('')+'<div class="day blank"></div>'.repeat(lead);
+  for(let i=1;i<=last;i++){const d=S.mMonth+'-'+String(i).padStart(2,'0');const x=by[d];
+    h+='<button class="day'+(d===today?' today':'')+'" data-day="'+d+'" aria-label="'+esc(fmtDate(d))+(x?', out '+mil(x.o)+', in '+mil(x.i):', nothing logged')+'"><b>'+i+'</b>'+(x&&x.o?'<span class="o num">−'+mil(x.o)+'</span>':'')+(x&&x.i?'<span class="i num">+'+mil(x.i)+'</span>':'')+'</button>'}
+  $('m-cal').innerHTML=h;
+  $('m-cal').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>openDay(b.dataset.day));
+}
+async function openDay(d){
+  sheet(fmtDate(d),'<div class="empty">Loading…</div>');
+  const rows=await q(sb.from('business_transactions').select('*').eq('date',d).order('id'));
+  const live=rows.filter(t=>!t.voided_at&&biz(t));const i=live.filter(t=>t.kind==='income').reduce((a,t)=>a+n(t.amount),0),o=live.filter(t=>t.kind==='expense').reduce((a,t)=>a+n(t.amount),0);
+  $('sheet-body').innerHTML='<div class="totals"><div><span>In</span><b class="num incoming">'+mil(i)+'</b></div><div><span>Out</span><b class="num owed">'+mil(o)+'</b></div><div><span>Net</span><b class="num '+(i-o>=0?'incoming':'owed')+'">'+(i-o>0?'+':'')+mil(i-o)+'</b></div></div>'+
+   (rows.length?'<div class="list">'+rows.map(t=>txRow(t,true)).join('')+'</div>':'<div class="empty">Nothing logged this day.</div>')+'<div style="margin-top:12px"><button class="btn primary" id="day-add">Add entry for this day</button></div>';
+  bindVoid($('sheet-body'),rows,()=>openDay(d));
+  $('day-add').onclick=()=>openMoneyAdd(d);
+}
+async function moneyList(el){
+  el.innerHTML='<div class="bar">'+monthBar('l-month')+'<label class="sr" for="l-cat">Category</label><select id="l-cat"><option value="">All categories</option>'+S.cats.map(c=>'<option value="'+esc(c.key)+'"'+(S.mCat===c.key?' selected':'')+'>'+esc(catLabel(c.key))+'</option>').join('')+'</select></div><div id="l-sum" class="totals"></div><div id="l-rows"><div class="surface empty">Loading…</div></div>';
+  bindMonth('l-month',el,moneyList);$('l-cat').onchange=e=>{S.mCat=e.target.value;moneyList(el)};
+  let rows=await monthTx(true);if(S.tab!=='money'||S.money!=='list')return;
+  if(S.mCat)rows=rows.filter(t=>t.category===S.mCat);
+  const live=rows.filter(t=>!t.voided_at&&(biz(t)||S.mCat==='personal'));const sum=k=>live.filter(t=>t.kind===k).reduce((a,t)=>a+n(t.amount),0);
+  $('l-sum').innerHTML='<div><span>Entries</span><b class="num">'+live.length+'</b></div><div><span>Out</span><b class="num owed">'+mil(sum('expense'))+'</b></div><div><span>In</span><b class="num incoming">'+mil(sum('income'))+'</b></div>';
+  $('l-rows').innerHTML=rows.length?'<div class="list">'+rows.map(t=>txRow(t,true)).join('')+'</div>':'<div class="surface empty">Nothing logged in '+esc(monthLabel(S.mMonth))+'. Use Add entry.</div>';
+  bindVoid($('l-rows'),rows,()=>{$('sheet').close();renderMoney($('page'))});
+}
+async function moneyBudget(el){
+  el.innerHTML='<div class="bar">'+monthBar('bu-month')+'</div><div id="bu"><div class="surface empty">Loading…</div></div>';
+  bindMonth('bu-month',el,moneyBudget);
+  const b=await rpc('money_budget',{p_month:S.mMonth+'-01'});if(S.tab!=='money'||S.money!=='budget')return;
+  const has=b.plan!=null,used=has&&n(b.available)>0?Math.min(1,n(b.spent)/n(b.available)):1;
+  const top=b.top_categories||[];const max=Math.max(1,...top.map(t=>n(t.amount)));
+  const ch=n(b.spent)-n(b.last_month_same_days);
+  $('bu').innerHTML=(has?'<div class="totals"><div><span>Plan</span><b class="num">'+mil(b.plan)+'</b></div><div><span>Carried over</span><b class="num '+(n(b.carried)<0?'owed':'')+'">'+(n(b.carried)>0?'+':'')+mil(b.carried)+'</b></div><div><span>Spent</span><b class="num owed">'+mil(b.spent)+'</b></div><div><span>Remaining</span><b class="num '+(n(b.remaining)<0?'owed':'incoming')+'">'+mil(b.remaining)+'</b></div></div>'+
+     '<div class="surface" style="display:grid;gap:10px"><div class="meter'+(n(b.remaining)<0?' low':'')+'" aria-hidden="true" style="height:10px;margin:0"><i style="width:'+(used*100)+'%"></i></div>'+
+     '<p class="num">'+(b.days_left>0&&b.per_day_left!=null?(n(b.per_day_left)>=0?'You can spend <b>'+mil(b.per_day_left)+'</b> a day for the '+b.days_left+' days left.':'<b class="owed">Over budget</b> by '+mil(Math.abs(n(b.remaining)))+' with '+b.days_left+' days left.'):(n(b.remaining)<0?'Went over by '+mil(Math.abs(n(b.remaining)))+'.':'Finished with '+mil(b.remaining)+' left.'))+'</p>'+
+     '<p class="help num">'+(ch>=0?'+':'')+mil(ch)+' vs last month over the same days ('+mil(b.last_month_same_days)+').</p></div>'
+   :'<div class="surface empty">No budget for '+esc(monthLabel(S.mMonth))+' yet. Spent so far: '+mil(b.spent)+'.</div>')+
+   (top.length?'<div class="sec-head"><h2>Where it went</h2><p>Top categories</p></div><div class="surface spend-bars">'+top.map(t=>'<div><p><span>'+esc(catLabel(t.category))+'</span><b class="num">'+mil(t.amount)+'</b></p><i style="width:'+(n(t.amount)/max*100)+'%"></i></div>').join('')+'</div>':'')+
+   '<div class="sec-head"><h2>'+(has?'Change':'Set')+' the plan</h2></div><form class="form surface" id="bu-form" autocomplete="off"><label class="f">Monthly budget, DZD<input id="bu-amt" type="number" min="0" step="any" inputmode="decimal" required value="'+esc(has?b.plan:'')+'"></label>'+
+   '<div class="checks"><label><input type="checkbox" id="bu-carry"'+(b.carry_over?' checked':'')+'> Carry over last month\'s result</label></div><p class="help">Spending counts every expense except entries marked "not in budget".</p><button class="btn primary" id="bu-save">Save budget</button></form>';
+  $('bu-form').onsubmit=e=>{e.preventDefault();busy($('bu-save'),async()=>{await rpc('set_budget',{p_month:S.mMonth+'-01',p_amount:Number($('bu-amt').value),p_carry_over:$('bu-carry').checked});toast('Budget saved.');moneyBudget(el)})};
+}
+const statusChip=s=>'<span class="chip '+({running:'incoming','due (unlocked)':'warn',locked:''}[s]??'')+'">'+esc(s)+'</span>';
+async function moneyInvestor(el){
+  el.innerHTML='<div class="surface empty">Loading…</div>';
+  const months=await rpc('investor_months',{});if(S.tab!=='money'||S.money!=='investor')return;
+  const inv=S.balances.find(b=>b.name==='Investor')||{};const s=S.settings||{};const rate=Math.round(n(s.investor_rate??0.1)*100);
+  el.innerHTML='<div class="totals"><div><span>Investor owed</span><b class="num owed">'+mil(inv.balance)+'</b></div><div><span>Opening</span><b class="num">'+mil(inv.opening)+'</b></div><div><span>Locked shares</span><b class="num">'+mil(inv.accrued)+'</b></div><div><span>Paid</span><b class="num">'+mil(inv.paid)+'</b></div></div>'+
+   '<div class="list">'+(months.length?months.map(m=>{const mm=m.month.slice(0,7);const split=m.from&&m.from>m.month&&n(inv.opening)>0&&m.from.slice(0,7)===String(s.investor_from||'').slice(0,7);
+     const head=esc(monthLabel(mm))+(split?': '+mil(inv.opening)+' opening + live '+rate+'% since '+esc(fmtDate(m.from)):'');
+     const sub=m.status==='not started'?'Starts '+esc(fmtDate(m.from)):(rate+'% of '+mil(m.base)+' profit'+(m.loss_not_carried?', loss not carried':'')+(m.missing_days?' <span class="chip warn">'+m.missing_days+' of '+m.days+' days missing</span>':''));
+     const amt=m.status==='locked'?m.locked_share:m.share;
+     return '<div class="li"><div class="main"><b>'+head+' '+statusChip(m.status)+'</b><span>'+sub+(m.status==='locked'&&n(m.locked_share)!==n(m.share)?', live figure now '+mil(m.share):'')+'</span></div><div class="amt num">'+mil(amt)+'</div>'+(m.status==='due (unlocked)'?'<button class="btn small" data-close="'+esc(m.month)+'">Lock</button>':'')+'</div>'}).join(''):'<div class="empty">No months yet.</div>')+'</div>'+
+   '<p class="help" style="margin-top:10px">The share uses cash profit for those days: the rise in Noest cash collected minus spending, production, confirmatrice pay and Page\'s monthly pay. Noest fees are not subtracted yet. Locking a month adds its share to the investor debt and keeps it fixed.</p>';
+  el.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>busy(b,async()=>{const r=await rpc('close_investor_month',{p_month:b.dataset.close});toast(r.already_closed?'Already locked.':'Locked '+mil(r.close.share)+'.');await loadCore();moneyInvestor(el)}));
+}
+function openMoneyAdd(day){
+  const opts=S.cats.map(c=>'<option value="'+esc(c.key)+'">'+esc(catLabel(c.key))+'</option>').join('');
+  sheet('Add entry','<form class="form" id="ma" autocomplete="off"><label class="f">Category<select id="ma-cat" required><option value="" disabled selected>Choose…</option>'+opts+'</select></label>'+
+   '<label class="f hidden" id="ma-person-wrap">Paid to<select id="ma-person"><option value="" disabled selected>Choose…</option>'+PEOPLE.map(p=>'<option value="'+p+'">'+cap(p)+'</option>').join('')+'</select></label>'+
+   '<div class="two"><label class="f">Amount, DZD<input id="ma-amt" type="number" min="1" step="any" inputmode="decimal" required></label>'+dateField('ma-date')+'</div>'+
+   '<label class="f">Note<input id="ma-note" placeholder="Optional…"></label><div class="checks"><label><input type="checkbox" id="ma-excl"> Not in budget</label></div>'+
+   '<p class="counts" id="ma-how" aria-live="polite">Pick a category to see how it counts.</p><p class="err" id="ma-err" role="alert"></p><button class="btn primary" id="ma-save">Save entry</button></form>'+legendHtml(false));
+  if(day)$('ma-date').value=day;
+  const sync=()=>{const c=$('ma-cat').value,emp=c==='employees payment';$('ma-person-wrap').classList.toggle('hidden',!emp);$('ma-person').required=emp;$('ma-how').innerHTML=c?'<b>'+esc(catLabel(c))+'</b>: '+esc(howCounts(c,emp?$('ma-person').value:null)):'Pick a category to see how it counts.'};
+  $('ma-cat').onchange=sync;$('ma-person').onchange=sync;
+  $('ma').onsubmit=e=>{e.preventDefault();const c=$('ma-cat').value;
+    busy($('ma-save'),async()=>{const r=await rpc('log_transaction',{p_date:$('ma-date').value,p_category:c,p_amount:Number($('ma-amt').value),p_note:$('ma-note').value||null,p_person:c==='employees payment'?$('ma-person').value:null,p_exclude_from_budget:$('ma-excl').checked});
+      $('sheet').close();toast(cap(catLabel(c))+' saved.'+(r.debt?' '+r.debt.name+' now owed '+mil(r.debt.balance)+'.':''));await loadCore();if(S.tab==='money')renderMoney($('page'));else render()})};
+}
+function openVoid(t,after){
+  sheet('Void entry','<div class="list">'+txRow(t,false)+'</div><form class="form" id="vf" autocomplete="off" style="margin-top:12px"><label class="f">Why<input id="vf-reason" required placeholder="Typed twice, wrong amount…"></label>'+(t.category==='print payment'||t.category==='autocollant'||t.category==='investor payment'||DEBT_PEOPLE.includes(t.person)?'<p class="help">The matching debt payment is removed too.</p>':'')+'<button class="btn primary" id="vf-save">Void entry</button></form>');
+  $('vf').onsubmit=e=>{e.preventDefault();busy($('vf-save'),async()=>{await rpc('void_transaction',{p_id:t.id,p_reason:$('vf-reason').value});toast('Entry voided.');await loadCore();after()})};
+}
+async function weekCard(){
+  const today=todayISO(),from=isoAdd(today,-13),mid=isoAdd(today,-6);
+  const rows=await q(sb.from('business_transactions').select('date,category,kind,amount').gte('date',from).lte('date',today).is('voided_at',null));
+  const cur=rows.filter(t=>t.date>=mid&&biz(t)),prev=rows.filter(t=>t.date<mid&&biz(t));const s=(r,k)=>r.filter(t=>t.kind===k).reduce((a,t)=>a+n(t.amount),0);
+  const by={};cur.filter(t=>t.kind==='expense').forEach(t=>by[t.category]=(by[t.category]||0)+n(t.amount));const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  const d=s(cur,'expense')-s(prev,'expense');
+  return '<div><span>Spent</span><b class="num owed">'+mil(s(cur,'expense'))+'</b></div><div><span>Cash in</span><b class="num incoming">'+mil(s(cur,'income'))+'</b></div><div><span>Top spend</span><b>'+(top?esc(top[0]):'–')+'</b></div><div><span>vs week before</span><b class="num">'+(d>0?'+':'')+mil(d)+'</b></div>';
+}
+
+/* ---------- alerts + push (unchanged server endpoints) ---------- */
+async function authHeaders(){const{data:{session}}=await sb.auth.getSession();return{'Content-Type':'application/json',Authorization:'Bearer '+(session?.access_token||'')}}
+function base64ToBytes(v){const p='='.repeat((4-v.length%4)%4);const raw=atob((v+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
+async function savePush(ask){
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Push is not supported on this browser');
+  const perm=Notification.permission==='granted'?'granted':ask?await Notification.requestPermission():Notification.permission;if(perm!=='granted')throw new Error('Notifications are blocked for this site');
+  const cr=await fetch('/api/push-config');const cfg=await cr.json().catch(()=>({}));if(!cr.ok)throw new Error(cfg.error||'Push is not configured yet');
+  const reg=await navigator.serviceWorker.register('/push-sw.js');let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64ToBytes(cfg.publicKey)});
+  const r=await fetch('/api/push-subscribe',{method:'POST',headers:await authHeaders(),body:JSON.stringify({subscription:sub.toJSON(),app_context:'stock'})});if(!r.ok)throw new Error('Could not save this device');
+}
+async function enablePush(){try{await savePush(true);toast('Stock alerts are on for this device')}catch(e){toast(e.message,true)}}
+async function checkAlerts(){
+  const msgs=[];const low=lowItems();if(low.length)msgs.push(['Low stock',low.map(i=>keyLabel(i.key)+' '+fmt(i.quantity)).join(', '),'arco-stock-low-material']);
+  const print=S.balances.find(b=>b.name==='Print');const lim=n(S.settings?.print_debt_alert_limit);if(print&&lim>0&&n(print.balance)>=lim)msgs.push(['Print debt over limit','Print debt is '+mil(print.balance),'arco-stock-print-debt']);
+  for(const[title,body,tag]of msgs){const key=todayISO()+body;if(localStorage.getItem(tag)===key)continue;localStorage.setItem(tag,key);
+    try{await fetch('/api/push?action=stock-alert',{method:'POST',headers:await authHeaders(),body:JSON.stringify({title,body,tag})})}catch(e){}}
 }
 boot();
 </script>

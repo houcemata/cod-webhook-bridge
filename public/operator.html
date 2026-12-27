@@ -942,8 +942,13 @@ async function doLogin(){
 async function ensureOperatorAccess(){
   const errEl=document.getElementById('login-error');
   const{data:roleData,error}=await sb.from('user_roles').select('*').eq('user_id',currentUser.id).in('role',['operator','admin']).single();
+  if(error&&error.code!=='PGRST116'){
+    document.getElementById('login-screen').style.display='flex';
+    errEl.textContent='Could not check your access. Check your connection and reopen the app.';
+    return false;
+  }
   if(error||!roleData){
-    await sb.auth.signOut();
+    await sb.auth.signOut({scope:'local'});
     currentUser=null;currentRole=null;
     document.getElementById('app').style.display='none';
     document.getElementById('login-screen').style.display='flex';
@@ -959,7 +964,7 @@ async function showApp(){
   await init();
 }
 async function doLogout(){
-  await sb.auth.signOut();
+  await sb.auth.signOut({scope:'local'});
   currentUser=null;currentRole=null;
   document.getElementById('app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
