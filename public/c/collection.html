@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" id="html-root">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>ARCO | المجموعة</title>
 <link rel="preconnect" href="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev" crossorigin>
@@ -10,6 +10,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Changa:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>
+(function(){
+  var heroes={anime:'anime.webp',cars:'cars.webp',football:'football.webp',games:'gaming.webp',gaming:'gaming.webp',girl:'girls.webp',girls:'girls.webp',cities:'cities%20(1).webp',motivation:'motivation.webp',tv:'tv.webp'};
+  var slug=new URLSearchParams(location.search).get('slug')||location.pathname.split('/').filter(Boolean)[1]||'';
+  if(!heroes[slug])return;
+  var link=document.createElement('link');link.rel='preload';link.as='image';link.fetchPriority='high';
+  link.href='https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/heroes/collection/'+heroes[slug];
+  document.head.appendChild(link);
+})();
+</script>
 <style>
 :root{--y:#F5C500;--bk:#080808;--dk:#111;--dk2:#0d0d0d;--tx:#f4f4f4;--mu:#9a9a9a;--ln:rgba(255,255,255,.07);--ln2:rgba(245,197,0,.22);--sh2:0 8px 32px rgba(0,0,0,.32);--r:18px;}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -424,11 +434,97 @@ body{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   .sec-title{font-size:1.3rem}.sec-sub{font-size:.62rem}
   .footer{padding-bottom:100px}
 }
+
+/* Mobile-first collection and one-tap ordering */
+html{overflow-x:clip}
+body{overflow-x:clip}
+.topbar{position:relative;top:auto}
+.collection-hero{display:block;width:min(1240px,calc(100% - 20px));min-height:0;margin:10px auto 0;border:1px solid rgba(245,197,0,.28);border-radius:12px;background:#111;overflow:hidden}
+.collection-hero-main{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);min-height:92px}
+.collection-hero .collection-hero-image{overflow:hidden;position:relative;display:block;order:2;min-height:92px}
+.collection-hero .collection-hero-image img{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;height:100%!important;aspect-ratio:auto;object-fit:cover;object-position:left top;background:#151515;transform:scale(1.9)!important;transform-origin:left top!important}
+.collection-hero .collection-hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 75%,#111);pointer-events:none}
+.collection-hero-text{order:1;padding:12px 14px 10px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.collection-hero-text h1{font:800 1.45rem/1.25 'Changa',sans-serif;color:#fff;overflow-wrap:anywhere}
+.collection-hero-text p{font:700 .95rem/1.4 'Changa',sans-serif;color:var(--y)}
+.collection-hero-trust{display:flex;align-items:center;justify-content:space-around;gap:6px;padding:6px 10px;border-top:1px solid rgba(255,255,255,.08);font:600 .7rem/1.4 'Changa',sans-serif;color:#ddd}
+.collection-hero-trust span{white-space:nowrap}
+.col-icon-bar{position:relative;top:auto;margin-top:18px}
+#products{position:relative;z-index:1}
+.toolbar.collection-toolbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:8px 0 0;padding:6px 0;border:0;border-radius:0;background:#080808;box-shadow:none;backdrop-filter:none;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+.collection-toolbar::-webkit-scrollbar{display:none}
+.collection-toolbar .search-toggle{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:#111;color:#fff;cursor:pointer;padding:0}
+.collection-toolbar .search-toggle svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
+.collection-toolbar .col-search{display:none;min-width:0;flex:1}
+.collection-toolbar .col-search .search-box{padding:0 10px;border:1px solid rgba(255,255,255,.2);background:#111}
+.collection-toolbar .col-search input{width:100%;min-width:0;height:40px;font-size:16px}
+.collection-toolbar .split-filter{width:auto;order:0;flex:0 0 auto;border-width:1px;border-color:rgba(255,255,255,.14)}
+.collection-toolbar .split-filter button{min-height:38px;padding:6px 10px;font-size:.76rem;flex:0 0 auto}
+.collection-toolbar .subbar{display:flex;flex:0 0 auto;gap:6px;padding:0 6px 0 0;overflow:visible;border-right:1px solid rgba(255,255,255,.12)}
+.collection-toolbar .subchip{min-height:38px;padding:5px 11px;font-size:.74rem;border-width:1px;border-radius:8px}
+.collection-toolbar.search-open .split-filter,.collection-toolbar.search-open .subbar{display:none!important}
+.collection-toolbar.search-open .col-search{display:block!important}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 0}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:1050px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pcard .pthumb,.pcard.split-card .pthumb{display:block;aspect-ratio:1/1;flex-shrink:0}
+.pcard .pbody{display:flex;flex:1;flex-direction:column;gap:7px;padding:8px;background:#0d0d0d;text-align:right}
+.pcard .pname{display:block!important;min-height:0;font:600 .78rem/1.35 'Changa',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
+.pcard .pmeta{display:flex;gap:5px;justify-content:space-between;padding:5px 7px;right:6px;left:6px;bottom:6px;background:rgba(8,8,8,.82);backdrop-filter:none}
+.pcard .pmeta .current{font-size:.85rem}
+.pcard .pmeta>span:not(.current):not(.old){display:none}
+.pcard-favorite{display:none}
+.pquick{display:grid;gap:6px;margin-top:auto}
+.pquick .quick-size:not(:only-child){direction:ltr;}.pquick .quick-size{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:44px;min-height:44px;padding:0 5px;border:1px solid rgba(245,197,0,.5);border-radius:7px;background:#191919;color:#fff;font:700 .78rem/1 'Changa',sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.pquick .quick-size:first-child{background:var(--y);border-color:var(--y);color:#080808}
+.pquick .quick-size.in-cart{border-color:#65c96b;box-shadow:inset 0 0 0 1px rgba(101,201,107,.35)}
+.pquick .quick-size:active{transform:scale(.98)}
+.pquick .quick-size:focus-visible,.search-toggle:focus-visible,.collection-sticky-cart button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.grid-proof,.grid-custom{grid-column:1/-1;min-width:0}
+.grid-proof{padding:12px;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);background:#101010;border-radius:10px}
+.grid-proof-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+.grid-proof-head strong{font-size:.9rem;color:#fff}
+.grid-proof-head span{font-size:.7rem;color:#aaa}
+.grid-proof-images{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.grid-proof-images a{display:block;overflow:hidden;border-radius:7px;aspect-ratio:1/1.1;background:#181818}
+.grid-proof-images img{width:100%;height:100%;object-fit:cover;object-position:top}
+.grid-custom{text-align:center;padding:2px 0}
+.grid-custom .collection-upload-cta{margin:0;min-height:44px;padding:8px 16px;font-size:.78rem}
+.collection-sticky-cart{display:none;grid-template-columns:1fr;gap:7px;padding:9px 10px;max-width:600px;margin:0 auto;background:#0d0d0d;border-color:rgba(245,197,0,.65);border-radius:12px}
+.collection-sticky-cart.visible{display:grid}
+.sticky-progress{display:flex;align-items:center;gap:9px;min-width:0}
+.sticky-slots{display:flex;gap:3px;flex:0 0 auto}
+.sticky-slots[hidden]{display:none}
+.sticky-slots i{display:block;width:15px;height:7px;border-radius:2px;background:#3a3a3a}
+.sticky-slots i.filled{background:var(--y)}
+#stickyBundleText{font:600 .76rem/1.4 'Changa',sans-serif;color:#fff}
+.sticky-cart-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}
+.collection-sticky-summary{min-height:44px;padding:0 3px;gap:8px;cursor:pointer}
+.sticky-count-pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;height:36px;padding:0 8px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:#1c1c1c;font-size:.8rem}
+.collection-sticky-summary #stickyCartTotal{color:var(--y);font-size:1rem;font-weight:800;white-space:nowrap}
+.collection-sticky-cta{min-height:44px;border-radius:8px;cursor:pointer}
+.footer{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+@media(max-width:640px){
+ .topbar-inner{min-height:46px}
+ .brand img{height:30px}
+ .collection-hero{margin-top:8px}
+ .collection-hero-text{padding:10px 12px 8px}
+ .collection-hero-text h1{font-size:1.3rem}
+ .collection-hero-text p{font-size:.86rem}
+ .collection-hero-main,.collection-hero .collection-hero-image{min-height:82px}
+}
+@media(max-width:350px){
+ .pquick .quick-size{font-size:.68rem;gap:2px}
+ .collection-hero-trust{font-size:.63rem}
+}
+
+.toolbar.collection-toolbar{margin-inline:-10px;padding-inline:10px}
 </style>
 <script src="/meta-pixel.js" defer></script>
 <script src="/tiktok-pixel.js" defer></script>
 <script src="/attribution.js" defer></script>
-<script src="/cart.js?v=20260731-cart-state-2" defer></script>
+<script src="/draft-capture.js?v=20261227-mobile-cro" defer></script>
+<script src="/cart.js?v=20261227-mobile-cro" defer></script>
 </head>
 <body>
 
@@ -473,64 +569,49 @@ body{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 </nav>
 
 <section class="collection-hero wrap" id="collectionHero" aria-labelledby="hero-title">
-  <a href="#products" aria-label="شاهد التصاميم">
-    <img id="collectionHeroImg" alt="" width="1829" height="1437" fetchpriority="high">
-  </a>
+  <div class="collection-hero-main">
+    <div class="collection-hero-text">
+      <h1 id="hero-title">لوحات ARCO</h1>
+      <p>3 لوحات بـ <bdi dir="ltr">2 900</bdi> دج</p>
+    </div>
+    <a class="collection-hero-image" href="#products" aria-label="شاهد التصاميم">
+      <img id="collectionHeroImg" alt="" width="1829" height="1437" fetchpriority="high">
+    </a>
+  </div>
+  <div class="collection-hero-trust" aria-label="مزايا الطلب">
+    <span>✓ الدفع عند الاستلام</span>
+    <span>✓ توصيل للـ58 ولاية</span>
+    <span>✓ افحص قبل الدفع</span>
+  </div>
 </section>
 
-<!-- OFFER HERO — above the collection selector -->
-<div class="stat-hero wrap collection-offer">
-  <div class="collection-offer-main">
-    <div class="collection-offer-copy">
-      <span class="offer-kicker">عرض لفترة محدودة</span>
-      <div class="collection-offer-headline">اطلب لوحتين<br><em>والثالثة مجاناً</em></div>
-      <div class="collection-offer-sub">أضف لوحة أخرى واستفد أكثر</div>
+<div class="wrap" id="products">
+  <div class="toolbar collection-toolbar" id="collectionFilters">
+    <button class="search-toggle" id="collectionSearchToggle" type="button" aria-label="بحث داخل المجموعة" aria-expanded="false" aria-controls="colSearchInput">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    </button>
+    <div class="col-search">
+      <div class="search-box">
+        <input id="colSearchInput" type="search" placeholder="ابحث داخل هذه المجموعة..." aria-label="بحث">
+      </div>
     </div>
-    <div class="offer-steps" aria-label="طريقة العرض">
-      <div class="offer-step"><b>1</b><span>لوحة</span></div>
-      <div class="offer-step"><b>2</b><span>لوحتان</span></div>
-      <div class="offer-step offer-step-free"><b>مجانا</b><span>الثالثة</span></div>
+    <div class="split-filter" id="splitFilter" role="group" aria-label="نوع اللوحة">
+      <button class="active" onclick="setTypeFilter('all')" id="filterAll" aria-pressed="true">الكل</button>
+      <button onclick="setTypeFilter('poster')" id="filterSplit" aria-pressed="false">لوحة واحدة</button>
+      <button onclick="setTypeFilter('set')" id="filterSingle" aria-pressed="false">باقة ثلاثية</button>
     </div>
-    <div class="collection-promos" aria-label="عروض الكمية">
-      <div class="collection-promo"><strong>العرض يتحسب تلقائياً في السلة</strong><span>بدون كود خصم</span></div>
-    </div>
+    <div class="subbar" id="subbar"></div>
   </div>
-</div>
-
-<div class="wrap trust-strip-collection" aria-label="مزايا الطلب">
-  <span class="trust-chip-collection">💳 الدفع عند الاستلام</span>
-  <span class="trust-chip-collection">👀 افحص قبل الدفع</span>
-  <span class="trust-chip-collection">🚚 توصيل للـ58 ولاية</span>
+  <div class="products-wrap">
+    <div class="grid" id="grid"><div class="state">جاري التحميل...</div></div>
+    <div class="pager" id="pager"></div>
+  </div>
 </div>
 
 <!-- COLLECTION ICON BAR -->
 <div class="col-icon-bar">
   <div class="wrap"><div class="col-icon-scroll" id="colIconScroll"><div class="state" style="min-height:0;padding:10px;font-size:.8rem">…</div></div></div>
   <span class="col-scroll-hint" id="colScrollHint" aria-hidden="true">اسحب للمزيد ←</span>
-</div>
-
-<section class="col-head wrap">
-  <span class="section-kicker">اكتشف مجموعتنا</span>
-  <h2 id="col-title">المجموعة</h2>
-  <span class="en" id="col-en"></span>
-  <a class="collection-upload-cta" href="/custom-design">أو إرفع صورا من عندك(+500دج/لوحة)</a>
-</section>
-
-<div class="wrap" id="products">
-  <div class="toolbar">
-    <div class="col-search">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="colSearchInput" type="search" placeholder="ابحث داخل هذه المجموعة..." aria-label="بحث">
-      </div>
-    </div>
-    <div class="split-filter" id="splitFilter" role="group" aria-label="نوع اللوحة">
-      <button class="active" onclick="setTypeFilter('all')" id="filterAll">الكل</button>
-      <button onclick="setTypeFilter('set')" id="filterSingle">باقة ثلاثية (Set)</button>
-      <button onclick="setTypeFilter('poster')" id="filterSplit">لوحة واحدة</button>
-    </div>
-  </div>
-  <div class="subbar" id="subbar"></div>
 </div>
 
 <!-- PRODUCTS -->
@@ -546,16 +627,16 @@ body{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 <hr class="divider">
 
 <!-- TESTIMONIALS -->
-<section class="sec wrap">
+<section class="sec wrap" id="customer-reviews">
   <div class="sec-title-wrap">
     <span class="sec-title">ماذا يقول زبائننا</span>
     <span class="sec-sub">آراء حقيقية من زبائن حقيقيين</span>
   </div>
   <div class="testimonials-grid">
-    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6069.jpeg" alt="تقييم زبون ARCO" loading="lazy"></div>
-    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6070.jpeg" alt="تقييم زبون ARCO" loading="lazy"></div>
-    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6071.jpeg" alt="تقييم زبون ARCO" loading="lazy"></div>
-    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6072.jpeg" alt="تقييم زبون ARCO" loading="lazy"></div>
+    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6069.jpeg" alt="تقييم زبون ARCO" width="500" height="600" loading="lazy" decoding="async"></div>
+    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6070.jpeg" alt="تقييم زبون ARCO" width="500" height="600" loading="lazy" decoding="async"></div>
+    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6071.jpeg" alt="تقييم زبون ARCO" width="500" height="600" loading="lazy" decoding="async"></div>
+    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6072.jpeg" alt="تقييم زبون ARCO" width="500" height="600" loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -637,11 +718,17 @@ body{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 
 <!-- FOOTER -->
 <div class="collection-sticky-cart" id="collectionStickyCart" aria-live="polite">
-  <button type="button" class="collection-sticky-summary" onclick="window.ARCOCart?.open()" aria-label="فتح السلة">
-    <span class="sticky-cart-icon" aria-hidden="true">🛒</span>
-    <span><b><span id="stickyCartCount">0</span> لوحات في السلة</b><small id="stickyCartTotal">0 DZD</small></span>
-  </button>
-  <button type="button" class="collection-sticky-cta" onclick="window.ARCOCart?.open()">إتمام الطلب <span aria-hidden="true">←</span></button>
+  <div class="sticky-progress">
+    <div class="sticky-slots" id="stickySlots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span id="stickyBundleText"></span>
+  </div>
+  <div class="sticky-cart-actions">
+    <button type="button" class="collection-sticky-summary" onclick="window.ARCOCart?.open()" aria-label="فتح السلة">
+      <span class="sticky-count-pill"><span aria-hidden="true">🛒</span><b id="stickyCartCount">0</b></span>
+      <span><b id="stickyCartTotal"><bdi dir="ltr">0 DZD</bdi></b></span>
+    </button>
+    <button type="button" class="collection-sticky-cta" onclick="window.ARCOCart?.checkout()">إتمام الطلب</button>
+  </div>
 </div>
 
 <footer class="footer wrap">
@@ -741,9 +828,13 @@ function renderCollectionHero(){
   const img=heroUrlFor(collectionSlug)||collection?.hero_image||collection?.heroImage||pImages(allItems[0]||{})[0]||'';
   const image=document.getElementById('collectionHeroImg');
   const title=document.getElementById('hero-title');
-  if(image&&img){image.src=img;image.alt=collection?.name_ar?`لوحات ${collection.name_ar}`:'لوحات ARCO';}
-  if(title&&collection?.name_ar)title.innerHTML=`لوحات ${esc(collection.name_ar)}<br><em>لذوقك المختلف</em>`;
+  if(image&&img){
+    if(image.getAttribute('src')!==img)image.src=img;
+    image.alt=collection?.name_ar?'لوحات '+collection.name_ar:'لوحات ARCO';
+  }
+  if(title)title.textContent=collection?.name_ar?'لوحات '+collection.name_ar:(collectionSlug?'لوحات '+collectionSlug:'لوحات ARCO');
 }
+let lastStickyState='';
 function updateCollectionCart(){
   const count=Number(window.ARCOCart?.count?.()||0);
   const badge=document.getElementById('collectionCartCount');
@@ -753,12 +844,17 @@ function updateCollectionCart(){
   if(stickyCount)stickyCount.textContent=count;
   if(sticky)sticky.classList.toggle('visible',count>0);
   if(count&&window.ARCOCart){
-    try{
-      const cart=JSON.parse(localStorage.getItem('arco_cart_v1')||'[]');
-      const total=cart.reduce((sum,item)=>sum+Number(item.price||0),0);
-      const totalEl=document.getElementById('stickyCartTotal');
-      if(totalEl)totalEl.textContent=money(total);
-    }catch(e){}
+    const totals=window.ARCOCart.totals();
+    const bundle=window.ARCOCart.bundle();
+    const state=JSON.stringify([count,totals.total,bundle.short,bundle.filled]);
+    if(state!==lastStickyState){
+      lastStickyState=state;
+      document.getElementById('stickyCartTotal').querySelector('bdi').textContent=money(totals.total);
+      document.getElementById('stickyBundleText').textContent=bundle.short;
+      const slots=document.getElementById('stickySlots');
+      slots.hidden=bundle.count===0;
+      [...slots.children].forEach((slot,i)=>slot.classList.toggle('filled',i<bundle.filled));
+    }
   }
   refreshCartAwareButtons();
 }
@@ -772,67 +868,47 @@ function cartHasProduct(slug){
     return cart.some(item=>String(item.product_slug||item.slug||'').trim().toLowerCase()===wanted);
   }catch(e){return false;}
 }
-function cartButtonText(inCart){return inCart?'مضاف للسلة':'أضف للسلة';}
-function cartButtonClass(slug){return cartHasProduct(slug)?'pcta in-cart':'pcta';}
 function refreshCartAwareButtons(){
+  const cart=window.ARCOCart?.items?.()||[];
   document.querySelectorAll('[data-cart-product]').forEach(btn=>{
-    const inCart=cartHasProduct(btn.dataset.cartProduct);
+    const slug=btn.dataset.cartProduct.toLowerCase();
+    const variant=btn.dataset.cartVariant;
+    const inCart=cart.some(item=>String(item.product_slug||'').toLowerCase()===slug&&String(item.variant||'')===variant);
     btn.classList.toggle('in-cart',inCart);
-    const label=btn.querySelector('span');
-    if(label)label.textContent=cartButtonText(inCart);
   });
-}
-function handleQuickCartClick(slug){
-  if(cartHasProduct(slug)){
-    window.ARCOCart?.open?.();
-    return;
-  }
-  toggleQuickVariants(slug);
 }
 window.addEventListener('arco:cartchange',()=>{updateCollectionCart();refreshCartAwareButtons();});
 window.addEventListener('pageshow',()=>{updateCollectionCart();refreshCartAwareButtons();});
 window.addEventListener('focus',()=>{updateCollectionCart();refreshCartAwareButtons();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateCollectionCart();refreshCartAwareButtons();}});
 
-function cardHTML(p){
+function cardHTML(p,index=0){
   const img=pImages(p)[0];
   const sale=p.original_price&&p.original_price>minPrice(p);
   const isSplit=(p.type||p.product_type||'').toLowerCase().includes('split');
-  const isPopular=allItems.findIndex(item=>item.slug===p.slug)>-1&&allItems.findIndex(item=>item.slug===p.slug)<7;
+  const isPopular=!!(p.is_bestseller||p.featured);
   const quickVars=quickVariantsOf(p);
-  return`<article class="pcard${isSplit?' split-card':''}">
+  const single=isSetProduct(p)||variantsOf(p).length<=1||quickVars.length===1;
+  const choices=single?quickVars.slice(0,1):quickVars;
+  const loading=index<2?'loading="eager" fetchpriority="high"':'loading="lazy" decoding="async"';
+  return `<article class="pcard${isSplit?' split-card':''}" data-product="${esc(p.slug)}">
     <a class="pthumb" href="${productUrl(p.slug)}" aria-label="${esc(p.name)}">
-      ${img?`<img src="${esc(img)}" alt="${esc(p.name)}" width="800" height="960" loading="lazy">`:''}
-      <div class="poverlay">
-        ${isPopular?'<span class="pcard-badge">الأكثر مبيعاً</span>':''}
-        <span class="pcard-favorite" aria-hidden="true">👁</span>
-      </div>
-      <div class="pmeta"><span class="current">${money(minPrice(p))}</span>${sale?`<span class="old">${money(p.original_price)}</span>`:'<span>دفع عند الاستلام</span>'}</div>
+      ${img?`<img src="${esc(img)}" alt="${esc(p.name)}" width="400" height="360" ${loading}>`:''}
+      <div class="poverlay">${isPopular?'<span class="pcard-badge">الأكثر مبيعاً</span>':''}</div>
+      <div class="pmeta"><span class="current"><bdi dir="ltr">${money(minPrice(p))}</bdi></span>${sale?`<span class="old"><bdi dir="ltr">${money(p.original_price)}</bdi></span>`:''}</div>
     </a>
     <div class="pbody">
       <a class="pname" href="${productUrl(p.slug)}">${esc(p.name)}</a>
       <div class="pquick">
-        <div class="quick-confirm" id="confirm-${esc(p.slug)}">تمت الإضافة للسلة</div>
-        <div class="variant-pop" id="variants-${esc(p.slug)}">
-          ${quickVars.map((v,i)=>`<button type="button" onclick="addQuickVariant('${esc(p.slug)}',${i})">${esc(variantLabel(v))}<span>${money(variantPrice(p,v))}</span></button>`).join('')}
-        </div>
-        <button class="${cartButtonClass(p.slug)}" type="button" data-cart-product="${esc(p.slug)}" onclick="handleQuickCartClick('${esc(p.slug)}')"><svg class="cart-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.7"/><circle cx="18" cy="20" r="1.7"/><path d="M3 4h2.2l2.3 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.4L21 8H6.1"/></svg><span>${cartButtonText(cartHasProduct(p.slug))}</span></button>
+        ${choices.map((v,i)=>{
+          const label=variantLabel(v);
+          const size=label.replace(/\s*cm/i,'').replace(/x/i,'×');
+          const price=Number(variantPrice(p,v)).toLocaleString('fr-DZ');
+          return `<button class="quick-size" type="button" data-cart-product="${esc(p.slug)}" data-cart-variant="${esc(label)}" aria-label="${esc('أضف '+p.name+' '+size+' إلى السلة')}" onclick="addQuickVariant('${esc(p.slug)}',${i})">${single?'+ أضف للسلة':`+ <bdi dir="ltr">${esc(size)}</bdi> · ${price}`}</button>`;
+        }).join('')}
       </div>
     </div>
   </article>`;
-}
-
-function closeQuickVariants(exceptSlug){
-  document.querySelectorAll('.variant-pop.show').forEach(pop=>{
-    if(!exceptSlug||pop.id!==`variants-${exceptSlug}`)pop.classList.remove('show');
-  });
-}
-function toggleQuickVariants(slug){
-  const pop=document.getElementById(`variants-${slug}`);
-  if(!pop)return;
-  const willOpen=!pop.classList.contains('show');
-  closeQuickVariants(slug);
-  pop.classList.toggle('show',willOpen);
 }
 function addQuickVariant(slug,index){
   const product=allItems.find(p=>p.slug===slug);
@@ -840,7 +916,7 @@ function addQuickVariant(slug,index){
   const vars=quickVariantsOf(product);
   const fallback={label:'30x40cm',price:product.price,image:pImages(product)[0]||''};
   const v=(vars.length?vars:[fallback])[index]||fallback;
-  if(product.collection){try{localStorage.setItem('arco_last_collection',product.collection);}catch(e){}}
+  try{localStorage.setItem('arco_last_collection',product.collection||collectionSlug);}catch(e){}
   window.ARCOCart.add({
     product_slug:product.slug,
     product:product.name,
@@ -848,13 +924,10 @@ function addQuickVariant(slug,index){
     selected_options:null,
     price:variantPrice(product,v),
     image:variantImage(product,v),
-    product_type:productType(product)||product.type||''
+    product_type:productType(product)||product.type||'',
+    collection:product.collection||collectionSlug
   });
-  closeQuickVariants();
   updateCollectionCart();
-  refreshCartAwareButtons();
-  const msg=document.getElementById(`confirm-${slug}`);
-  if(msg){msg.classList.add('show');setTimeout(()=>msg.classList.remove('show'),1300);}
   const sticky=document.getElementById('collectionStickyCart');
   if(sticky){sticky.classList.remove('bump');void sticky.offsetWidth;sticky.classList.add('bump');}
 }
@@ -871,8 +944,12 @@ function filteredItems(){
 
 function setTypeFilter(t){
   typeFilter=t;page=1;
-  ['filterAll','filterSingle','filterSplit'].forEach(id=>document.getElementById(id).classList.remove('active'));
-  document.getElementById(t==='all'?'filterAll':t==='set'?'filterSingle':'filterSplit').classList.add('active');
+  const selected=t==='all'?'filterAll':t==='set'?'filterSingle':'filterSplit';
+  ['filterAll','filterSingle','filterSplit'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.toggle('active',id===selected);
+    el.setAttribute('aria-pressed',String(id===selected));
+  });
   renderGrid();
 }
 
@@ -895,7 +972,15 @@ function renderGrid(){
   const totalPages=Math.ceil(list.length/PAGE_SIZE);
   if(page>totalPages)page=totalPages;
   const start=(page-1)*PAGE_SIZE;
-  grid.innerHTML=list.slice(start,start+PAGE_SIZE).map(cardHTML).join('');
+  const visible=list.slice(start,start+PAGE_SIZE);
+  const cards=visible.map(cardHTML);
+  const reviews=[6069,6070,6071,6072].map(id=>'<a href="#customer-reviews" aria-label="شاهد تقييمات زبائن ARCO"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_'+id+'.jpeg" alt="تقييم زبون ARCO" width="160" height="176" loading="lazy" decoding="async"></a>').join('');
+  const proof='<aside class="grid-proof" aria-label="تقييمات الزبائن"><div class="grid-proof-head"><strong>ماذا يقول زبائننا</strong><span>آراء حقيقية من زبائن حقيقيين</span></div><div class="grid-proof-images">'+reviews+'</div></aside>';
+  const custom='<div class="grid-custom"><a class="collection-upload-cta" href="/custom-design">أو ارفع صورة من عندك (+500 دج/لوحة)</a></div>';
+  if(cards.length>=4)cards.splice(4,0,proof);
+  cards.splice(Math.min(cards.length,cards.length>=6?7:cards.length),0,custom);
+  grid.innerHTML=cards.join('');
+  refreshCartAwareButtons();
   pager.innerHTML=totalPages<=1?'':`
     <button onclick="goPage(${page-1})" ${page===1?'disabled':''}>← السابق</button>
     <span class="info">${page} / ${totalPages}</span>
@@ -903,48 +988,49 @@ function renderGrid(){
 }
 function goPage(p){page=p;renderGrid();window.scrollTo({top:0,behavior:'smooth'});}
 
+let loadVersion=0;
 async function load(){
   if(!collectionSlug){document.getElementById('grid').innerHTML='<div class="state">المجموعة غير موجودة</div>';return;}
-  try{localStorage.setItem('arco_last_collection',collectionSlug);}catch(e){}
-  highlightIconBar();
-  try{
-    const r=await fetch(`${SB}/collections?select=*&slug=eq.${encodeURIComponent(collectionSlug)}&limit=1`,{headers:H});
-    const data=await r.json();collection=data[0]||null;
-  }catch(e){collection=null;}
-  if(collection){
-    document.getElementById('col-title').textContent=collection.name_ar||collectionSlug;
-    document.getElementById('col-en').textContent=collection.name_en||'';
-    document.title='ARCO | '+(collection.name_ar||collectionSlug);
-  }else{document.getElementById('col-title').textContent=collectionSlug;}
+  const version=++loadVersion;
+  const slug=collectionSlug;
+  const enc=encodeURIComponent(slug);
+  try{localStorage.setItem('arco_last_collection',slug);}catch(e){}
+  collection=null;
+  renderCollectionHero();
   activeSub='all';page=1;searchQuery='';typeFilter='all';
   const searchInput=document.getElementById('colSearchInput');
   if(searchInput)searchInput.value='';
-  ['filterAll','filterSingle','filterSplit'].forEach(id=>document.getElementById(id).classList.remove('active'));
-  document.getElementById('filterAll').classList.add('active');
+  ['filterAll','filterSingle','filterSplit'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.toggle('active',id==='filterAll');
+    el.setAttribute('aria-pressed',String(id==='filterAll'));
+  });
   renderSubbar();
-  // Fetch products and order counts in parallel
-  try{
-    const enc=encodeURIComponent(collectionSlug);
-    const [prodRes,countRes]=await Promise.all([
-      fetch(`${SB}/products?select=*&active=eq.true&collection=eq.${enc}&limit=500`,{headers:H}),
-      fetch(`${SB}/product_order_counts?select=slug,order_count&collection=eq.${enc}&limit=500`,{headers:H})
-    ]);
-    const products=await prodRes.json();
-    // Build slug→order_count map from the view
-    let orderCounts={};
-    try{
-      const counts=await countRes.json();
-      if(Array.isArray(counts))counts.forEach(r=>{orderCounts[r.slug]=Number(r.order_count)||0;});
-    }catch(e){}
-    // Attach order counts, then shuffle once per page load.
-    allItems=Array.isArray(products)?shuffleItems(products.map(p=>({
-      ...p,
-      _order_count:orderCounts[p.slug]||0
-    }))):[];
-  }catch(e){allItems=[];}
+
+  const collectionPromise=fetch(SB+'/collections?select=*&slug=eq.'+enc+'&limit=1',{headers:H})
+    .then(r=>r.json()).then(data=>Array.isArray(data)?(data[0]||null):null).catch(()=>null);
+  const productsPromise=fetch(SB+'/products?select=*&active=eq.true&collection=eq.'+enc+'&limit=500',{headers:H})
+    .then(r=>{if(!r.ok)throw new Error('catalog');return r.json();}).catch(()=>[]);
+
+  collectionPromise.then(data=>{
+    if(version!==loadVersion)return;
+    collection=data;
+    if(collection)document.title='ARCO | '+(collection.name_ar||slug);
+    renderSubbar();
+    renderCollectionHero();
+    if(allItems.length&&window.ARCOCart?.setCollection)window.ARCOCart.setCollection(slug,allItems,collection?.name_ar||'');
+  });
+
+  const products=await productsPromise;
+  if(version!==loadVersion)return;
+  allItems=Array.isArray(products)?shuffleItems(products):[];
   renderCollectionHero();
   renderGrid();
-  window.scrollTo({top:0,behavior:'instant'in window?'instant':'auto'});
+  publishCollection();
+}
+function publishCollection(){
+  if(window.ARCOCart?.setCollection)window.ARCOCart.setCollection(collectionSlug,allItems,collection?.name_ar||'');
+  else document.addEventListener('DOMContentLoaded',publishCollection,{once:true});
 }
 
 let allColsCache=null;
@@ -978,7 +1064,11 @@ function highlightIconBar(){
   document.querySelectorAll('.col-icon-item').forEach(el=>{
     const active=el.dataset.slug===collectionSlug;
     el.classList.toggle('active',active);
-    if(active)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+    if(active){
+      const box=document.getElementById('colIconScroll');
+      const a=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+      box.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2);
+    }
   });
 }
 
@@ -986,6 +1076,7 @@ function switchCollection(slug){
   if(!slug||slug===collectionSlug)return;
   collectionSlug=slug;
   history.pushState({collectionSlug:slug},'',`/c/${encodeURIComponent(slug)}`);
+  window.scrollTo({top:0,behavior:'instant'});
   load();
 }
 window.addEventListener('popstate',e=>{
@@ -1004,6 +1095,17 @@ const FAQ=[
 ];
 document.getElementById('faqWrap').innerHTML=FAQ.map((f,i)=>`<div class="faq-item" data-i="${i}"><button class="faq-q" onclick="toggleFaq(${i})" aria-expanded="false"><span>${esc(f.q)}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-a"><div>${esc(f.a)}</div></div></div>`).join('');
 function toggleFaq(i){const el=document.querySelector(`.faq-item[data-i="${i}"]`);const o=el.classList.toggle('open');el.querySelector('.faq-q').setAttribute('aria-expanded',o);}
+
+document.getElementById('collectionSearchToggle').addEventListener('click',()=>{
+  const bar=document.getElementById('collectionFilters');
+  const open=bar.classList.toggle('search-open');
+  const button=document.getElementById('collectionSearchToggle');
+  const input=document.getElementById('colSearchInput');
+  button.setAttribute('aria-expanded',String(open));
+  button.setAttribute('aria-label',open?'إغلاق البحث':'بحث داخل المجموعة');
+  if(open)input.focus();
+  else if(input.value){input.value='';searchQuery='';page=1;renderGrid();}
+});
 
 let _st;
 document.getElementById('colSearchInput')?.addEventListener('input',e=>{clearTimeout(_st);_st=setTimeout(()=>{searchQuery=e.target.value;page=1;renderGrid();},180);});
