@@ -451,19 +451,6 @@ body{overflow-x:clip}
 .collection-hero-trust span{white-space:nowrap}
 .col-icon-bar{position:relative;top:auto;margin-top:18px}
 #products{position:relative;z-index:1}
-.toolbar.collection-toolbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:8px 0 0;padding:6px 0;border:0;border-radius:0;background:#080808;box-shadow:none;backdrop-filter:none;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
-.collection-toolbar::-webkit-scrollbar{display:none}
-.collection-toolbar .search-toggle{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:#111;color:#fff;cursor:pointer;padding:0}
-.collection-toolbar .search-toggle svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
-.collection-toolbar .col-search{display:none;min-width:0;flex:1}
-.collection-toolbar .col-search .search-box{padding:0 10px;border:1px solid rgba(255,255,255,.2);background:#111}
-.collection-toolbar .col-search input{width:100%;min-width:0;height:40px;font-size:16px}
-.collection-toolbar .split-filter{width:auto;order:0;flex:0 0 auto;border-width:1px;border-color:rgba(255,255,255,.14)}
-.collection-toolbar .split-filter button{min-height:38px;padding:6px 10px;font-size:.76rem;flex:0 0 auto}
-.collection-toolbar .subbar{display:flex;flex:0 0 auto;gap:6px;padding:0 6px 0 0;overflow:visible;border-right:1px solid rgba(255,255,255,.12)}
-.collection-toolbar .subchip{min-height:38px;padding:5px 11px;font-size:.74rem;border-width:1px;border-radius:8px}
-.collection-toolbar.search-open .split-filter,.collection-toolbar.search-open .subbar{display:none!important}
-.collection-toolbar.search-open .col-search{display:block!important}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 0}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(min-width:1050px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -518,7 +505,54 @@ body{overflow-x:clip}
  .collection-hero-trust{font-size:.63rem}
 }
 
-.toolbar.collection-toolbar{margin-inline:-10px;padding-inline:10px}
+/* Collection switching and filters, matching the bundle landing page */
+.collection-hero-main{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);min-height:104px}
+.collection-hero .collection-hero-image{min-height:104px}
+.collection-hero-text{padding:10px 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;min-width:0}
+.collection-hero-text h1{margin:0;max-width:100%;font:800 1.35rem/1.3 'Changa',sans-serif;color:var(--y)}
+.collection-hero-text p{font:700 .9rem/1.45 'Changa',sans-serif;color:#f4f4f4;text-wrap:balance}
+.collection-hero,.collection-filters{--ln:rgba(255,255,255,.1);--ln2:rgba(245,197,0,.3)}
+.collection-switch{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:0 10px;border:1px solid var(--ln2);border-radius:10px;background:rgba(245,197,0,.08);color:var(--y);cursor:pointer}
+.collection-hint{display:flex;align-items:center;gap:5px;padding-inline-start:2px;width:100%;height:22px;min-width:0;color:#bdbdbd;font:500 .68rem/1.3 'Changa',sans-serif;white-space:nowrap;cursor:pointer;overflow:hidden}
+.collection-hint>span:not(#collectionHintName){flex:none}
+.collection-hint .hint-swap{color:var(--y);font-size:.8rem}
+.collection-hint .hint-dot{color:#777}
+#collectionHintName{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#e5e5e5;font-weight:700;transition:opacity .35s ease}
+#collectionHintName.fade{opacity:0}
+@media(prefers-reduced-motion:reduce){#collectionHintName{transition:none}}
+.collection-switch:focus-within{outline:2px solid var(--y);outline-offset:2px;border-radius:6px}
+#collectionLabel{overflow-wrap:anywhere}
+.collection-switch .arrow{color:var(--y);font-size:.85rem;flex:none}
+.collection-switch select,.type-filter select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px;background:#141414;color:var(--tx)}
+.collection-switch option,.type-filter option{background:#141414;color:var(--tx)}
+
+.collection-filters{display:block}
+#collectionFilters .subbar{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:12px -10px 0;padding:2px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+#collectionFilters .subchip{flex:none;min-height:36px;min-width:44px;padding:0 13px;border:1px solid var(--ln);border-radius:999px;background:#161616;color:var(--tx);font:700 .8rem/1 'Changa',sans-serif;white-space:nowrap}
+#collectionFilters .subchip.active{border-color:var(--y);background:var(--y);color:#080808}
+.type-filter{position:relative;display:flex;justify-content:space-between;width:100%;align-items:center;gap:9px;min-height:40px;margin-top:8px;padding:0 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:#141414;color:var(--tx);font:700 .78rem/1 'Changa',sans-serif;cursor:pointer}
+.type-filter .arrow{color:var(--y);font-size:.7rem}
+.type-filter.active{border-color:var(--ln2);color:var(--y)}
+.type-filter:focus-within{outline:2px solid var(--y);outline-offset:2px}
+
+#collectionFilters .subbar::-webkit-scrollbar{display:none}
+#collectionFilters .subbar[hidden],#collectionHint[hidden]{display:none}
+#collectionFilters .subbar[hidden]+.type-filter{margin-top:12px}
+.topbar{z-index:45}
+.topbar-actions{grid-column:3;justify-self:end;display:flex;align-items:center;gap:0}
+.topbar .search-toggle{width:40px;height:44px;display:grid;place-items:center;border:0;background:none;color:#fff;cursor:pointer;padding:0}
+.topbar .search-toggle svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none}
+.topbar .col-search{display:none;position:absolute;top:100%;left:0;right:0;z-index:46;padding:8px 10px;background:#080808;border-bottom:1px solid rgba(255,255,255,.1)}
+.topbar.search-open .col-search{display:block!important}
+.topbar .col-search .search-box{width:min(1240px,100%);margin:0 auto;padding:0 14px;border:1px solid rgba(255,255,255,.2);background:#111}
+.topbar .col-search input{width:100%;min-width:0;height:44px;font-size:16px}
+@media(max-width:359px){
+ .collection-hero-text h1{font-size:1.15rem}
+ .collection-hero-trust{font-size:.6rem;gap:3px;padding-inline:5px}
+}
+@media(min-width:800px){
+ .collection-hero-main,.collection-hero .collection-hero-image{min-height:180px}
+}
 </style>
 <script src="/meta-pixel.js" defer></script>
 <script src="/tiktok-pixel.js" defer></script>
@@ -553,9 +587,19 @@ body{overflow-x:clip}
     <a class="brand" href="/" aria-label="ARCO">
       <img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/ACRO%20logo%20shopiy-03.png" alt="ARCO" width="130" height="40">
     </a>
-    <a class="collection-whatsapp-trigger" href="https://wa.me/213550374607" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+    <div class="topbar-actions">
+      <button class="search-toggle" id="collectionSearchToggle" type="button" aria-label="بحث داخل المجموعة" aria-expanded="false" aria-controls="colSearchInput">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      </button>
+      <a class="collection-whatsapp-trigger" href="https://wa.me/213550374607" target="_blank" rel="noreferrer" aria-label="WhatsApp">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2z"/></svg>
     </a>
+    </div>
+  </div>
+  <div class="col-search">
+    <div class="search-box">
+      <input id="colSearchInput" type="search" placeholder="ابحث داخل هذه المجموعة..." aria-label="بحث">
+    </div>
   </div>
 </header>
 
@@ -571,7 +615,8 @@ body{overflow-x:clip}
 <section class="collection-hero wrap" id="collectionHero" aria-labelledby="hero-title">
   <div class="collection-hero-main">
     <div class="collection-hero-text">
-      <h1 id="hero-title">لوحات ARCO</h1>
+      <h1 id="hero-title"><label class="collection-switch"><span id="collectionLabel">لوحات ARCO</span><span class="arrow" aria-hidden="true">▾</span><select id="collectionSelect" aria-label="اختر المجموعة"></select></label></h1>
+      <label class="collection-hint" id="collectionHint" for="collectionSelect"><span class="hint-swap" aria-hidden="true">⇄</span><span>تغيير المجموعة</span><span class="hint-dot" aria-hidden="true">·</span><span id="collectionHintName"></span></label>
       <p>اشترِ 2 واحصل على الثالثة مجاناً</p>
     </div>
     <a class="collection-hero-image" href="#products" aria-label="شاهد التصاميم">
@@ -586,21 +631,9 @@ body{overflow-x:clip}
 </section>
 
 <div class="wrap" id="products">
-  <div class="toolbar collection-toolbar" id="collectionFilters">
-    <button class="search-toggle" id="collectionSearchToggle" type="button" aria-label="بحث داخل المجموعة" aria-expanded="false" aria-controls="colSearchInput">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-    </button>
-    <div class="col-search">
-      <div class="search-box">
-        <input id="colSearchInput" type="search" placeholder="ابحث داخل هذه المجموعة..." aria-label="بحث">
-      </div>
-    </div>
-    <div class="split-filter" id="splitFilter" role="group" aria-label="نوع اللوحة">
-      <button class="active" onclick="setTypeFilter('all')" id="filterAll" aria-pressed="true">الكل</button>
-      <button onclick="setTypeFilter('poster')" id="filterSplit" aria-pressed="false">لوحة واحدة</button>
-      <button onclick="setTypeFilter('set')" id="filterSingle" aria-pressed="false">باقة ثلاثية</button>
-    </div>
-    <div class="subbar" id="subbar"></div>
+  <div class="collection-filters" id="collectionFilters">
+    <div class="subbar" id="subbar" role="group" aria-label="الأقسام" hidden></div>
+    <label class="type-filter"><span id="typeLabel">الكل</span><span class="arrow" aria-hidden="true">▾</span><select id="typeSelect" aria-label="نوع اللوحات"><option value="all">الكل</option><option value="poster">لوحة واحدة</option><option value="set">باقة ثلاثية</option></select></label>
   </div>
   <div class="products-wrap">
     <div class="grid" id="grid"><div class="state">جاري التحميل...</div></div>
@@ -827,7 +860,7 @@ function toggleCollectionMenu(){
 function renderCollectionHero(){
   const img=heroUrlFor(collectionSlug)||collection?.hero_image||collection?.heroImage||pImages(allItems[0]||{})[0]||'';
   const image=document.getElementById('collectionHeroImg');
-  const title=document.getElementById('hero-title');
+  const title=document.getElementById('collectionLabel');
   if(image&&img){
     if(image.getAttribute('src')!==img)image.src=img;
     image.alt=collection?.name_ar?'لوحات '+collection.name_ar:'لوحات ARCO';
@@ -942,24 +975,28 @@ function filteredItems(){
   return list;
 }
 
+function syncTypeFilter(){
+  const type=document.getElementById('typeSelect');
+  type.value=typeFilter;
+  document.getElementById('typeLabel').textContent=type.selectedOptions[0].textContent;
+  type.closest('.type-filter').classList.toggle('active',typeFilter!=='all');
+}
 function setTypeFilter(t){
   typeFilter=t;page=1;
-  const selected=t==='all'?'filterAll':t==='set'?'filterSingle':'filterSplit';
-  ['filterAll','filterSingle','filterSplit'].forEach(id=>{
-    const el=document.getElementById(id);
-    el.classList.toggle('active',id===selected);
-    el.setAttribute('aria-pressed',String(id===selected));
-  });
+  syncTypeFilter();
   renderGrid();
 }
+document.getElementById('typeSelect').addEventListener('change',e=>setTypeFilter(e.target.value));
 
 function renderSubbar(){
   const bar=document.getElementById('subbar');
-  const subs=collection&&Array.isArray(collection.subs)?collection.subs:[];
-  if(!subs.length){bar.style.display='none';bar.innerHTML='';return;}
-  bar.style.display='';
-  const chips=subs.some(s=>s.slug==='all')?[...subs]:[{slug:'all',name_ar:'الكل'},...subs];
-  bar.innerHTML=chips.map(s=>`<button class="subchip${activeSub===s.slug?' active':''}" onclick="selectSub('${esc(s.slug)}')">${esc(s.name_ar||s.name_en||s.slug)}</button>`).join('');
+  const subs=(collection&&Array.isArray(collection.subs)?collection.subs:[]).filter(s=>s.slug!=='all');
+  if(!subs.length){bar.hidden=true;bar.innerHTML='';return;}
+  const scroll=bar.scrollLeft;
+  bar.hidden=false;
+  const chips=[{slug:'all',name_ar:'الكل'},...subs];
+  bar.innerHTML=chips.map(s=>'<button type="button" class="subchip'+(activeSub===s.slug?' active':'')+'" data-sub="'+esc(s.slug)+'" aria-pressed="'+(activeSub===s.slug)+'" onclick="selectSub(\''+esc(s.slug)+'\')">'+esc(s.name_ar||s.name_en||s.slug)+'</button>').join('');
+  bar.scrollLeft=scroll;
 }
 
 function selectSub(slug){activeSub=slug;page=1;renderSubbar();renderGrid();}
@@ -1000,11 +1037,8 @@ async function load(){
   activeSub='all';page=1;searchQuery='';typeFilter='all';
   const searchInput=document.getElementById('colSearchInput');
   if(searchInput)searchInput.value='';
-  ['filterAll','filterSingle','filterSplit'].forEach(id=>{
-    const el=document.getElementById(id);
-    el.classList.toggle('active',id==='filterAll');
-    el.setAttribute('aria-pressed',String(id==='filterAll'));
-  });
+  syncTypeFilter();
+  renderCollectionSwitch();
   renderSubbar();
 
   const collectionPromise=fetch(SB+'/collections?select=*&slug=eq.'+enc+'&limit=1',{headers:H})
@@ -1042,9 +1076,45 @@ async function loadIconBar(){
     if(!cols.length){box.innerHTML='';document.getElementById('colScrollHint')?.classList.add('hidden');return;}
     box.innerHTML=cols.map(c=>`<button class="col-icon-item" data-slug="${esc(c.slug)}" onclick="switchCollection('${esc(c.slug)}')"><span class="col-icon-name">${esc(c.name_ar||c.name_en||c.slug)}</span></button>`).join('');
     highlightIconBar();
+    renderCollectionSwitch();
     setupIconScrollHint();
   }catch(e){box.innerHTML='';document.getElementById('colScrollHint')?.classList.add('hidden');}
 }
+
+let hintIndex=0,hintFade=null;
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function availableCollections(){return Array.isArray(allColsCache)?allColsCache:[];}
+function setCollectionHint(advance=false){
+  const name=document.getElementById('collectionHintName');
+  const cols=availableCollections().filter(c=>c.slug!==collectionSlug);
+  clearTimeout(hintFade);
+  name.classList.remove('fade');
+  document.getElementById('collectionHint').hidden=!cols.length;
+  if(!cols.length){name.textContent='';return;}
+  if(advance)hintIndex++;
+  const next=cols[hintIndex%cols.length];
+  const value=next.name_ar||next.name_en||next.slug;
+  if(advance&&!reducedMotion.matches){
+    name.classList.add('fade');
+    hintFade=setTimeout(()=>{name.textContent=value;name.classList.remove('fade');},350);
+  }else name.textContent=value;
+}
+function renderCollectionSwitch(){
+  const select=document.getElementById('collectionSelect');
+  const cols=[...availableCollections()];
+  if(collectionSlug&&!cols.some(c=>c.slug===collectionSlug)){
+    cols.unshift({slug:collectionSlug,name_ar:collection?.name_ar||collectionSlug});
+  }
+  select.innerHTML=cols.map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name_ar||c.name_en||c.slug)+'</option>').join('');
+  select.value=collectionSlug;
+  setCollectionHint(false);
+}
+setInterval(()=>{
+  if(document.hidden||reducedMotion.matches)return;
+  if(document.activeElement===document.getElementById('collectionSelect'))return;
+  setCollectionHint(true);
+},3200);
+reducedMotion.addEventListener?.('change',()=>setCollectionHint(false));
 
 function setupIconScrollHint(){
   const box=document.getElementById('colIconScroll');
@@ -1075,13 +1145,28 @@ function highlightIconBar(){
 function switchCollection(slug){
   if(!slug||slug===collectionSlug)return;
   collectionSlug=slug;
-  history.pushState({collectionSlug:slug},'',`/c/${encodeURIComponent(slug)}`);
+  const params=new URLSearchParams(location.search);
+  params.delete('slug');
+  const query=params.toString();
+  history.pushState({collectionSlug:slug},'', '/c/'+encodeURIComponent(slug)+(query?'?'+query:''));
   window.scrollTo({top:0,behavior:'instant'});
+  closeCollectionSearch();
+  document.getElementById('subbar').scrollLeft=0;
+  highlightIconBar();
   load();
 }
+document.getElementById('collectionSelect').addEventListener('change',e=>{
+  switchCollection(e.target.value);
+  e.target.blur();
+});
 window.addEventListener('popstate',e=>{
-  const s=e.state?.collectionSlug||location.pathname.split('/').filter(Boolean)[1];
-  if(s&&s!==collectionSlug){collectionSlug=s;load();}
+  const s=canonicalCollectionSlug(e.state?.collectionSlug||new URLSearchParams(location.search).get('slug')||location.pathname.split('/').filter(Boolean)[1]);
+  if(s&&s!==collectionSlug){
+    collectionSlug=s;
+    closeCollectionSearch();
+    highlightIconBar();
+    load();
+  }
 });
 
 /* FAQ */
@@ -1096,19 +1181,30 @@ const FAQ=[
 document.getElementById('faqWrap').innerHTML=FAQ.map((f,i)=>`<div class="faq-item" data-i="${i}"><button class="faq-q" onclick="toggleFaq(${i})" aria-expanded="false"><span>${esc(f.q)}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-a"><div>${esc(f.a)}</div></div></div>`).join('');
 function toggleFaq(i){const el=document.querySelector(`.faq-item[data-i="${i}"]`);const o=el.classList.toggle('open');el.querySelector('.faq-q').setAttribute('aria-expanded',o);}
 
-document.getElementById('collectionSearchToggle').addEventListener('click',()=>{
-  const bar=document.getElementById('collectionFilters');
-  const open=bar.classList.toggle('search-open');
+let _st;
+function setCollectionSearchOpen(open){
+  const bar=document.querySelector('.topbar');
+  bar.classList.toggle('search-open',open);
   const button=document.getElementById('collectionSearchToggle');
   const input=document.getElementById('colSearchInput');
   button.setAttribute('aria-expanded',String(open));
   button.setAttribute('aria-label',open?'إغلاق البحث':'بحث داخل المجموعة');
   if(open)input.focus();
-  else if(input.value){input.value='';searchQuery='';page=1;renderGrid();}
+  else{
+    clearTimeout(_st);
+    if(input.value||searchQuery){input.value='';searchQuery='';page=1;renderGrid();}
+  }
+}
+function closeCollectionSearch(){
+  if(document.querySelector('.topbar').classList.contains('search-open'))setCollectionSearchOpen(false);
+}
+document.getElementById('collectionSearchToggle').addEventListener('click',()=>{
+  setCollectionSearchOpen(!document.querySelector('.topbar').classList.contains('search-open'));
 });
-
-let _st;
 document.getElementById('colSearchInput')?.addEventListener('input',e=>{clearTimeout(_st);_st=setTimeout(()=>{searchQuery=e.target.value;page=1;renderGrid();},180);});
+document.getElementById('colSearchInput')?.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeCollectionSearch();document.getElementById('collectionSearchToggle').focus();}
+});
 
 document.getElementById('yr').textContent=new Date().getFullYear();
 load();
