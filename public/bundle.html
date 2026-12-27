@@ -619,7 +619,6 @@ document.addEventListener('click',e=>{
   const pack=t.closest('[data-pack]');
   if(pack){
     const next=Number(pack.dataset.pack);
-    if(next===state.pack)return;
     state.pack=next;
     state.base=next;
     changed();
