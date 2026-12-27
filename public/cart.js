@@ -185,10 +185,10 @@
     const filled = n % 3 === 0 ? 3 : n % 3;
     let text, short;
     if (n === 1) {
-      text = 'زيد لوحتين، الثالثة مجاناً';
+      text = 'زيد لوحة وحدة وخوذ الثالثة مجاناً';
       short = '1/3 — ' + text;
     } else if (n === 2) {
-      text = 'زيد لوحة وحدة وخوذها مجاناً';
+      text = 'اختر لوحتك المجانية!';
       short = '2/3 — ' + text;
     } else if (n === 3) {
       const next = future(3);
