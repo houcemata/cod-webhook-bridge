@@ -61,20 +61,6 @@ img{display:block;max-width:100%}
 .collection-promo strong{color:var(--y);font-size:.78rem}
 .collection-promo span{color:rgba(244,244,244,.7)}
 
-/* COLLECTION ICON BAR */
-.col-icon-bar{position:sticky;top:68px;z-index:35;background:rgba(8,8,8,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--ln);padding:10px 0}
-.col-icon-bar::before{content:'';position:absolute;top:0;bottom:0;left:0;width:52px;background:linear-gradient(90deg,rgba(8,8,8,.98),transparent);pointer-events:none;z-index:2}
-.col-icon-scroll{display:flex;gap:14px;overflow-x:auto;padding:2px;scrollbar-width:none}
-.col-icon-scroll::-webkit-scrollbar{display:none}
-.col-scroll-hint{position:absolute;left:8px;top:50%;z-index:3;transform:translateY(-50%);padding:5px 8px;border:1px solid rgba(245,197,0,.35);border-radius:999px;background:rgba(8,8,8,.86);color:var(--y);font:700 .66rem/1 'Changa',sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .2s,transform .2s}
-.col-scroll-hint.hidden{opacity:0;transform:translate(-6px,-50%)}
-.col-icon-item{flex-shrink:0;width:60px;display:grid;justify-items:center;gap:5px;cursor:pointer;background:none;border:none;font-family:'Changa',sans-serif}
-.col-icon-circle{width:52px;height:52px;border-radius:50%;overflow:hidden;background:linear-gradient(160deg,rgba(245,197,0,.12),var(--dk2));border:2px solid var(--ln);display:grid;place-items:center;transition:.2s}
-.col-icon-circle img{width:100%;height:100%;object-fit:cover}
-.col-icon-circle .ph{font:800 1.1rem/1 'Changa',sans-serif;color:var(--y)}
-.col-icon-name{font:600 .62rem/1.1 'Changa',sans-serif;color:var(--mu);max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.col-icon-item.active .col-icon-circle{border-color:var(--y);box-shadow:0 0 0 2px rgba(245,197,0,.18)}
-.col-icon-item.active .col-icon-name{color:var(--y);font-weight:700}
 
 /* COLLECTION HEADER */
 .col-head{position:relative;z-index:1;padding:24px 0 10px;text-align:center}
@@ -389,14 +375,6 @@ body{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .collection-hero-art,.collection-hero-copy,.collection-hero-glow,.collection-offer,.trust-strip-collection{display:none!important}
 .col-search{display:none!important}
 .toolbar{justify-content:center}
-.col-icon-bar{top:58px;padding:9px 0}
-.col-icon-bar::before{width:70px;background:linear-gradient(90deg,rgba(8,8,8,1),rgba(8,8,8,.72),transparent)}
-.col-icon-scroll{gap:8px;padding:4px 2px 6px}
-.col-icon-item{width:auto;min-width:max-content;padding:8px 16px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.035);color:#aaa}
-.col-icon-circle{display:none}
-.col-icon-name{max-width:none;font-size:.76rem;color:inherit}
-.col-icon-item.active{border-color:var(--y);background:rgba(245,197,0,.1);color:var(--y)}
-.col-icon-item.active .col-icon-name{color:inherit}
 .pcard{position:relative}
 .pname{display:none!important}
 .pcard-badge{background:var(--y);color:#080808}
@@ -449,7 +427,6 @@ body{overflow-x:clip}
 .collection-hero-text p{font:700 .95rem/1.4 'Changa',sans-serif;color:var(--y)}
 .collection-hero-trust{display:flex;align-items:center;justify-content:space-around;gap:6px;padding:6px 10px;border-top:1px solid rgba(255,255,255,.08);font:600 .7rem/1.4 'Changa',sans-serif;color:#ddd}
 .collection-hero-trust span{white-space:nowrap}
-.col-icon-bar{position:relative;top:auto;margin-top:18px}
 #products{position:relative;z-index:1}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 0}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
@@ -461,22 +438,19 @@ body{overflow-x:clip}
 .pcard .pmeta .current{font-size:.85rem}
 .pcard .pmeta>span:not(.current):not(.old){display:none}
 .pcard-favorite{display:none}
-.pquick{display:grid;gap:6px;margin-top:auto}
-.pquick .quick-size:not(:only-child){direction:ltr;}.pquick .quick-size{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:44px;min-height:44px;padding:0 5px;border:1px solid rgba(245,197,0,.5);border-radius:7px;background:#191919;color:#fff;font:700 .78rem/1 'Changa',sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.pquick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:auto}
+.pquick .quick-size:not(:only-child){direction:ltr;}.pquick .quick-size{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;height:40px;min-height:40px;padding:2px 3px;border:1px solid rgba(245,197,0,.5);border-radius:7px;background:#191919;color:#fff;font:700 .78rem/1 'Changa',sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.pquick .quick-size:only-child{grid-column:1/-1}
+.pquick .quick-size span{display:block;max-width:100%;white-space:nowrap;line-height:1.1}
+.pquick .quick-size-price{font-size:.72rem;font-weight:600}
 .pquick .quick-size:first-child{background:var(--y);border-color:var(--y);color:#080808}
 .pquick .quick-size.in-cart{border-color:#65c96b;box-shadow:inset 0 0 0 1px rgba(101,201,107,.35)}
 .pquick .quick-size:active{transform:scale(.98)}
 .pquick .quick-size:focus-visible,.search-toggle:focus-visible,.collection-sticky-cart button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.grid-proof,.grid-custom{grid-column:1/-1;min-width:0}
-.grid-proof{padding:12px;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);background:#101010;border-radius:10px}
-.grid-proof-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
-.grid-proof-head strong{font-size:.9rem;color:#fff}
-.grid-proof-head span{font-size:.7rem;color:#aaa}
-.grid-proof-images{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.grid-proof-images a{display:block;overflow:hidden;border-radius:7px;aspect-ratio:1/1.1;background:#181818}
-.grid-proof-images img{width:100%;height:100%;object-fit:cover;object-position:top}
-.grid-custom{text-align:center;padding:2px 0}
-.grid-custom .collection-upload-cta{margin:0;min-height:44px;padding:8px 16px;font-size:.78rem}
+.collection-custom{position:relative;z-index:1;text-align:center;padding:14px 0 0}
+.collection-custom .collection-upload-cta{display:flex;width:100%;margin:0;min-height:46px;padding:8px 16px;font-size:.82rem}
+.pager:empty{display:none}
+#grid .state{grid-column:1/-1}
 .collection-sticky-cart{display:none;grid-template-columns:1fr;gap:7px;padding:9px 10px;max-width:600px;margin:0 auto;background:#0d0d0d;border-color:rgba(245,197,0,.65);border-radius:12px}
 .collection-sticky-cart.visible{display:grid}
 .sticky-progress{display:flex;align-items:center;gap:9px;min-width:0}
@@ -607,8 +581,7 @@ body{overflow-x:clip}
   <div class="wrap collection-nav-track">
     <a href="/" class="collection-nav-link">الرئيسية</a>
     <a href="#products" class="collection-nav-link is-active">التصاميم</a>
-    <a href="#how-it-works" class="collection-nav-link">كيف نعمل</a>
-    <a href="#faq" class="collection-nav-link">الأسئلة</a>
+    <a href="/#faq" class="collection-nav-link">الأسئلة</a>
   </div>
 </nav>
 
@@ -641,23 +614,9 @@ body{overflow-x:clip}
   </div>
 </div>
 
-<!-- COLLECTION ICON BAR -->
-<div class="col-icon-bar">
-  <div class="wrap"><div class="col-icon-scroll" id="colIconScroll"><div class="state" style="min-height:0;padding:10px;font-size:.8rem">…</div></div></div>
-  <span class="col-scroll-hint" id="colScrollHint" aria-hidden="true">اسحب للمزيد ←</span>
+<div class="wrap collection-custom">
+  <a class="collection-upload-cta" href="/custom-design">أو ارفع صورة من عندك (+500 دج/لوحة)</a>
 </div>
-
-<!-- PRODUCTS -->
-<div class="wrap products-wrap">
-  <div class="grid" id="grid"><div class="state">جاري التحميل...</div></div>
-  <div class="pager" id="pager"></div>
-</div>
-
-<!-- ═══════════════════════════════════════ -->
-<!-- BOTTOM TRUST SECTIONS                  -->
-<!-- ═══════════════════════════════════════ -->
-
-<hr class="divider">
 
 <!-- TESTIMONIALS -->
 <section class="sec wrap" id="customer-reviews">
@@ -672,82 +631,6 @@ body{overflow-x:clip}
     <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6072.jpeg" alt="تقييم زبون ARCO" width="500" height="600" loading="lazy" decoding="async"></div>
   </div>
 </section>
-
-<hr class="divider">
-
-<!-- WHY CHOOSE ARCO -->
-<section class="sec wrap">
-  <div class="sec-title-wrap">
-    <span class="sec-title">لماذا تختار ARCO</span>
-  </div>
-  <div class="why-grid">
-    <div class="why-card">
-      <div class="why-ic"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-      <h3>جودة عالية مضمونة</h3>
-      <p>لوحات خشبية مطبوعة بورق فاخر عالي الدقة. كل قطعة تخرج من بين أيدينا بعناية تامة قبل أن تصلك.</p>
-    </div>
-    <div class="why-card">
-      <div class="why-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
-      <h3>تصاميم مخصصة حسب طلبك</h3>
-      <p>أرسل لنا صورتك أو فكرتك عبر واتساب ونصنع لك لوحة خشبية لا تشبه أي شيء آخر في العالم.</p>
-    </div>
-    <div class="why-card">
-      <div class="why-ic"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8zM5.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM18.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></div>
-      <h3>توصيل سريع لجميع الولايات الـ 58</h3>
-      <p>من أدرار إلى عنابة — نوصلولك في 2 إلى 4 أيام إلى باب دارك، مع الدفع عند الاستلام.</p>
-    </div>
-    <div class="why-card">
-      <div class="why-ic"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
-      <h3>أفضل نسبة جودة/سعر في الجزائر</h3>
-      <p>لوحات فنية بمستوى عالمي بأسعار مناسبة للجزائري. الفخامة ما تحتاجش تكون باهظة الثمن.</p>
-    </div>
-  </div>
-</section>
-
-<hr class="divider">
-
-<!-- HOW IT WORKS -->
-<section class="sec wrap" id="how-it-works">
-  <div class="sec-title-wrap">
-    <span class="sec-title">كيف يعمل الطلب</span>
-    <span class="sec-sub">بسيط، آمن، وبدون مخاطرة</span>
-  </div>
-  <div class="how-grid">
-    <div class="how-step"><div class="how-num">1</div><h3>اختر تصميمك</h3><p>تصفح مئات التصاميم الحصرية أو اطلب تصميماً مخصصاً يعكس شخصيتك.</p></div>
-    <div class="how-step"><div class="how-num">2</div><h3>اطلب بالدفع عند الاستلام</h3><p>أكمل طلبك بدون دفع مسبق. لا بطاقة بنكية مطلوبة — الدفع عند الاستلام فقط.</p></div>
-    <div class="how-step"><div class="how-num">3</div><h3>نتصل بك لتأكيد طلبك</h3><p>فريقنا يتواصل معك في أقرب وقت لتأكيد التفاصيل وموعد التسليم المناسب.</p></div>
-    <div class="how-step"><div class="how-num">4</div><h3>استقبل وافحص قبل الدفع</h3><p>تصل اللوحة إلى بابك — افحصها أولاً، وادفع فقط إذا كنت راضياً تماماً.</p></div>
-  </div>
-  <div class="how-note"><strong>ما هي لوحات ARCO؟</strong> — لوحات خشبية مميزة مطبوعة بورق فاخر عالي الجودة. تُعلَّق على الجدار بدون أي حفر أو تثقيب. فنٌّ حقيقي لكل منزل.</div>
-</section>
-
-<hr class="divider">
-
-<!-- CUSTOM DESIGN CTA -->
-<section class="sec wrap">
-  <div class="custom-cta">
-    <div class="custom-cta-text">
-      <h2>صمّم <em>لوحتك</em> الخاصة</h2>
-      <p>أرسل صورتك أو فكرتك عبر واتساب — فريقنا يصمم لك لوحة خشبية مخصصة 100% تعكس شخصيتك وذوقك.</p>
-    </div>
-    <a class="custom-cta-btn" href="/custom-design">
-      <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2z"/></svg>
-      <span>ابدأ تصميمك الآن</span>
-    </a>
-  </div>
-</section>
-
-<hr class="divider">
-
-<!-- FAQ -->
-<section class="sec wrap" id="faq">
-  <div class="sec-title-wrap">
-    <span class="sec-title">أسئلة شائعة</span>
-  </div>
-  <div class="faq-wrap" id="faqWrap"></div>
-</section>
-
-<hr class="divider">
 
 <!-- FOOTER -->
 <div class="collection-sticky-cart" id="collectionStickyCart" aria-live="polite">
@@ -921,7 +804,7 @@ function cardHTML(p,index=0){
   const isSplit=(p.type||p.product_type||'').toLowerCase().includes('split');
   const isPopular=!!(p.is_bestseller||p.featured);
   const quickVars=quickVariantsOf(p);
-  const single=isSetProduct(p)||variantsOf(p).length<=1||quickVars.length===1;
+  const single=variantsOf(p).length<=1||quickVars.length===1;
   const choices=single?quickVars.slice(0,1):quickVars;
   const loading=index<2?'loading="eager" fetchpriority="high"':'loading="lazy" decoding="async"';
   return `<article class="pcard${isSplit?' split-card':''}" data-product="${esc(p.slug)}">
@@ -937,7 +820,7 @@ function cardHTML(p,index=0){
           const label=variantLabel(v);
           const size=label.replace(/\s*cm/i,'').replace(/x/i,'×');
           const price=Number(variantPrice(p,v)).toLocaleString('fr-DZ');
-          return `<button class="quick-size" type="button" data-cart-product="${esc(p.slug)}" data-cart-variant="${esc(label)}" aria-label="${esc('أضف '+p.name+' '+size+' إلى السلة')}" onclick="addQuickVariant('${esc(p.slug)}',${i})">${single?'+ أضف للسلة':`+ <bdi dir="ltr">${esc(size)}</bdi> · ${price}`}</button>`;
+          return `<button class="quick-size" type="button" data-cart-product="${esc(p.slug)}" data-cart-variant="${esc(label)}" aria-label="${esc('أضف '+p.name+' '+size+' إلى السلة')}" onclick="addQuickVariant('${esc(p.slug)}',${i})">${single?'+ أضف للسلة':'<span class="quick-size-label">+ <bdi dir="ltr">'+esc(size)+'</bdi></span><span class="quick-size-price"><bdi dir="ltr">'+price+'</bdi></span>'}</button>`;
         }).join('')}
       </div>
     </div>
@@ -1011,16 +894,11 @@ function renderGrid(){
   const start=(page-1)*PAGE_SIZE;
   const visible=list.slice(start,start+PAGE_SIZE);
   const cards=visible.map(cardHTML);
-  const reviews=[6069,6070,6071,6072].map(id=>'<a href="#customer-reviews" aria-label="شاهد تقييمات زبائن ARCO"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_'+id+'.jpeg" alt="تقييم زبون ARCO" width="160" height="176" loading="lazy" decoding="async"></a>').join('');
-  const proof='<aside class="grid-proof" aria-label="تقييمات الزبائن"><div class="grid-proof-head"><strong>ماذا يقول زبائننا</strong><span>آراء حقيقية من زبائن حقيقيين</span></div><div class="grid-proof-images">'+reviews+'</div></aside>';
-  const custom='<div class="grid-custom"><a class="collection-upload-cta" href="/custom-design">أو ارفع صورة من عندك (+500 دج/لوحة)</a></div>';
-  if(cards.length>=4)cards.splice(4,0,proof);
-  cards.splice(Math.min(cards.length,cards.length>=6?7:cards.length),0,custom);
   grid.innerHTML=cards.join('');
   refreshCartAwareButtons();
   pager.innerHTML=totalPages<=1?'':`
     <button onclick="goPage(${page-1})" ${page===1?'disabled':''}>← السابق</button>
-    <span class="info">${page} / ${totalPages}</span>
+    <span class="info" dir="ltr">${page} / ${totalPages}</span>
     <button onclick="goPage(${page+1})" ${page===totalPages?'disabled':''}>التالي →</button>`;
 }
 function goPage(p){page=p;renderGrid();window.scrollTo({top:0,behavior:'smooth'});}
@@ -1068,17 +946,11 @@ function publishCollection(){
 }
 
 let allColsCache=null;
-async function loadIconBar(){
-  const box=document.getElementById('colIconScroll');
+async function loadCollections(){
   try{
-    if(!allColsCache){const r=await fetch(`${SB}/collections?select=*&active=eq.true&order=sort_order.asc`,{headers:H});allColsCache=await r.json();}
-    const cols=Array.isArray(allColsCache)?allColsCache:[];
-    if(!cols.length){box.innerHTML='';document.getElementById('colScrollHint')?.classList.add('hidden');return;}
-    box.innerHTML=cols.map(c=>`<button class="col-icon-item" data-slug="${esc(c.slug)}" onclick="switchCollection('${esc(c.slug)}')"><span class="col-icon-name">${esc(c.name_ar||c.name_en||c.slug)}</span></button>`).join('');
-    highlightIconBar();
+    if(!allColsCache){const r=await fetch(SB+'/collections?select=*&active=eq.true&order=sort_order.asc',{headers:H});allColsCache=await r.json();}
     renderCollectionSwitch();
-    setupIconScrollHint();
-  }catch(e){box.innerHTML='';document.getElementById('colScrollHint')?.classList.add('hidden');}
+  }catch(e){}
 }
 
 let hintIndex=0,hintFade=null;
@@ -1116,32 +988,6 @@ setInterval(()=>{
 },3200);
 reducedMotion.addEventListener?.('change',()=>setCollectionHint(false));
 
-function setupIconScrollHint(){
-  const box=document.getElementById('colIconScroll');
-  const hint=document.getElementById('colScrollHint');
-  if(!box||!hint)return;
-  if(box.dataset.hintBound!=='1'){
-    const hide=()=>hint.classList.add('hidden');
-    box.addEventListener('wheel',hide,{passive:true});
-    box.addEventListener('touchstart',hide,{passive:true});
-    box.addEventListener('pointerdown',hide,{passive:true});
-    box.dataset.hintBound='1';
-  }
-  hint.classList.toggle('hidden',box.scrollWidth<=box.clientWidth);
-}
-
-function highlightIconBar(){
-  document.querySelectorAll('.col-icon-item').forEach(el=>{
-    const active=el.dataset.slug===collectionSlug;
-    el.classList.toggle('active',active);
-    if(active){
-      const box=document.getElementById('colIconScroll');
-      const a=el.getBoundingClientRect(),b=box.getBoundingClientRect();
-      box.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2);
-    }
-  });
-}
-
 function switchCollection(slug){
   if(!slug||slug===collectionSlug)return;
   collectionSlug=slug;
@@ -1152,7 +998,6 @@ function switchCollection(slug){
   window.scrollTo({top:0,behavior:'instant'});
   closeCollectionSearch();
   document.getElementById('subbar').scrollLeft=0;
-  highlightIconBar();
   load();
 }
 document.getElementById('collectionSelect').addEventListener('change',e=>{
@@ -1164,22 +1009,9 @@ window.addEventListener('popstate',e=>{
   if(s&&s!==collectionSlug){
     collectionSlug=s;
     closeCollectionSearch();
-    highlightIconBar();
-    load();
+      load();
   }
 });
-
-/* FAQ */
-const FAQ=[
-  {q:'ما هي لوحات ARCO؟',a:'لوحات خشبية مميزة مطبوعة بورق فاخر عالي الجودة، تُعلَّق على الجدار بدون أي حفر أو تثقيب.'},
-  {q:'كم مدة التوصيل؟',a:'من 2 إلى 4 أيام لجميع ولايات الجزائر الـ 58. التوصيل إلى باب دارك مع الدفع عند الاستلام.'},
-  {q:'هل يمكنني الفحص قبل الدفع؟',a:'نعم، هذا حقك. تصل اللوحة إلى بابك، تفحصها أولاً، وتدفع فقط إذا كنت راضياً تماماً عن الجودة.'},
-  {q:'ما هي سياسة الاستبدال؟',a:'بعد قبول المنتج والدفع، لا يمكن الاسترجاع. في حالة وجود عيب مصنعي، نستبدل المنتج فقط.'},
-  {q:'كيف أطلب تصميماً مخصصاً؟',a:'تواصل معنا عبر واتساب على 213550374607+ وأرسل لنا صورتك أو فكرتك.'},
-  {q:'هل تقبلون الطلبات بالجملة؟',a:'نعم، نوفر أسعاراً خاصة للطلبات بالجملة. تواصل معنا عبر واتساب.'}
-];
-document.getElementById('faqWrap').innerHTML=FAQ.map((f,i)=>`<div class="faq-item" data-i="${i}"><button class="faq-q" onclick="toggleFaq(${i})" aria-expanded="false"><span>${esc(f.q)}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-a"><div>${esc(f.a)}</div></div></div>`).join('');
-function toggleFaq(i){const el=document.querySelector(`.faq-item[data-i="${i}"]`);const o=el.classList.toggle('open');el.querySelector('.faq-q').setAttribute('aria-expanded',o);}
 
 let _st;
 function setCollectionSearchOpen(open){
@@ -1208,7 +1040,7 @@ document.getElementById('colSearchInput')?.addEventListener('keydown',e=>{
 
 document.getElementById('yr').textContent=new Date().getFullYear();
 load();
-loadIconBar();
+loadCollections();
 </script>
 </body>
 </html>
