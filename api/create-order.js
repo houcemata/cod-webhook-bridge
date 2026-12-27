@@ -5,7 +5,6 @@ import { getServiceClient } from "./_auth.js";
 import { getCustomCatalogProduct } from "./_catalog.js";
 import { buildAttribution } from "./_attribution.js";
 import { sendNewOrderPush } from "./_push.js";
-import { normalizePhone } from "./_phone.js";
 
 const MAX_CUSTOM_FILES = 12;
 const MAX_CUSTOM_IMAGE_BYTES = 4 * 1024 * 1024;
@@ -31,7 +30,9 @@ function normalizeText(value) {
   return String(value || "").trim();
 }
 
-
+function normalizePhone(phone) {
+  return String(phone || "").replace(/\s+/g, "");
+}
 
 function normalizeSelectedOptions(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
@@ -426,7 +427,7 @@ async function handleCartOrder(req, res, supabase, body) {
   }
 
   const total = itemsTotal + shippingCost;
-  let orderId = createOrderId();
+  const orderId = createOrderId();
 
   const composedNotes = notes || "";
   const isCustomOrder = discountedItemsForStore.every((item) => item.custom_design || item.product_slug === "custom-design");
@@ -454,46 +455,12 @@ async function handleCartOrder(req, res, supabase, body) {
     ...attribution,
   };
 
-  // Convert only this customer's cart draft; leave single-product drafts untouched.
-  let convertedDraft = false;
-  const draftOrderId = normalizeText(body.draft_order_id);
-  let draftQuery = supabase.from("orders").select("id, order_id")
-    .eq("status", "draft")
-    .eq("phone", phone)
-    .eq("notes", "cart draft lead");
-  if (draftOrderId) draftQuery = draftQuery.eq("order_id", draftOrderId);
-  const { data: draftRows, error: draftLookupError } = await draftQuery
-    .order("created_at", { ascending: false })
-    .limit(1);
-  if (draftLookupError) console.error("[create-order] cart draft lookup failed:", draftLookupError);
-  const draftRow = draftRows?.[0];
-  if (draftRow) {
-    const { order_id: unusedOrderId, ...converted } = finalOrderData;
-    const { data: updated, error: updateError } = await supabase.from("orders")
-      .update({ ...converted, from_draft: false })
-      .eq("id", draftRow.id)
-      .eq("status", "draft")
-      .select("id, order_id")
-      .maybeSingle();
-    if (updateError) {
-      console.error("[create-order] cart draft update failed:", updateError);
-      return res.status(500).json({ error: "Failed to save order" });
-    }
-    if (updated) {
-      convertedDraft = true;
-      finalOrderData.order_id = updated.order_id;
-    }
+  const { error: insertError } = await supabase.from("orders").insert(finalOrderData);
+  if (insertError) {
+    console.error("[create-order] cart insert failed:", insertError);
+    return res.status(500).json({ error: "Failed to save order" });
   }
 
-  if (!convertedDraft) {
-    const { error: insertError } = await supabase.from("orders").insert(finalOrderData);
-    if (insertError) {
-      console.error("[create-order] cart insert failed:", insertError);
-      return res.status(500).json({ error: "Failed to save order" });
-    }
-  }
-
-  orderId = finalOrderData.order_id;
   await sendOrderNotification(finalOrderData);
   await sendNewOrderPush(finalOrderData).catch((error) => console.error("[create-order] web push failed:", error.message || error));
   await sendAllAnalytics({
@@ -647,7 +614,7 @@ export default async function handler(req, res) {
     const draftCandidates = [];
     if (draftOrderId) {
       draftCandidates.push(
-        supabase.from("orders").select("id, order_id, notes").eq("order_id", draftOrderId).eq("status", "draft").maybeSingle()
+        supabase.from("orders").select("id, order_id").eq("order_id", draftOrderId).eq("status", "draft").maybeSingle()
       );
     }
     draftCandidates.push(
@@ -664,7 +631,7 @@ export default async function handler(req, res) {
 
     for (const candidate of draftCandidates) {
       const { data: draftRow } = await candidate;
-      if (!draftRow || draftRow.notes === "cart draft lead") continue;
+      if (!draftRow) continue;
       const { error: updateError } = await supabase
         .from("orders")
         .update({
