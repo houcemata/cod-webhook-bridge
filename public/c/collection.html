@@ -103,11 +103,11 @@ img{display:block;max-width:100%}
 .state{position:relative;z-index:1;min-height:40vh;display:grid;place-items:center;text-align:center;color:var(--mu);font-size:1rem}
 
 /* PAGINATION */
-.pager{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px 0 12px}
-.pager button{min-height:46px;min-width:200px;max-width:100%;padding:12px 24px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--ln2);color:var(--tx);font:600 .88rem/1.3 'Changa',sans-serif;cursor:pointer;transition:.2s}
+.pager{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 0 10px}
+.pager button{padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--ln);color:var(--tx);font:600 .84rem/1 'Changa',sans-serif;cursor:pointer;transition:.2s}
 .pager button:hover:not(:disabled){border-color:var(--y);color:var(--y)}
 .pager button:disabled{opacity:.35;cursor:not-allowed}
-.pager .info{font:500 .76rem/1.4 'Changa',sans-serif;color:var(--mu)}
+.pager .info{font:600 .84rem/1 'Changa',sans-serif;color:var(--mu)}
 
 /* DIVIDER */
 .divider{border:none;border-top:1px solid var(--ln);margin:0}
@@ -728,37 +728,11 @@ function variantImage(p,v){return v?.image||pImages(p)[0]||'';}
 function productType(p){return String(p.type||p.product_type||p.productType||'').trim().toLowerCase();}
 function isSetProduct(p){const t=productType(p);return t==='set'||t.includes('set')||t.includes('split')||t.includes('triptych');}
 function isPosterProduct(p){const t=productType(p);return t==='poster'||(!isSetProduct(p)&&Number(minPrice(p))>0);}
-function catalogPinParams(){
-  const source=new URLSearchParams(location.search);
-  const result=new URLSearchParams();
-  for(const key of ['pin','featured']){const value=source.get(key);if(value)result.set(key,value);}
-  return result;
-}
-function fallbackCatalogOrder(products,pins){
-  const time=p=>{
-    if(!p.created_at)return 0;
-    const value=String(p.created_at).replace(' ','T');
-    const parsed=Date.parse(/(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(value)?value:value+'Z');
-    return Number.isFinite(parsed)?parsed:0;
-  };
-  const list=products.slice().sort((a,b)=>{
-    const at=time(a),bt=time(b),as=String(a.slug||''),bs=String(b.slug||'');
-    return Number(!!b.is_bestseller)-Number(!!a.is_bestseller)
-      ||Number(!!b.featured)-Number(!!a.featured)
-      ||bt-at||(as<bs?-1:as>bs?1:0);
-  });
-  for(const key of ['pin','featured']){
-    const wanted=(pins.get(key)||'').trim().toLowerCase();
-    if(!wanted)continue;
-    const index=list.findIndex(p=>String(p.slug||'').trim().toLowerCase()===wanted);
-    if(index>=0){list.unshift(list.splice(index,1)[0]);break;}
-  }
-  return list;
-}
+function shuffleItems(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
 function heroUrlFor(slug){const file=COLLECTION_HERO_IMAGES[slug];return file?HERO_BASE+file:'';}
 
 let collectionSlug=canonicalCollectionSlug(new URLSearchParams(location.search).get('slug')||(location.pathname.split('/').filter(Boolean)[1]||''));
-let collection=null,allItems=[],activeSub='all',typeFilter='all',visibleCount=PAGE_SIZE,searchQuery='';
+let collection=null,allItems=[],activeSub='all',typeFilter='all',page=1,searchQuery='';
 
 function toggleCollectionMenu(){
   const nav=document.getElementById('collectionNav');
@@ -891,7 +865,7 @@ function syncTypeFilter(){
   type.closest('.type-filter').classList.toggle('active',typeFilter!=='all');
 }
 function setTypeFilter(t){
-  typeFilter=t;visibleCount=PAGE_SIZE;
+  typeFilter=t;page=1;
   syncTypeFilter();
   renderGrid();
 }
@@ -908,34 +882,26 @@ function renderSubbar(){
   bar.scrollLeft=scroll;
 }
 
-function selectSub(slug){activeSub=slug;visibleCount=PAGE_SIZE;renderSubbar();renderGrid();}
+function selectSub(slug){activeSub=slug;page=1;renderSubbar();renderGrid();}
 
-function renderPager(list){
-  const pager=document.getElementById('pager');
-  if(!list.length){pager.innerHTML='';return;}
-  const shown=Math.min(visibleCount,list.length);
-  const remaining=list.length-shown;
-  pager.innerHTML=(remaining>0?'<button type="button" onclick="loadMore()">عرض المزيد (المتبقي '+remaining+')</button>':'')
-    +'<span class="info">عرض '+shown+' من '+list.length+'</span>';
-}
 function renderGrid(){
   const grid=document.getElementById('grid');
+  const pager=document.getElementById('pager');
   const list=filteredItems();
-  if(!list.length){grid.innerHTML='<div class="state">لا توجد تصاميم في هذا القسم حالياً</div>';renderPager(list);return;}
-  grid.innerHTML=list.slice(0,visibleCount).map(cardHTML).join('');
+  if(!list.length){grid.innerHTML='<div class="state">لا توجد تصاميم في هذا القسم حالياً</div>';pager.innerHTML='';return;}
+  const totalPages=Math.ceil(list.length/PAGE_SIZE);
+  if(page>totalPages)page=totalPages;
+  const start=(page-1)*PAGE_SIZE;
+  const visible=list.slice(start,start+PAGE_SIZE);
+  const cards=visible.map(cardHTML);
+  grid.innerHTML=cards.join('');
   refreshCartAwareButtons();
-  renderPager(list);
+  pager.innerHTML=totalPages<=1?'':`
+    <button onclick="goPage(${page-1})" ${page===1?'disabled':''}>← السابق</button>
+    <span class="info" dir="ltr">${page} / ${totalPages}</span>
+    <button onclick="goPage(${page+1})" ${page===totalPages?'disabled':''}>التالي →</button>`;
 }
-function loadMore(){
-  const list=filteredItems();
-  const start=Math.min(visibleCount,list.length);
-  if(start>=list.length)return;
-  visibleCount=Math.min(visibleCount+PAGE_SIZE,list.length);
-  const html=list.slice(start,visibleCount).map((p,i)=>cardHTML(p,start+i)).join('');
-  document.getElementById('grid').insertAdjacentHTML('beforeend',html);
-  refreshCartAwareButtons();
-  renderPager(list);
-}
+function goPage(p){page=p;renderGrid();window.scrollTo({top:0,behavior:'smooth'});}
 
 let loadVersion=0;
 async function load(){
@@ -946,61 +912,31 @@ async function load(){
   try{localStorage.setItem('arco_last_collection',slug);}catch(e){}
   collection=null;
   renderCollectionHero();
-  activeSub='all';visibleCount=PAGE_SIZE;searchQuery='';typeFilter='all';
+  activeSub='all';page=1;searchQuery='';typeFilter='all';
   const searchInput=document.getElementById('colSearchInput');
   if(searchInput)searchInput.value='';
   syncTypeFilter();
   renderCollectionSwitch();
   renderSubbar();
 
-  const pins=catalogPinParams();
-  const params=new URLSearchParams({slug});
-  for(const [key,value] of pins)params.set(key,value);
+  const collectionPromise=fetch(SB+'/collections?select=*&slug=eq.'+enc+'&limit=1',{headers:H})
+    .then(r=>r.json()).then(data=>Array.isArray(data)?(data[0]||null):null).catch(()=>null);
+  const productsPromise=fetch(SB+'/products?select=*&active=eq.true&collection=eq.'+enc+'&limit=500',{headers:H})
+    .then(r=>{if(!r.ok)throw new Error('catalog');return r.json();}).catch(()=>[]);
 
-  let products;
-  let fallback=false;
-  try{
-    const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),8000);
-    try{
-      const response=await fetch('/api/collection-catalog?'+params.toString(),{signal:controller.signal});
-      if(!response.ok)throw new Error('catalog');
-      const data=await response.json();
-      if(!data||!Array.isArray(data.products))throw new Error('catalog');
-      if(version!==loadVersion)return;
-      products=data.products;
-      collection=data.collection||null;
-      if(collection)document.title='ARCO | '+(collection.name_ar||slug);
-      renderSubbar();
-    }finally{clearTimeout(timer);}
-  }catch(e){
-    fallback=true;
-  }
-  if(version!==loadVersion)return;
-
-  if(fallback){
-    const collectionPromise=fetch(SB+'/collections?select=*&slug=eq.'+enc+'&limit=1',{headers:H})
-      .then(r=>r.json()).then(data=>Array.isArray(data)?(data[0]||null):null).catch(()=>null);
-    const productsPromise=fetch(SB+'/products?select=*&active=eq.true&collection=eq.'+enc+'&limit=500',{headers:H})
-      .then(r=>{if(!r.ok)throw new Error('catalog');return r.json();}).catch(()=>[]);
-
-    collectionPromise.then(data=>{
-      if(version!==loadVersion)return;
-      collection=data;
-      if(collection)document.title='ARCO | '+(collection.name_ar||slug);
-      renderSubbar();
-      renderCollectionHero();
-      if(allItems.length&&window.ARCOCart?.setCollection)window.ARCOCart.setCollection(slug,allItems,collection?.name_ar||'');
-    });
-
-    const direct=await productsPromise;
+  collectionPromise.then(data=>{
     if(version!==loadVersion)return;
-    products=fallbackCatalogOrder(Array.isArray(direct)?direct:[],pins);
-  }
+    collection=data;
+    if(collection)document.title='ARCO | '+(collection.name_ar||slug);
+    renderSubbar();
+    renderCollectionHero();
+    if(allItems.length&&window.ARCOCart?.setCollection)window.ARCOCart.setCollection(slug,allItems,collection?.name_ar||'');
+  });
 
-  allItems=Array.isArray(products)?products:[];
+  const products=await productsPromise;
+  if(version!==loadVersion)return;
+  allItems=Array.isArray(products)?shuffleItems(products):[];
   renderCollectionHero();
-  renderCollectionSwitch();
   renderGrid();
   publishCollection();
 }
@@ -1088,7 +1024,7 @@ function setCollectionSearchOpen(open){
   if(open)input.focus();
   else{
     clearTimeout(_st);
-    if(input.value||searchQuery){input.value='';searchQuery='';visibleCount=PAGE_SIZE;renderGrid();}
+    if(input.value||searchQuery){input.value='';searchQuery='';page=1;renderGrid();}
   }
 }
 function closeCollectionSearch(){
@@ -1097,7 +1033,7 @@ function closeCollectionSearch(){
 document.getElementById('collectionSearchToggle').addEventListener('click',()=>{
   setCollectionSearchOpen(!document.querySelector('.topbar').classList.contains('search-open'));
 });
-document.getElementById('colSearchInput')?.addEventListener('input',e=>{clearTimeout(_st);_st=setTimeout(()=>{searchQuery=e.target.value;visibleCount=PAGE_SIZE;renderGrid();},180);});
+document.getElementById('colSearchInput')?.addEventListener('input',e=>{clearTimeout(_st);_st=setTimeout(()=>{searchQuery=e.target.value;page=1;renderGrid();},180);});
 document.getElementById('colSearchInput')?.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeCollectionSearch();document.getElementById('collectionSearchToggle').focus();}
 });
