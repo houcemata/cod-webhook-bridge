@@ -124,7 +124,7 @@ async function saveCartDraft(res, supabase, body, phone, ip, attribution) {
     station_code: deliveryType === "pickup" ? normalizeText(body.station_code) || null : null,
     product: "سلة " + stored.length + " قطع",
     variable: stored.map((item) => item.variant).join(" + ").slice(0, 250),
-    prix_total: Math.max(0, subtotal - (body.bundle === true ? 0 : orderValueDiscount(subtotal))) + shippingCost,
+    prix_total: Math.max(0, subtotal - orderValueDiscount(subtotal)) + shippingCost,
     shipping_cost: shippingCost,
     status: "draft",
     from_draft: true,

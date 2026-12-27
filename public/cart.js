@@ -62,11 +62,11 @@
   }
 
   // ── Full cart totals ──
-  function computeTotals(cart, bundle = coBundle) {
+  function computeTotals(cart) {
     const subtotal = cart.reduce((s, i) => s + Number(i.price || 0), 0);
     const { posterFreeDiscount, freeCartIdx, freeCount } = computePosterDiscount(cart);
     const afterPosters = Math.max(0, subtotal - posterFreeDiscount);
-    const thresh = bundle ? 0 : thresholdDiscount(afterPosters);
+    const thresh = thresholdDiscount(afterPosters);
     const totalDiscount = posterFreeDiscount + thresh;
     return {
       subtotal,
@@ -247,7 +247,9 @@
     arabicError,
     open: openDrawer,
     // Same math the server applies; lets landing pages show real prices.
-    totals(items, bundle) { return items ? computeTotals(items, bundle === undefined ? coBundle : bundle) : computeTotals(read()); },
+    totals(items) { return computeTotals(items || read()); },
+    discountTiers: THRESHOLDS.slice().reverse(),
+    discountNudge(items) { return discountNudge(items); },
     track: trackFunnel,
     // Replace the cart with these items and jump straight to the COD form.
     checkout(items, opts = {}) {
@@ -402,6 +404,14 @@
       '.arco-bundle-summary bdi{flex:none;color:#F5C500;font-weight:700}',
       '.arco-bundle-summary li:only-child{grid-column:1 / -1}',
       '.arco-bundle-summary li>span{display:block;overflow:visible;overflow-wrap:anywhere}'
+    ].join('');
+    style.textContent += [
+      '.arco-breakdown{margin:0 0 14px;padding:9px 11px;border:1px solid rgba(245,197,0,.3);border-radius:10px;background:#141414;font:600 .8rem/1.5 Changa,sans-serif}',
+      '.arco-breakdown>div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}',
+      '.arco-breakdown .discount{color:#9be7b1}',
+      '.arco-breakdown [data-breakdown]{direction:ltr;unicode-bidi:isolate}',
+      '.arco-breakdown .final{border-top:1px solid rgba(255,255,255,.1);margin-top:4px;padding-top:5px;font-weight:800}',
+      '.arco-breakdown-nudge{margin:7px 0 0;padding-top:7px;border-top:1px solid rgba(255,255,255,.1);color:#F5C500;font-size:.75rem;text-align:center}'
     ].join('');
     document.head.appendChild(style);
 
@@ -744,6 +754,60 @@
   const WILAYA_COMMUNES = Object.fromEntries(Object.entries(WILAYA_DATA).map(([key, value]) => [key.slice(0, 2), value]));
   let coShipping = { home_delivery: 0, stop_desk: 0 }, coDelivery = 'home', coDesks = null;
 
+  function discountNudge(cart) {
+    if (!cart.length) return null;
+    const t = computeTotals(cart);
+    const base = t.subtotal - t.posterFreeDiscount;
+    const next = nextThreshold(base);
+    const count = cart.reduce((n, i) => n + (normalizeType(i) === 'set' ? 3 : 1), 0);
+    const remaining = next ? next.min - base : 0;
+    if (count < 3 && !(next && remaining <= 500)) return null;
+    const neg = v => '\u2066-' + amount(v) + '\u2069';
+    const current = t.thresholdDiscount ? 'خصم ' + neg(t.thresholdDiscount) + ' مفعّل' : '';
+    if (!next) return { text: 'أعلى خصم إضافي ' + neg(t.thresholdDiscount) + ' دج مفعّل ✓', upgrade: false, freeUpgrade: false };
+
+    let best = null;
+    if (remaining <= 500) {
+      const seen = new Set();
+      cart.forEach((item, idx) => {
+        if (!upgradeFor(item)) return;
+        const key = slugOf(item) || String(idx);
+        if (seen.has(key)) return;
+        seen.add(key);
+        // Changing a design's size on /bundle changes every copy of that design.
+        const changed = cart.map((it, j) => {
+          const same = slugOf(item) ? slugOf(it) === slugOf(item) : j === idx;
+          const up = same ? upgradeFor(it) : null;
+          return up ? { ...it, price: up.price, variant: up.variant } : it;
+        });
+        const nt = computeTotals(changed);
+        if (nt.thresholdDiscount >= next.off && (!best || nt.total < best.total)) best = nt;
+      });
+    }
+    let text;
+    const freeUpgrade = !!best && best.total <= t.total;
+    if (freeUpgrade) {
+      text = 'كبّر لوحة إلى \u206640×60\u2069 بدون زيادة · خصم ' + neg(next.off) + ' دج!';
+    } else if (best) {
+      text = (current ? current + ' · ' : '') + 'كبّر لوحة لخصم ' + neg(next.off) + ' دج!';
+    } else {
+      text = (current ? current + ' · ' : '') + 'باقي ' + amount(remaining) + ' دج لخصم ' + neg(next.off) + ' دج';
+    }
+    return { text, upgrade: !!best, freeUpgrade };
+  }
+
+  function bundleBreakdownHTML(cart, t) {
+    const n = discountNudge(cart);
+    const row = (key, label, value, cls) => '<div class="' + (cls || '') + '"><span>' + label + '</span><span data-breakdown="' + key + '">' + value + '</span></div>';
+    return '<div class="arco-breakdown" id="co-breakdown" aria-label="تفاصيل السعر">'
+      + row('subtotal', 'المجموع قبل التخفيض', money(t.subtotal))
+      + row('free', 'لوحات مجانية' + (t.freeCount ? ' (' + t.freeCount + ')' : ''), (t.posterFreeDiscount ? '− ' : '') + money(t.posterFreeDiscount), 'discount')
+      + row('threshold', 'خصم إضافي على الطلب', (t.thresholdDiscount ? '− ' : '') + money(t.thresholdDiscount), 'discount')
+      + row('total', 'المجموع بدون توصيل', money(t.total), 'final')
+      + (n ? '<p class="arco-breakdown-nudge">' + esc(n.text) + '</p>' : '')
+      + '</div>';
+  }
+
   function bundleSummaryHTML(cart) {
     return '<ul class="arco-bundle-summary" aria-label="محتوى الباقة">' + cart.map(it =>
       '<li>' + (it.image ? '<img src="' + esc(it.image) + '" alt="" width="36" height="36" decoding="async">' : '')
@@ -760,9 +824,9 @@
     d.innerHTML = `
       <div class="arco-dh"><h3>إتمام الطلب</h3><button type="button" class="arco-back" onclick="${coBundle ? 'ARCOCart_close()' : 'ARCOCart.open()'}" aria-label="${coBundle ? 'الرجوع إلى اختيار اللوحات' : 'الرجوع إلى السلة'}">→</button>${closeButton()}</div>
       <div class="arco-items">
-        ${t.posterFreeDiscount > 0 ? `<div class="arco-promo arco-checkout-promo">🎁 لوحات مجانية: − ${money(t.posterFreeDiscount)}</div>` : ''}
-        ${t.thresholdDiscount > 0 ? `<div class="arco-promo arco-checkout-promo thresh active">💥 خصم الطلب: − ${money(t.thresholdDiscount)}</div>` : ''}
-        ${coBundle ? bundleSummaryHTML(cart) : ''}
+        ${!coBundle && t.posterFreeDiscount > 0 ? `<div class="arco-promo arco-checkout-promo">🎁 لوحات مجانية: − ${money(t.posterFreeDiscount)}</div>` : ''}
+        ${!coBundle && t.thresholdDiscount > 0 ? `<div class="arco-promo arco-checkout-promo thresh active">💥 خصم الطلب: − ${money(t.thresholdDiscount)}</div>` : ''}
+        ${coBundle ? bundleSummaryHTML(cart) + bundleBreakdownHTML(cart, t) : ''}
         <div class="arco-field"><label for="co-name">الاسم الكامل</label><input id="co-name" name="name" type="text" autocomplete="name"></div>
         <div class="arco-field"><label for="co-phone">رقم الهاتف</label><input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX"></div>
         <div class="arco-field"><label for="co-wilaya">الولاية</label><select id="co-wilaya" onchange="ARCOCart_wilaya()"><option value="">اختر الولاية</option>${WILAYAS.map(w => `<option value="${w[0]}|${w[1]}">${w[0]} - ${w[1]}</option>`).join('')}</select></div>

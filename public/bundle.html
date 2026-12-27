@@ -207,12 +207,30 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 .bar.many .set-group .slot{height:44px}
 .bar.many .cta{grid-column:1 / -1}
 .bar.many #barHint{font-size:.82rem;text-wrap:balance}
+.pack-discount{font:800 .68rem/1.4 'Changa',sans-serif;color:var(--y);white-space:normal}
+.tiers{display:flex;align-items:center;justify-content:space-between;gap:2px;margin-top:8px;min-height:28px;padding:3px 5px;border:1px solid var(--ln);border-radius:8px;background:#111;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font:600 .62rem/1.4 'Changa',sans-serif;color:#bbb}
+.tiers::-webkit-scrollbar{display:none}
+.tiers-label{flex:none;color:var(--tx);font-weight:700}
+.tier{flex:none;padding:1px 2px;border-radius:5px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.tier.active{background:var(--y);color:#080808;font-weight:800}
+.discount-nudge{grid-column:1 / -1;width:100%;min-width:0;text-align:center;font:700 .72rem/1.45 'Changa',sans-serif;color:#d8d8d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.discount-nudge[hidden]{display:none}
+.discount-nudge.upgrade{color:var(--y);background:rgba(245,197,0,.12);border-radius:6px;padding:2px 5px}
+@media(max-width:359px){
+ .tiers{font-size:.56rem;gap:1px;padding-inline:3px}
+ .tier{padding-inline:1px}
+ .discount-nudge{white-space:normal;font-size:.68rem}
+}
+@media(min-width:560px){
+ .tiers{justify-content:center;gap:16px;font-size:.78rem}
+ .bar.six .discount-nudge{flex:0 0 100%}
+}
 </style>
 <script src="/meta-pixel.js?v=20261227-bundle-sets" defer></script>
 <script src="/tiktok-pixel.js?v=20261227-bundle-sets" defer></script>
 <script src="/attribution.js" defer></script>
 <script src="/draft-capture.js?v=20261227-bundle-sets" defer></script>
-<script src="/cart.js?v=20261227-bundle-sets" defer></script>
+<script src="/cart.js?v=20261227-bundle-thresholds" defer></script>
 </head>
 <body>
 <a class="skip" href="#designs">انتقل إلى التصاميم</a>
@@ -241,6 +259,7 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 
   <section class="wrap" aria-label="الباقات">
     <div class="packs" role="radiogroup" aria-label="اختر الباقة" id="packs"></div>
+    <div class="tiers" id="tiers" aria-label="خصم إضافي تلقائي حسب قيمة الطلب بعد اللوحات المجانية"></div>
   </section>
 
   <section class="wrap" id="designs" aria-label="التصاميم">
@@ -262,6 +281,7 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
   <div class="progress" aria-hidden="true"><i id="progress"></i></div>
   <div class="wrap">
     <div class="bar-top"><span id="barHint" aria-live="polite">اختر اللوحة الأولى (1/3)</span><div class="bar-sum"><strong class="num" id="total">—</strong><span id="totalSub">التوصيل حسب الولاية</span></div></div>
+    <div class="discount-nudge" id="discountNudge" aria-live="polite" hidden></div>
     <div class="slots" id="slots" aria-label="لوحات الباقة"></div>
     <button class="cta" id="cta" type="button" aria-disabled="true">اختر 3 تصاميم</button>
   </div>
@@ -313,7 +333,7 @@ function sizePrice(size){
   for(const p of state.bySlug.values()){if(isSet(p))continue;const v=variantFor(p,size);if(v)return Number(v.price);}
   return 0;
 }
-function totalsFor(items){return window.ARCOCart?window.ARCOCart.totals(items,true):null;}
+function totalsFor(items){return window.ARCOCart?window.ARCOCart.totals(items):null;}
 function packTotals(n){
   const price=sizePrice(SIZES[0].label);if(!price)return null;
   return totalsFor(Array.from({length:n},()=>({price,product_type:'poster'})));
@@ -330,6 +350,7 @@ function renderPacks(){
       +'<span class="t">'+esc(p.title)+'</span>'
       +'<strong class="pr num" data-pack-price>'+(t?money(t.total):'…')+'</strong>'
       +'<span class="per">'+(t?'<span class="num">'+money(per)+'</span> للوحة':'')+'</span>'
+      +(t&&t.thresholdDiscount?'<span class="pack-discount">خصم إضافي <bdi dir="ltr">-'+t.thresholdDiscount+'</bdi> دج</span>':'')
       +'</button>';
   }).join('');
 }
@@ -559,6 +580,16 @@ function renderBar(){
   const shown=enabled?t:packTotals(n);
   document.getElementById('total').textContent=shown?money(shown.total):'—';
   document.getElementById('totalSub').textContent=shown&&shown.totalDiscount?'توفّر '+money(shown.totalDiscount)+' + التوصيل':'التوصيل حسب الولاية';
+  const tiers=window.ARCOCart?.discountTiers||[];
+  const active=count>0&&t?t.thresholdDiscount:0;
+  document.getElementById('tiers').innerHTML=tiers.length?'<span class="tiers-label">خصم إضافي</span>'+tiers.map(tier=>
+    '<span class="tier'+(active===tier.off?' active':'')+'" data-tier="'+tier.min+'"'+(active===tier.off?' aria-current="true"':'')+'>'+tier.min+'+ −'+tier.off+'</span>'
+  ).join(''):'';
+  const discount=window.ARCOCart?window.ARCOCart.discountNudge(items):null;
+  const discountEl=document.getElementById('discountNudge');
+  discountEl.hidden=!discount;
+  discountEl.textContent=discount?discount.text:'';
+  discountEl.classList.toggle('upgrade',!!(discount&&discount.upgrade));
   const cta=document.getElementById('cta');
   cta.setAttribute('aria-disabled',String(!enabled));
   cta.textContent=enabled?'أتمم الطلب':count===0&&n===1?'اختر تصميم واحد':'باقي '+designsWord(n-count);
