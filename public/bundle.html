@@ -257,7 +257,13 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 .tile .art-wall.mockup img{width:100%;height:100%;position:absolute;inset:0 0 12px;object-fit:contain;background:transparent}
 
 @media(max-width:799px){
- .grid.gallery .tile.is-set.has-art{grid-column:1 / -1}
+ .grid.gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+ .grid.gallery .tile.is-set{grid-column:1 / -1}
+ .grid.gallery .wrapped-panel{--depth:5px}
+ .grid.gallery .tile:not(.is-set) .art-wall{padding:2px 7px 12px 2px}
+ .grid.gallery .tile:not(.is-set) .ctl{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:3px}
+ .grid.gallery .tile:not(.is-set) .ctl button{width:28px;height:36px;font-size:1.15rem}
+ .grid.gallery .tile:not(.is-set) .ctl .sel{width:100%;height:36px;padding:0 2px 0 11px;background-position:left 3px center;background-size:8px 5px;font-size:.68rem}
  .grid.gallery .tile.is-set.has-art .art-wall{padding:2px 10px 16px 2px}
  .grid.gallery .tile.is-set.has-art .art-group.split{width:100%;gap:14px}
  .grid.gallery .tile.is-set.has-art .ctl{display:grid;grid-template-columns:minmax(0,1fr) 44px 110px 44px minmax(0,1fr);gap:5px}
@@ -278,7 +284,7 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 }
 .grid.gallery .tile:active .art-group{transform:translateY(-2px);transition-duration:.1s}
 @media(max-width:359px){
- .grid.gallery{gap:22px 12px}
+ .grid.gallery{gap:16px 8px}
  .art-wall{padding:2px 9px 16px 2px}
  .grid.gallery .tile.is-set.has-art .art-wall{padding:28px 9px 16px 2px}
  .grid.gallery .tile.is-set.has-art .set-badge{top:0;bottom:auto}
@@ -492,7 +498,7 @@ function mockupHTML(p,loading){
 function galleryEnabled(){return !!ARTWORK_BASE||state.all.some(p=>!!p.artwork_url);}
 function tileHTML(p,index){
   const n=state.picks.filter(k=>k.slug===p.slug).length;
-  const loading=index<2?'loading="eager" fetchpriority="high"':'loading="lazy" decoding="async"';
+  const loading=index<3?'loading="eager" fetchpriority="high"':'loading="lazy" decoding="async"';
   const art=artworkOf(p);
   let visual=mockupHTML(p,loading);
   if(art){
@@ -520,25 +526,32 @@ function visible(){
       const ids=new Set(pinned.map(p=>p.slug));
       pinned.sort((a,b)=>Number(isSet(a))-Number(isSet(b)));
       const rest=list.filter(p=>!ids.has(p.slug));
-      // Keep all eight single samples first, followed by the four sample sets.
+      // Sample singles and sets join the same 3-singles-then-1-set rhythm, samples first.
+      if(galleryEnabled()&&state.type==='all'){
+        const restSingles=rest.filter(p=>!isSet(p)),restSets=rest.filter(isSet);
+        return arrangeGallery(pinned.filter(p=>!isSet(p)).concat(restSingles),pinned.filter(isSet).concat(restSets));
+      }
       return pinned.concat(arrange(rest));
     }
   }
   if(state.type!=='all')return list;
   return arrange(list);
 }
+// Mobile gallery is 3 columns and every set takes a full row, so place 3 singles before each set.
+function arrangeGallery(singles,sets){
+  const out=[];let i=0,j=0;
+  while(i<singles.length||j<sets.length){
+    for(let k=0;k<3&&i<singles.length;k++)out.push(singles[i++]);
+    if(j<sets.length)out.push(sets[j++]);
+  }
+  return out;
+}
 function arrange(list){
   if(state.type!=='all')return list;
   // Show both single posters and ready-made sets near the top of the combined grid.
   const singles=list.filter(p=>!isSet(p)),sets=list.filter(isSet);
   const out=[];let i=0,j=0;
-  if(galleryEnabled()){
-    while(i<singles.length||j<sets.length){
-      for(let k=0;k<2&&i<singles.length;k++)out.push(singles[i++]);
-      if(j<sets.length)out.push(sets[j++]);
-    }
-    return out;
-  }
+  if(galleryEnabled())return arrangeGallery(singles,sets);
   while(i<singles.length||j<sets.length){
     if(i<singles.length)out.push(singles[i++]);
     if(j<sets.length)out.push(sets[j++]);
@@ -952,7 +965,7 @@ function springBackTiles(){
   }
   if(hasGsap()){
    s.tween=window.gsap.to(s,{
-    rx:0,ry:0,ty:0,duration:.74,ease:'elastic.out(1, 0.48)',overwrite:true,
+    rx:0,ry:0,ty:0,duration:.6,ease:'elastic.out(0.7, 0.65)',overwrite:true,
     onUpdate:()=>applyWallTransform(wall,s),
     onComplete:()=>{s.tween=null;s.rx=0;s.ry=0;s.ty=0;applyWallTransform(wall,s);}
    });
@@ -990,9 +1003,9 @@ function updateTilt(){
   const r=tile.getBoundingClientRect();
   const isSetTile=tile.classList.contains('is-set');
   const colSign=isSetTile?0:((r.left+r.width/2)<vw/2?-1:1);
-  const targetRx=Math.max(-21,Math.min(21,-velNorm*20.5));
-  const targetRy=colSign*velNorm*6;
-  const targetTy=velNorm*(colSign>0?13:colSign<0?7:10);
+  const targetRx=Math.max(-10,Math.min(10,-velNorm*10.25));
+  const targetRy=colSign*velNorm*3;
+  const targetTy=velNorm*(colSign>0?6.5:colSign<0?3.5:5);
   reads.push({wall,targetRx,targetRy,targetTy});
  }
  let moving=false;
@@ -1033,8 +1046,8 @@ const motionObserver='IntersectionObserver' in window?new IntersectionObserver(e
   if(hasGsap()){
    newlyEntered.forEach((tile,i)=>{
     window.gsap.fromTo(tile,
-     {opacity:0,y:54,scale:.86,rotateX:18,transformPerspective:800},
-     {opacity:1,y:0,scale:1,rotateX:0,duration:.64,delay:Math.min(i,5)*.06,ease:'back.out(1.45)',clearProps:'transform,opacity'}
+     {opacity:0,y:28,scale:.93,rotateX:10,transformPerspective:800},
+     {opacity:1,y:0,scale:1,rotateX:0,duration:.48,delay:Math.min(i,5)*.05,ease:'back.out(1.15)',clearProps:'transform,opacity'}
     );
    });
   }else if(Element.prototype.animate){
@@ -1050,7 +1063,11 @@ function observeCatalog(){
  if(!motionObserver)return;
  motionObserver.disconnect();
  motionTiles.clear();
- motionCatalog.querySelectorAll('.tile').forEach(tile=>motionObserver.observe(tile));
+ const fold=(window.innerHeight||0)*1.05;
+ motionCatalog.querySelectorAll('.tile').forEach(tile=>{
+  if(tile.getBoundingClientRect().top<fold)enteredTiles.add(tile.dataset.slug);
+  motionObserver.observe(tile);
+ });
 }
 window.addEventListener('scroll',onScrollMotion,{passive:true});
 window.addEventListener('resize',()=>{if(!reducedMotion.matches&&motionTiles.size)springBackTiles();},{passive:true});
@@ -1162,20 +1179,24 @@ function makeEdgeTexture(THREE,img,side){
 }
 function makeBackTexture(THREE){
  const c=document.createElement('canvas');
- c.width=256;c.height=360;
+ c.width=256;c.height=256;
  const ctx=c.getContext('2d');
- ctx.fillStyle='#16161a';
+ // Raw brown hardboard backing: warm brown base with fine speckle grain (no wood stripes).
+ ctx.fillStyle='#6b4c35';
  ctx.fillRect(0,0,c.width,c.height);
- ctx.strokeStyle='#23232a';
- ctx.lineWidth=10;
- ctx.strokeRect(14,14,c.width-28,c.height-28);
- ctx.fillStyle='#0d0d10';
- ctx.fillRect(c.width/2-18,28,36,8);
- ctx.fillStyle='#3b3b44';
- ctx.font='700 28px sans-serif';
- ctx.textAlign='center';
- ctx.textBaseline='middle';
- ctx.fillText('ARCO',c.width/2,c.height/2);
+ const img=ctx.getImageData(0,0,c.width,c.height),d=img.data;
+ for(let i=0;i<d.length;i+=4){
+  const n=(Math.random()-.5)*34,m=(Math.random()-.5)*10;
+  d[i]+=n+m;d[i+1]+=n*.8+m*.5;d[i+2]+=n*.6;
+ }
+ ctx.putImageData(img,0,0);
+ for(let k=0;k<2600;k++){
+  const x=Math.random()*c.width,y=Math.random()*c.height;
+  ctx.fillStyle=Math.random()<.55?'rgba(58,38,24,'+(0.18+Math.random()*.3).toFixed(2)+')':'rgba(150,112,78,'+(0.14+Math.random()*.26).toFixed(2)+')';
+  ctx.fillRect(x,y,1,1);
+ }
+ ctx.fillStyle='rgba(94,65,44,0.10)';
+ ctx.fillRect(0,0,c.width,c.height);
  const tex=new THREE.CanvasTexture(c);
  tex.colorSpace=THREE.SRGBColorSpace;
  tex.needsUpdate=true;
@@ -1293,7 +1314,7 @@ async function mountThreeZoom(p,art,token,fallbackSource){
 
   const group=new THREE.Group();
   const backTex=makeBackTexture(THREE);
-  const backMat=new THREE.MeshStandardMaterial({map:backTex,roughness:0.86,metalness:0.02});
+  const backMat=new THREE.MeshStandardMaterial({map:backTex,roughness:0.85,metalness:0.02});
   viewer3d.disposables.push(backTex,backMat);
   const maxAniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 
