@@ -107,6 +107,11 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 .slot .sz{position:absolute;z-index:4;inset-inline:0;bottom:0;width:100%;padding:0;border:0;border-top:1px solid rgba(245,197,24,.28);border-radius:0;background:rgba(8,8,8,.92);color:var(--y);font:800 .58rem/16px 'Changa',sans-serif;text-align:center;direction:ltr;cursor:pointer}
 .slot .sz:active{background:var(--y);color:#080808}
 .slot .fr{display:none}
+.slot.free-slot{border-color:var(--y);color:var(--y)}
+.slot.free-slot:not(.filled){align-items:flex-start;padding-top:9px}
+.slot.free-slot:not(.filled) .fr,.slot.filled .fr{display:block;position:absolute;z-index:5;left:2px;right:2px;inset-inline:2px;border-radius:4px;background:var(--y);color:#080808;font:800 .5rem/12px 'Changa',sans-serif;text-align:center;white-space:nowrap;pointer-events:none}
+.slot.free-slot:not(.filled) .fr{bottom:3px}
+.slot.filled .fr{top:auto;bottom:18px;box-shadow:0 0 0 1px rgba(8,8,8,.6)}
 .slot.set-slot{border-color:var(--y)}
 .set-group{display:flex;gap:2px;flex:none;padding:2px;margin:-2px;border:1px solid var(--y);border-radius:10px}
 .set-group .slot{border-radius:5px;border-width:0}
@@ -690,12 +695,15 @@ function stepPrompt(count,n,t){
   return 'اختر اللوحة '+next+' من 6'+(next===6?' (مجاناً!)':'');
 }
 let renderedCount=0;
+// Slot positions 3, 6, 9… are the free ones once enough panels are picked (1 free per 3 posters).
+function freeSlot(index){return (index+1)%3===0&&(index+1)/3<=freeSlotCount;}
+let freeSlotCount=0;
 function renderBar(){
   const n=state.pack,count=used();
   const items=state.picks.map(itemFor);
   const t=totalsFor(items);
   const enabled=canCheckout();
-  const freeIdx=enabled&&t?t.freeCartIdx:new Set();
+  freeSlotCount=t?t.freeCount:0;
   let index=0;
   const html=state.picks.map((pick,pi)=>{
     const p=state.bySlug.get(pick.slug);
@@ -704,16 +712,20 @@ function renderBar(){
     let group='';
     for(let part=0;part<weight(p);part++){
       const slotArt=artworkOf(p);
-      group+='<div class="slot filled'+(set?' set-slot':'')+(freeIdx.has(pi)?' free':'')+'" data-pick="'+pi+'" data-type="'+(set?'set':'poster')+'">'
+      group+='<div class="slot filled'+(set?' set-slot':'')+(freeSlot(index)?' free':'')+'" data-pick="'+pi+'" data-type="'+(set?'set':'poster')+'">'
         +(slotArt?'<img data-slot-artwork crossorigin="anonymous" data-fallback="'+esc(imageOf(p))+'" src="'+esc(slotArt.urls[part])+'"':'<img src="'+esc(imageOf(p))+'"')+' alt="'+esc(p.name)+'" width="38" height="54" decoding="async">'
         +'<button type="button" class="rm" data-slot="'+pi+'" aria-label="أزل '+esc(p.name)+(set?' (الباقة الثلاثية كاملة)':'')+' من الباقة"><span aria-hidden="true">×</span></button>'
         +'<button type="button" class="sz" data-slot-size="'+pi+'" aria-label="تغيير مقاس '+esc(p.name)+' ('+esc(size.short)+')">'+esc(size.short)+'</button>'
+        +(freeSlot(index)&&!set?'<span class="fr" aria-hidden="true">مجاناً</span>':'')
         +'</div>';
       index++;
     }
     return set?'<div class="set-group" role="group" aria-label="باقة ثلاثية">'+group+'</div>':group;
   });
-  for(;index<n;index++)html.push('<span class="slot'+(index===count?' active':'')+'" aria-label="اللوحة '+(index+1)+' فارغة">'+ (index+1) +'</span>');
+  for(;index<n;index++){
+    const freeEmpty=(index+1)%3===0;
+    html.push('<span class="slot'+(index===count?' active':'')+(freeEmpty?' free-slot':'')+'" aria-label="اللوحة '+(index+1)+' فارغة'+(freeEmpty?' (مجاناً)':'')+'">'+(index+1)+(freeEmpty?'<span class="fr" aria-hidden="true">مجاناً</span>':'')+'</span>');
+  }
   const slots=document.getElementById('slots');
   const previousScroll=slots.scrollLeft;
   slots.innerHTML=html.join('');
@@ -738,9 +750,9 @@ function renderBar(){
   document.getElementById('progress').style.width=Math.min(100,count/target*100)+'%';
   document.getElementById('bundleCartCount').textContent=String(count);
   document.getElementById('barHint').textContent=stepPrompt(count,n,t);
-  const shown=enabled?t:packTotals(n);
-  document.getElementById('total').textContent=shown?money(shown.total):'—';
-  document.getElementById('totalSub').textContent=shown&&shown.totalDiscount?'توفّر '+money(shown.totalDiscount)+' + التوصيل':'التوصيل حسب الولاية';
+  // Bottom bar always shows what the picked panels cost so far (0 DZD when empty), never a projected pack price.
+  document.getElementById('total').textContent=t?money(count?t.total:0):'—';
+  document.getElementById('totalSub').textContent=count&&t&&t.totalDiscount?'توفّر '+money(t.totalDiscount)+' + التوصيل':'التوصيل حسب الولاية';
   const tiers=window.ARCOCart?.discountTiers||[];
   const active=count>0&&t?t.thresholdDiscount:0;
   document.getElementById('tiers').innerHTML=tiers.length?'<span class="tiers-label">خصم إضافي</span>'+tiers.map(tier=>
