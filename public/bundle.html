@@ -66,7 +66,7 @@ footer a{padding:6px 0;min-height:28px}
 .counter.bump{animation:bump .3s}
 @keyframes bump{50%{transform:scale(1.3)}}
 .slots{display:flex;gap:6px}
-.slot{position:relative;flex:1;max-width:56px;aspect-ratio:1;border:1.5px dashed rgba(255,255,255,.22);border-radius:8px;background:#141414}
+.slot{position:relative;flex:1;max-width:44px;aspect-ratio:38/54;border:1.5px dashed rgba(255,255,255,.22);border-radius:7px;background:#141414}
 .slot.filled{border:1.5px solid var(--tx)}
 .slot.free{border-color:var(--y)}
 .slot img{width:100%;height:100%;object-fit:cover;border-radius:6px}
@@ -100,23 +100,24 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 .bar.ready #barHint{color:var(--y)}
 .counter{font-size:.78rem}
 .slots{display:flex;gap:6px;min-width:0}
-.slot{display:flex;align-items:center;justify-content:center;flex:0 0 48px;width:48px;height:50px;max-width:none;overflow:hidden;color:var(--mu);font:700 .85rem/1 'Changa',sans-serif}
+.slot{display:flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:54px;max-width:none;overflow:hidden;color:var(--mu);font:700 .85rem/1 'Changa',sans-serif}
 .slot.active{border-color:var(--y);color:var(--y);background:rgba(245,197,0,.1)}
 .slot.filled{border-color:rgba(255,255,255,.45)}
 .slot.free{border-color:var(--y)}
 .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
 .slot .rm{position:absolute;z-index:3;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:6px;background:transparent}
-.slot .rm span{position:absolute;top:2px;left:2px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(8,8,8,.9);color:#fff;font:700 .9rem/1 'Changa',sans-serif}
+.slot .rm span{position:absolute;top:2px;left:2px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(8,8,8,.9);color:#fff;font:700 .82rem/1 'Changa',sans-serif}
 .slot .rm:focus-visible{outline-offset:-3px}
-.slot .sz{inset-inline:0;bottom:0;border-radius:0;font-size:.62rem;line-height:16px}
+.slot .sz{inset-inline:0;bottom:0;border-radius:0;font-size:.58rem;line-height:15px}
 .slot .fr{display:none}
 .slot.set-slot{border-color:var(--y)}
 .set-group{display:flex;gap:2px;flex:none;padding:2px;margin:-2px;border:1px solid var(--y);border-radius:10px}
 .set-group .slot{border-radius:5px;border-width:0}
 
-.bar.six .slots{grid-column:1 / -1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.bar.six .set-group{grid-column:span 3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:2px}
-.bar.six .slot{width:100%;height:48px;min-width:0}
+.bar.six .slots{grid-column:1 / -1;display:flex;justify-content:flex-start;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px;scrollbar-width:none}
+.bar.six .set-group{display:flex;flex:none;margin:0;padding:2px}
+.bar.six .slot{flex:0 0 38px;width:38px;height:54px;min-width:0}
+.bar.six .set-group .slot{flex:0 0 36px;width:36px;height:50px}
 .bar.six .cta{grid-column:1 / -1}
 .bar-sum{display:flex;align-items:baseline;gap:6px;flex:none}
 .bar-sum strong{font-size:1.05rem}
@@ -126,7 +127,7 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 .toast{bottom:calc(var(--bar-h,150px) + 10px);text-align:center}
 .more{min-height:44px}
 @media(max-width:359px){
- .slot{flex-basis:44px;width:44px;height:48px}
+ .slot{flex-basis:34px;width:34px;height:48px}
  .slots{gap:4px}
  .tile .ctl{padding:3px;gap:3px}
  .tile .ctl button{width:40px}
@@ -136,7 +137,7 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
  .bar.six .wrap{display:flex;flex-wrap:wrap}
  .bar.six .bar-top{width:100%}
  .bar.six .slots{display:flex;flex:none}
- .bar.six .slot{width:52px;flex:0 0 52px}
+ .bar.six .slot{width:40px;flex:0 0 40px;height:56px}
  .bar.six .set-group{display:flex}
  .bar.six .cta{flex:1;width:auto}
 }
@@ -202,9 +203,9 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
  .hero-main,.hero-image{min-height:180px}
 }
 .bar.many .slots{grid-column:1 / -1;display:flex;gap:6px;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:2px;scrollbar-width:thin;scrollbar-color:rgba(245,197,0,.4) transparent}
-.bar.many .slot{flex:0 0 48px;width:48px;height:48px}
+.bar.many .slot{flex:0 0 38px;width:38px;height:54px}
 .bar.many .set-group{display:flex;flex:none;margin:0;padding:2px}
-.bar.many .set-group .slot{height:44px}
+.bar.many .set-group .slot{flex:0 0 36px;width:36px;height:50px}
 .bar.many .cta{grid-column:1 / -1}
 .bar.many #barHint{font-size:.82rem;text-wrap:balance}
 .pack-discount{font:800 .68rem/1.4 'Changa',sans-serif;color:var(--y);white-space:normal}
@@ -296,7 +297,7 @@ body{padding-bottom:calc(var(--bar-h,150px) + 12px)}
 
 /* Scroll, zoom and add-to-bundle motion (Option 2: GSAP + lazy Three.js 3D viewer). */
 .tile .art-wall{touch-action:pan-y pinch-zoom;transform-style:preserve-3d;will-change:transform}
-.tile .wrapped-panel,.tile .art-wall.mockup img{cursor:zoom-in;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tile .wrapped-panel,.tile .art-wall.mockup img{cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tile .wrapped-panel img{-webkit-user-drag:none}
 .tile .art-wall:focus-visible{outline:2px solid var(--y);outline-offset:3px}
 .tile .art-wall.is-pressing .wrapped-panel{filter:drop-shadow(0 0 12px rgba(245,197,0,.38)) drop-shadow(4px 8px 8px rgba(0,0,0,.92))}
@@ -472,9 +473,10 @@ function renderPacks(){
   }).join('');
 }
 
-// Sample artwork for the bundle preview. Other products keep their existing mockups.
-const ARTWORK_BASE='/bundle-3d-sample';
-const ARTWORK_FILES={"AES01":[1,420,606],"onep03":[1,420,606],"AS14":[1,420,606],"AS20":[1,420,606],"AP01":[0,420,606],"AP09":[0,420,606],"AP15":[0,420,606],"AP16":[0,420,606],"AP25":[0,420,606],"AP33":[0,420,606],"attack-on-titan-02":[0,420,606],"demon-slayer-02":[0,420,606]};
+// Full 864-design bleed-cropped WebP catalog hosted on Cloudflare R2.
+const ARTWORK_BASE='https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/panels';
+const ARTWORK_FILES={"AES01":[1,420,606],"MOT03":[0,420,606],"GOW01":[0,420,606],"GOT03":[0,420,606],"BMW02":[0,420,606],"BMW03":[0,420,606],"BMW04":[1,420,606],"BMW05":[1,420,606],"BMW06":[1,420,606],"BMW07":[1,420,606],"BMW08":[1,420,606],"MOT09":[0,420,606],"BB01":[0,420,606],"PG01":[0,420,606],"GOW02":[0,420,606],"bat03":[0,420,606],"BMW13":[0,420,606],"F4I01":[0,420,606],"DBO01":[0,420,606],"9GR01":[0,420,606],"9GR02":[0,420,606],"UI01":[0,420,606],"MER03":[0,420,606],"CR02":[1,420,606],"MOT14":[0,420,606],"GOT05":[0,420,606],"MER04":[0,420,606],"BB03":[0,420,606],"GOT06":[0,420,606],"YFS01":[1,420,606],"TSV01":[0,420,606],"KD01":[1,420,606],"ess03":[1,420,606],"MOT16":[1,420,606],"MOT17":[0,420,606],"nsh01":[0,420,606],"supra03":[1,420,606],"nsg01":[1,420,606],"MOT18":[1,420,606],"gow05":[1,420,606],"rr15":[1,420,606],"onep03":[1,420,606],"TLOU02":[0,420,606],"BB04":[0,420,606],"wrc01":[0,420,606],"BB05":[0,420,606],"yr01":[1,420,606],"AS08":[1,420,299],"AS14":[1,420,606],"AS20":[1,420,606],"AS24":[1,420,606],"AS28":[1,420,606],"AP01":[0,420,606],"AP03":[0,420,299],"AP09":[0,420,606],"AP10":[0,420,299],"AP15":[0,420,606],"AP16":[0,420,606],"AP19":[0,420,299],"AP25":[0,420,606],"AP33":[0,420,606],"FP05":[0,420,606],"FP09":[0,420,606],"FP10":[0,420,606],"FP11":[0,420,606],"fp14":[0,420,606],"FP15":[0,420,606],"FS01":[1,420,606],"FS09":[1,420,606],"fs15":[1,420,606],"GS01":[1,420,606],"GS02":[1,420,606],"GS03":[1,420,606],"GS05":[1,420,606],"attack-on-titan-02":[0,420,606],"audi-rs3-01":[0,420,606],"audi-rs3-02":[0,420,606],"audi-rs3-03":[0,420,606],"bmw-m3-01":[0,420,606],"bmw-m3-02":[0,420,606],"bmw-m3-03":[0,420,606],"demon-slayer-02":[0,420,606],"demon-slayer-04":[0,420,606],"dragon-ball-z-01":[0,420,606],"dragon-ball-z-02":[0,420,606],"hunter-x-hunter-01":[0,420,606],"hunter-x-hunter-02":[0,420,606],"leon-cupra-01":[0,420,606],"leon-cupra-02":[0,420,606],"leon-cupra-04":[0,420,606],"m4-01":[0,420,606],"m4-02":[0,420,606],"mercedes-amg-a45-01":[0,420,606],"money-heist-la-casa-de-papel-01":[0,420,606],"narcos-01":[0,420,606],"narcos-02":[0,420,606],"narcos-03":[0,420,606],"naruto-01":[0,420,606],"naruto-02":[0,420,606],"naruto-03":[0,420,606],"peaky-blinders-01":[0,420,606],"peaky-blinders-02":[0,420,606],"prison-break-02":[0,420,606],"suits-01":[0,420,606],"tokyo-ghoul-03":[0,420,606],"vikings-01":[0,420,606],"vikings-03":[0,420,606],"volkswagen-golf-7-01":[0,420,606],"volkswagen-golf-8-02":[0,420,606],"volkswagen-golf-8-03":[0,420,606],"fc-barcelona-02":[0,420,606],"fc-barcelona-09":[0,420,606],"fc-barcelona-16":[0,420,606],"gaming-01":[0,420,606],"gaming-03":[0,420,606],"gaming-04":[0,420,606],"gaming-05":[0,420,606],"gaming-06":[0,420,606],"gaming-07":[0,420,606],"gaming-09":[0,420,606],"gaming-10":[0,420,606],"gaming-11":[0,420,606],"gaming-12":[0,420,606],"gaming-13":[0,420,606],"boho-01":[0,420,606],"boho-02":[0,420,606],"boho-03":[0,420,606],"boho-04":[0,420,606],"boho-08":[0,420,606],"boho-09":[0,420,606],"boho-12":[0,420,606],"boho-18":[0,420,606],"colors-01":[0,420,606],"colors-02":[0,420,606],"colors-06":[0,420,606],"colors-08":[0,420,606],"colors-11":[0,420,606],"colors-13":[0,420,606],"colors-15":[0,420,606],"colors-16":[0,420,606],"colors-17":[0,420,606],"dark-01":[0,420,606],"dark-03":[0,420,606],"dark-06":[0,420,606],"dark-11":[0,420,606],"dark-16":[0,420,606],"dark-19":[0,420,606],"dark-20":[0,420,606],"pink-01":[0,420,606],"pink-02":[0,420,606],"pink-03":[0,420,606],"pink-04":[0,420,606],"pink-05":[0,420,606],"pink-06":[0,420,606],"pink-07":[0,420,606],"pink-08":[0,420,606],"pink-09":[0,420,606],"pink-10":[0,420,606],"pink-11":[0,420,606],"pink-12":[0,420,606],"pink-13":[0,420,606],"pink-14":[0,420,606],"pink-15":[0,420,606],"manchester-city-04":[0,420,606],"motivation-01":[0,420,606],"motivation-02":[0,420,606],"motivation-04":[0,420,606],"motivation-05":[0,420,606],"motivation-06":[0,420,606],"motivation-07":[0,420,606],"motivation-10":[0,420,606],"motivation-11":[0,420,606],"motivation-12":[0,420,606],"motivation-15":[0,420,606],"motivation-20":[0,420,606],"real-madrid-04":[0,420,606],"real-madrid-07":[0,420,606],"boho-19":[0,420,606],"boho-21":[0,420,606],"boho-25":[0,420,606],"colors-03":[0,420,606],"colors-04":[0,420,606],"colors-10":[0,420,606],"colors-12":[0,420,606],"colors-18":[0,420,606],"dark-02":[0,420,606],"dark-04":[0,420,606],"pink-17":[0,420,606],"pink-18":[0,420,602],"pink-19":[0,420,543],"pink-20":[0,420,568],"pink-21":[0,420,565],"pink-22":[0,420,606],"pink-23":[0,420,606],"pink-24":[0,420,606],"911-gt3-rs-03":[0,420,606],"audi-rs3-04":[0,420,606],"bmw-14":[0,420,606],"bmw-m3-04":[0,420,606],"bmw-m5-01":[0,420,606],"cristiano-ronaldo-03":[0,420,606],"cristiano-ronaldo-04":[0,420,606],"cristiano-ronaldo-motivation-01":[0,420,606],"haaland-01":[0,420,606],"lamine-yamal-02":[0,420,606],"lamine-yamal-03":[0,420,606],"lamine-yamal-04":[0,420,606],"m4-04":[0,420,606],"mbappe-01":[0,420,606],"mercedes-05":[0,420,606],"messi-11":[0,420,606],"messi-12":[0,420,606],"messi-13":[0,420,606],"neymar-jr-02":[0,420,606],"ronaldo-messi-neymar-02":[0,420,606],"ronaldo-nations-league-split-02":[0,420,606],"volkswagen-golf-7-03":[0,420,606],"boho-26":[0,420,606],"dark-22":[0,420,606],"dark-23":[0,420,606],"dark-24":[0,420,606],"pink-25":[0,420,606],"pink-26":[0,420,606],"pink-27":[0,420,606],"pink-28":[0,420,606],"pink-29":[0,420,606],"3rd-transformation":[0,420,606],"ace":[0,420,606],"aki":[0,420,606],"asta":[0,420,606],"bakugo":[0,420,606],"bardock":[0,420,606],"base-vegeta-warm":[0,420,606],"battle-of-gods":[0,420,606],"beerus-x-off-white":[0,420,606],"berzerk":[0,420,606],"blue-god-vegeta-warm":[0,420,606],"breath-of-flames":[0,420,606],"broccoli-boy":[0,420,606],"chainsaw-man":[0,420,606],"clan-survivor":[0,420,606],"dabi":[0,420,606],"dark-hisoka":[0,420,606],"deadpool":[0,420,639],"demon-fingers":[0,420,606],"descendants-of-giants":[0,420,606],"doflamingo":[0,420,606],"double-hxh":[0,420,606],"ego-vegeta":[0,420,606],"eren-yeager":[0,420,606],"fire-ice":[0,420,606],"fushiguro":[0,420,606],"gear-5":[0,420,606],"gohan-namek-gear":[0,420,606],"gojo-purple":[0,420,606],"inosuke":[0,420,606],"itachi-warm":[0,420,606],"jackie-chun":[0,420,606],"jotaro-jostar":[0,420,606],"kakashi":[0,420,606],"king-of-the-pirates":[0,420,606],"kratos-god-of-war":[0,420,606],"legendary-plan-master":[0,420,606],"luffy-gear-5":[0,420,606],"monkey-d-pirate":[0,420,606],"nezuko-building":[0,420,606],"nezuko":[0,420,606],"one-punch-warm":[0,420,606],"pain-warm":[0,420,606],"rengoku":[0,420,606],"renni-mew":[0,420,606],"sasuke-warm":[0,420,606],"sukuna":[0,420,606],"sword-master":[0,420,606],"talk-no-jutsu":[0,420,606],"tanjiro-fire":[0,420,606],"teenage-mutant-ninja-turtles":[0,420,606],"the-original":[0,420,606],"tokyo-ghoul-kaneki":[0,420,606],"water-breathing":[0,420,606],"zoro":[0,420,606],"alger-01":[0,420,606],"alger-02":[0,420,606],"alger-03":[0,420,606],"amsterdam-01":[0,420,606],"annaba-01":[0,420,606],"annaba-02":[0,420,606],"annaba-03":[0,420,606],"batna-01":[0,420,606],"batna-02":[0,420,606],"batna-03":[0,420,606],"constantine-01":[0,420,606],"constantine-02":[0,420,606],"constantine-03":[0,420,606],"italy":[0,420,606],"london-01":[0,420,606],"london-02":[0,420,606],"london-03":[0,420,606],"london-04":[0,420,606],"new-york-01":[0,420,606],"new-york-02":[0,420,606],"new-york-03":[0,420,606],"oran-01":[0,420,606],"oran-02":[0,420,606],"oran-03":[0,420,606],"paris-01":[0,420,606],"paris-02":[0,420,606],"paris-03":[0,420,606],"rome-01":[0,420,606],"rome-02":[0,420,606],"sahara-01":[0,420,606],"sahara-02":[0,420,606],"sahara-03":[0,420,606],"sahara-04":[0,420,606],"setif-01":[0,420,606],"setif-02":[0,420,606],"setif-03":[0,420,606],"tizi-ouzou-01":[0,420,606],"tizi-ouzou-02":[0,420,606],"tizi-ouzou-03":[0,420,606],"tokyo-01":[0,420,606],"tokyo-02":[0,420,606],"tokyo-03":[0,420,606],"venice-01":[0,420,606],"ess-liquid-set":[1,420,596],"crb-liquid-set":[1,420,596],"jsk-liquid-set":[1,420,596],"usma-liquid-set":[1,420,596],"rma-liquid-set":[1,420,596],"mca-liquid-set":[1,420,596],"mco-liquid-set":[1,420,596],"fcb-liquid-set":[1,420,596],"csc-liquid-set":[1,420,596],"usmh-liquid-set":[1,420,596],"levi-split":[1,420,606],"demon-slayer-rising-spirit-split":[1,420,299],"tanjiro-split":[1,420,299],"goku-split-01":[1,420,299],"goku-split-02":[1,420,299],"itachi-split":[1,420,606],"madara-split":[1,420,299],"luffy-split-01":[1,420,606],"luffy-split-02":[1,420,299],"one-piece-split-split":[1,420,606],"zoro-split-01":[1,420,606],"zoro-split-02":[1,420,606],"bmw-m4-split":[1,420,299],"girly-set-1-split":[1,420,606],"girly-set-2-split":[1,420,606],"girly-set-3-split":[1,420,606],"girly-set-4-split":[1,420,606],"leopard-set-chic-animal-split":[1,420,606],"leopard-still-life-framed-split":[1,420,606],"hypebeast-8-ball-graffiti-split":[1,420,606],"lucky-symbols-retro-set-split":[1,420,606],"retro-love-luck-split":[1,420,606],"have-no-fear-courage-split":[1,420,606],"hustle-split-bold-motivation-split":[1,420,299],"messi-split":[1,420,606],"neymar-split-01":[1,420,606],"neymar-split-02":[1,420,606],"ronaldo-split":[1,420,606],"attack-on-titan":[0,420,606],"design-01":[0,420,606],"eren-01":[0,420,606],"eren-02":[0,420,606],"eren-03":[0,420,606],"eren-04":[0,420,606],"levi-01":[0,420,606],"levi-02":[0,420,606],"levi-03":[0,420,606],"levi-04":[0,420,606],"mikasa":[0,420,606],"berserk-01":[0,420,606],"berserk-02":[0,420,606],"berserk-03":[0,420,606],"berserk-rage-within-01":[0,420,606],"berserk-rage-within-02":[0,420,606],"berserk-rage-within-03":[0,420,606],"berserk-the-brand-of":[0,420,606],"guts-01":[0,420,606],"guts-02":[0,420,606],"guts-03":[0,420,606],"akaza":[0,420,606],"blossom-bond-demon-slayer":[0,420,606],"demon-slayer-cast-panel":[0,420,606],"demon-slayer":[0,420,606],"demon-slayer-toon":[0,420,606],"elegant-demon-slayer":[0,420,606],"elegant-villain-in-mirror":[0,420,606],"muzan":[0,420,606],"nezuko-02":[0,420,606],"tanjiro-01":[0,420,606],"tanjiro-02":[0,420,606],"tanjiro-03":[0,420,299],"tanjiro-04":[0,420,606],"tanjiro-05":[0,420,606],"upper-moon-demon-eyes":[0,420,606],"zenitsu":[0,420,606],"classic":[0,420,606],"frieza":[0,420,606],"goku-01":[0,420,606],"goku-02":[0,420,606],"goku-03":[0,420,606],"goku-04":[0,420,606],"saiy":[0,420,606],"saiyan-spirit-2":[0,420,606],"shenron-01":[0,420,606],"shenron-02":[0,420,606],"vegeta-01":[0,420,606],"vegeta-02":[0,420,606],"infinity-eyes":[0,420,606],"megumi":[0,420,606],"power":[0,420,606],"stylis":[0,420,606],"sukuna-02":[0,420,606],"01":[0,420,606],"akatsuki-legacy-legendary-rogu":[0,420,299],"itachi-01":[0,420,606],"itachi-02":[0,420,606],"itachi-03":[0,420,606],"itachi-04":[0,420,606],"itachi-05":[0,420,606],"itachi-06":[0,420,606],"itachi-07":[0,420,606],"itachi-08":[0,420,606],"itachi-09":[0,420,606],"jiraiya":[0,420,606],"kakashi-01":[0,420,606],"kakashi-02":[0,420,606],"kakashi-03":[0,420,606],"madara":[0,420,606],"naruto-04":[0,420,606],"naruto-05":[0,420,606],"naruto-06":[0,420,606],"naruto-07":[0,420,606],"naruto-08":[0,420,606],"naruto-09":[0,420,606],"sasuke":[0,420,606],"sharingan-eye":[0,420,606],"team-7-line-portrait":[0,420,606],"ace-02":[0,420,606],"boundman-form":[0,420,606],"chopper-01":[0,420,606],"chopper-02":[0,420,606],"design-02":[0,420,606],"doflamingo-pink-feather-coat":[0,420,606],"donquixote-doflamingo-one-piec":[0,420,606],"exclusive":[0,420,606],"luffy-01":[0,420,606],"luffy-02":[0,420,606],"luffy-03":[0,420,606],"luffy-04":[0,420,299],"luffy-05":[0,420,606],"luffy-06":[0,420,606],"luffy-07":[0,420,606],"luffy-08":[0,420,606],"luffy-09":[0,420,606],"luffy-10":[0,420,606],"luffy-11":[0,420,606],"luffy-12":[0,420,606],"luffy-13":[0,420,606],"luffy-14":[0,420,606],"luffy-15":[0,420,606],"luffy-16":[0,420,606],"luffy-17":[0,420,606],"luffy-18":[0,420,606],"luffy-19":[0,420,606],"luffy-20":[0,420,606],"luffy-21":[0,420,606],"luffy-22":[0,420,606],"nami":[0,420,606],"one-piece-01":[0,420,606],"one-piece-02":[0,420,606],"one-piece-04":[0,420,606],"one-piece-artistic":[0,420,606],"one-piece-crew-gold":[0,420,606],"one-piece-dark-aura":[0,420,606],"one-piece-full-crew":[0,420,606],"one-piece-pirate-king":[0,420,606],"one-piece-straw-hat":[0,420,606],"sanji-01":[0,420,606],"sanji-02":[0,420,606],"sanji-03":[0,420,606],"shanks":[0,420,606],"usopp":[0,420,606],"zoro-01":[0,420,606],"zoro-05":[0,420,606],"zoro-06":[0,420,606],"zoro-07":[0,420,606],"zoro-08":[0,420,606],"zoro-09":[0,420,606],"zoro-10":[0,420,606],"zoro-11":[0,420,606],"zoro-12":[0,420,299],"death-note-detective-l":[0,420,606],"death-note-ryuk-the-01":[0,420,606],"death-note-ryuk-the-02":[0,420,606],"gon-x-killua-hxh":[0,420,606],"hisoka-morow-manga-panel":[0,420,606],"hunter-x-hunter-gon":[0,420,606],"hunter-x-hunter-group":[0,420,606],"killua-zoldyck-lightning":[0,420,606],"killua-zoldyck":[0,420,606],"the-master-detective-of":[0,420,606],"tokyo-ghoul-ken-kaneki-01":[0,420,606],"tokyo-ghoul-ken-kaneki-02":[0,420,606],"top-merge":[0,420,606],"vinland-saga-farming-saga":[0,420,606],"vinland-saga-thorfinn-manga-01":[0,420,606],"vinland-saga-thorfinn-manga-02":[0,420,606],"vinland-saga-thorfinn-manga-03":[0,420,606],"vinland-saga-thorfinn-manga-04":[0,420,606],"vinland-saga-thorfinn-manga-05":[0,420,606],"vinland-saga-thorfinn-manga-06":[0,420,606],"war-of-liberio":[0,420,606],"solo-leveling-rise-of":[0,420,606],"sung-jin-woo-shadow-monarch-01":[0,420,606],"sung-jin-woo-shadow-monarch-02":[0,420,606],"abstract-black-and-white-01":[0,420,606],"abstract-black-and-white-02":[0,420,606],"black-and-white-abstract-01":[0,420,606],"black-and-white-abstract-02":[0,420,606],"black-and-white-leopard":[0,420,606],"black-and-white-lion":[0,420,606],"black-and-white-luxury":[0,420,606],"black-and-white-modern":[0,420,606],"black-and-white-zebra":[0,420,606],"elephant-black-and-white":[0,420,606],"giraffe-black-and-white":[0,420,606],"lion-black-and-white":[0,420,606],"luxury-black-and-white":[0,420,606],"modern-black-and-white-01":[0,420,606],"modern-black-and-white-02":[0,420,606],"paris-black-and-white":[0,420,606],"reindeer-black-and-white":[0,420,299],"vogue-black-and-white":[0,420,606],"wolf-black-and-white":[0,420,606],"zebra-black-and-white":[0,420,606],"porsche-01":[0,420,606],"porsche-02":[0,420,606],"porsche-03":[0,420,606],"porsche-04":[0,420,606],"porsche-05":[0,420,606],"porsche-06":[0,420,606],"abstract-kitchen":[0,420,606],"black-and-white-kitchen":[0,420,606],"blueberry-banana-oatmeal-bowl":[0,420,606],"cherries-on-leopard-framed":[0,420,606],"contemporary-kitchen":[0,420,606],"cool-kitchen":[0,420,606],"framed-kitchen":[0,420,606],"fruit-kitchen":[0,420,606],"kitchen-01":[0,420,299],"kitchen-04":[0,420,606],"kitchen-05":[0,420,606],"kitchen-06":[0,420,606],"kitchen-07":[0,420,606],"kitchen-09":[0,420,299],"kitchen-modern":[0,420,606],"kitchen-painting-01":[0,420,299],"kitchen-painting-02":[0,420,606],"kitchen-retro":[0,420,606],"kitchen-vintage-02":[0,420,299],"large-kitchen":[0,420,299],"lemon-kitchen":[0,420,606],"painting-kitchen":[0,420,606],"poached-eggs-on-avocado":[0,420,606],"retro-kitchen":[0,420,606],"three-toasts-with-egg":[0,420,606],"vintage-kitchen":[0,420,299],"god-of-war":[0,420,606],"gta-01":[0,420,606],"gta-02":[0,420,606],"resident-evil":[0,420,606],"actually-i-can":[0,420,606],"amore-zebra-framed-fashion":[0,420,606],"and-breathe-cat-quote":[0,420,606],"be-proud-of-how":[0,420,606],"bold-motivational-01":[0,420,606],"chanel-03":[0,420,606],"chanel-06":[0,420,606],"chanel-07":[0,420,606],"chanel-08":[0,420,606],"chanel-09":[0,420,606],"cheetah-paw-and-disco":[0,420,606],"louis-vuitton-12":[0,420,606],"lv":[0,420,606],"mirrored-cheetahs-fashion":[0,420,606],"pink-30":[0,420,606],"pink-31":[0,420,606],"pink-32":[0,420,606],"pink-33":[0,420,606],"pink-34":[0,420,606],"pink-35":[0,420,606],"pink-36":[0,420,606],"pink-37":[0,420,606],"pink-38":[0,420,606],"pink-39":[0,420,606],"saint-laurent-02":[0,420,606],"saint-laurent-03":[0,420,606],"saint-laurent-05":[0,420,606],"saint-laurent-06":[0,420,606],"two-cheetahs-fashion":[0,420,606],"action-hero-nursery":[0,420,606],"bear-nursery":[0,420,299],"cartoon-superhero-nursery":[0,420,606],"comic-inspired-nursery":[0,420,606],"crab-nursery":[0,420,606],"crocodile-nursery":[0,420,606],"elephant-nursery":[0,420,606],"epic-hero-nursery":[0,420,606],"fast-superhero-nursery":[0,420,606],"fox-nursery":[0,420,606],"giraffe-nursery":[0,420,606],"leopard-kids":[0,420,606],"leopard-nursery":[0,420,299],"lion-nursery":[0,420,606],"little-superhero-nursery":[0,420,606],"manta-ray-nursery":[0,420,606],"monkey-nursery":[0,420,299],"nursery-01":[0,420,299],"nursery-02":[0,420,299],"nursery-animal":[0,420,299],"nursery-turtle":[0,420,606],"octopus-nursery":[0,420,606],"panda-nursery":[0,420,606],"safari-nursery":[0,420,299],"seahorse-nursery":[0,420,606],"superhero-nursery":[0,420,606],"tiger-nursery":[0,420,606],"turtle-nursery":[0,420,299],"vibrant-superhero-nursery":[0,420,606],"whale-nursery":[0,420,606],"audemars-piguet":[0,420,299],"c-est-la-vie-sailboat":[0,420,606],"cartier-01":[0,420,606],"cartier-02":[0,420,606],"chanel-01":[0,420,606],"chanel-02":[0,420,606],"chanel-04":[0,420,606],"chanel-05":[0,420,606],"crypto-bull":[0,420,299],"dior-surf":[0,420,606],"doberman-black-and-white":[0,420,606],"dobermans-black-and-white":[0,420,606],"equestrian-elegance-black-and":[0,420,606],"fierce-doberman-black-and":[0,420,606],"lamborghini-02":[0,420,299],"leopard-black-and-white":[0,420,606],"leopard-photography":[0,420,606],"louis-vuitton-01":[0,420,299],"louis-vuitton-02":[0,420,606],"louis-vuitton-03":[0,420,606],"louis-vuitton-04":[0,420,606],"louis-vuitton-05":[0,420,606],"louis-vuitton-06":[0,420,606],"louis-vuitton-07":[0,420,299],"louis-vuitton-08":[0,420,606],"louis-vuitton-09":[0,420,299],"louis-vuitton-10":[0,420,299],"louis-vuitton-11":[0,420,606],"louis-vuitton-13":[0,420,606],"louis-vuitton-14":[0,420,606],"louis-vuitton-15":[0,420,606],"mercedes":[0,420,606],"saint-laurent-01":[0,420,606],"saint-laurent-04":[0,420,606],"assassin-underworld":[0,420,606],"better-call-saul-minimal":[0,420,606],"breaking-bad-minimal":[0,420,606],"breaking-bad":[0,420,606],"dexter-morgan":[0,420,606],"epic-gaming-01":[0,420,606],"fight-club-movie":[0,420,606],"fleabag-minimal":[0,420,606],"game-of-thrones":[0,420,606],"goat-football":[0,420,606],"gotham-meets-van-gogh":[0,420,606],"grit-smoke-gangster":[0,420,606],"gritty-retro":[0,420,606],"gta-03":[0,420,299],"gus-frig":[0,420,606],"heisenberg-01":[0,420,606],"heisenberg-02":[0,420,606],"jesse-pinkman-01":[0,420,606],"jesse-pinkman-02":[0,420,606],"john-wick":[0,420,606],"jon-snow":[0,420,606],"legendary-norse-king":[0,420,606],"lost-series":[0,420,606],"minimal-sci-fi-desert":[0,420,606],"peaky-blinders-edit":[0,420,606],"peaky-blinders-full-cast":[0,420,606],"peaky-blinders":[0,420,606],"retro-crime":[0,420,606],"saul-goodman":[0,420,606],"sci-fi-01":[0,420,606],"sci-fi-02":[0,420,606],"sherlock":[0,420,606],"solitude-reflection":[0,420,606],"succession":[0,420,606],"the-godfather-minimalist-movie":[0,420,606],"the-godfather":[0,420,606],"the-sopranos":[0,420,606],"the-wire":[0,420,606],"the-wolf-of-street":[0,420,606],"true-detective":[0,420,606],"tv-series":[0,420,606],"inspirational":[0,420,606],"100-dollar-bill":[0,420,299],"actions-over-words-motivationa":[0,420,606],"admiral-kizaru":[0,420,606],"alexander-the-great-motivation":[0,420,606],"all-in":[0,420,606],"batman":[0,420,606],"be-the-best-f":[0,420,606],"be-who-you-needed":[0,420,606],"being-calm-is-a":[0,420,606],"better-every-day-motivational":[0,420,606],"bitcoin":[0,420,606],"black-sheep-among-white":[0,420,299],"bold-motivational-02":[0,420,606],"bold-motivational-05":[0,420,606],"bold-motivational-06":[0,420,606],"bold-motivational-07":[0,420,606],"bold-motivational-10":[0,420,606],"bold-motivational-13":[0,420,606],"bold-motivational":[0,420,606],"building-a-new-me":[0,420,606],"che-guevara-motivational":[0,420,606],"creed-inspired-hustle":[0,420,606],"daily-success-mindset-01":[0,420,606],"daily-success-mindset-02":[0,420,606],"daily-success-mindset-03":[0,420,606],"daily-success-mindset-04":[0,420,606],"daily-success-mindset-05":[0,420,606],"daily-success-mindset-08":[0,420,606],"daily-success-mindset-17":[0,420,606],"daily-success-mindset-18":[0,420,606],"daily-success-mindset":[0,420,606],"deep-focus-x-predator":[0,420,606],"design-03":[0,420,606],"discover-evolve-become-motivat":[0,420,606],"dollar-bills-godfather":[0,420,606],"edward-norton-chill-bro-not-e":[0,420,606],"escape-quote-motivational":[0,420,606],"esse-eisenberg-andrew":[0,420,606],"faith-x-adventure":[0,420,606],"fighter-mindset":[0,420,606],"floyd-mayweather-jr-stop":[0,420,606],"football-glory-x-mindset":[0,420,606],"fun-witty-2":[0,420,606],"fun-witty":[0,420,606],"fun-farmhouse-quirky":[0,420,606],"goku-05":[0,420,606],"good-things-are-coming":[0,420,606],"graffiti-bitcoin":[0,420,606],"hustle-grind":[0,420,606],"hustle-success-mindset":[0,420,606],"hustle-mindset":[0,420,606],"hustle":[0,420,606],"i-dont-chase-i":[0,420,606],"i-want-to-leave":[0,420,606],"joker-01":[0,420,606],"joker-02":[0,420,606],"julius-caesar-motivational":[0,420,606],"kanye-west":[0,420,606],"kendall-roy":[0,420,606],"khabib-01":[0,420,606],"kisuke-urahara-daily":[0,420,606],"kylo-ren":[0,420,606],"lamborghini-01":[0,420,606],"lead-by-example-motivational":[0,420,299],"lebron-james-01":[0,420,606],"lebron-james-02":[0,420,606],"lebron-james-03":[0,420,606],"let-life-breathe":[0,420,606],"let-them-talk-you":[0,420,606],"lion-among-sheep":[0,420,299],"logan-roy-life-update":[0,420,606],"make-your-move":[0,420,606],"make-yourself-proud-inspiratio":[0,420,606],"messi-17":[0,420,606],"michelangelo-david-motivationa":[0,420,606],"mindset-productivity":[0,420,606],"mindset-is-everything-eagle":[0,420,606],"mindset":[0,420,606],"minimalist-motivational":[0,420,606],"monopoly-motivational-01":[0,420,606],"monopoly-motivational-02":[0,420,606],"mr-monopoly-money-returns":[0,420,606],"my-superpower":[0,420,606],"nobody-ever-regretted-being":[0,420,606],"one-piece-grind-motivation":[0,420,606],"power-is-earned-ruthless":[0,420,606],"power-mindset-poker-confidence":[0,420,606],"quoted":[0,420,606],"quotes-motivational-1":[0,420,606],"rolls-royce-fly-or-fall":[0,420,606],"ronaldo-05":[0,420,606],"ronaldo-06":[0,420,606],"ryuken-ishida-life":[0,420,606],"sharp-productivity-quote":[0,420,606],"silver-surfer-execution-beats":[0,420,606],"star-wars-gym-train":[0,420,606],"stay-humble":[0,420,299],"steve-jobs":[0,420,606],"success-is-built-on":[0,420,606],"success":[0,420,606],"superhero":[0,420,606],"take-the-risk-motivational":[0,420,606],"the-world-is-yours":[0,420,606],"time-is-wealth":[0,420,606],"timothee-chalamet-stay-humble":[0,420,606],"tony-montana":[0,420,606],"too-obsessed-to-be":[0,420,606],"ufc-legacy-x-warrior":[0,420,606],"urban-street":[0,420,606],"veni-vidi-vici-aesthetic":[0,420,606],"vintage-mafia-movie":[0,420,606],"white-gorilla-standing-alone":[0,420,606],"wholesome-cartoon-motivation":[0,420,606],"work-in-silence-inspirational":[0,420,606],"work-now-flex-later":[0,420,606],"write-the-future":[0,420,606],"you-can-t-buy-time":[0,420,606],"zoro-02":[0,420,606],"zoro-03":[0,420,606],"zoro-04":[0,420,606],"cr7":[0,420,606],"football-01":[0,420,606],"football-02":[0,420,606],"haaland":[0,420,606],"khabib-02":[0,420,606],"kylian-mbappe-real-madrid":[0,420,606],"lamine-yamal-01":[0,420,606],"lamine-yamal-05":[0,420,606],"messi-01":[0,420,606],"messi-02":[0,420,606],"messi-04":[0,420,606],"messi-05":[0,420,606],"messi-06":[0,420,606],"messi-07":[0,420,606],"messi-08":[0,420,606],"messi-09":[0,420,606],"messi-14":[0,420,606],"messi-15":[0,420,606],"messi-16":[0,420,606],"neymar-01":[0,420,606],"neymar-02":[0,420,606],"neymar-03":[0,420,606],"neymar-04":[0,420,606],"neymar-05":[0,420,606],"neymar-06":[0,420,606],"ronaldo-01":[0,420,606],"ronaldo-02":[0,420,606],"ronaldo-03":[0,420,606],"ronaldo-04":[0,420,606],"ronaldo-fifa-2016":[0,420,606],"ronaldo-juventus":[0,420,606],"ronaldo-prime-united-football":[0,420,606],"the-barca-boys-fc":[0,420,606],"zlatan":[0,420,606]};
+function productUrl(slug){return slug==='liquid-football'?'/p/liquid-football.html':slug==='barber-shop'?'/p/barber-shop.html':'/p/'+encodeURIComponent(slug);}
 const failedArtwork=new Set();
 function artworkOf(p){
  if(failedArtwork.has(p.slug))return null;
@@ -504,10 +506,10 @@ function tileHTML(p,index){
   if(art){
     const landscape=art.width>art.height;
     visual='<div class="art-wall"><div class="art-group'+(isSet(p)?' split':'')+(landscape?' has-landscape':'')+'">'
-      +art.urls.map((url,i)=>'<div class="wrapped-panel" style="--art:url(&quot;'+esc(url)+'&quot;)"><img data-artwork src="'+esc(url)+'" alt="'+esc(p.name+(isSet(p)?' '+(i+1)+'/3':''))+'" width="'+art.width+'" height="'+art.height+'" '+loading+'></div>').join('')
+      +art.urls.map((url,i)=>'<div class="wrapped-panel" style="--art:url(&quot;'+esc(url)+'&quot;)"><img data-artwork crossorigin="anonymous" src="'+esc(url)+'" alt="'+esc(p.name+(isSet(p)?' '+(i+1)+'/3':''))+'" width="'+art.width+'" height="'+art.height+'" '+loading+'></div>').join('')
       +'</div></div>';
   }else if(galleryEnabled())visual='<div class="art-wall mockup">'+visual+'</div>';
-  if(galleryEnabled())visual=visual.replace('<div class="art-wall','<div role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+esc('تكبير '+p.name)+'" class="art-wall');
+  if(galleryEnabled())visual=visual.replace('<div class="art-wall','<div role="button" tabindex="0" aria-label="'+esc('عرض '+p.name)+'" class="art-wall');
   return '<div class="tile'+(n?' on':'')+(isSet(p)?' is-set':'')+(art?' has-art':'')+'" data-slug="'+esc(p.slug)+'" data-type="'+(isSet(p)?'set':'poster')+'">'
     +visual
     +(isSet(p)?'<span class="set-badge">باقة ثلاثية'+(n?' <bdi dir="ltr">×'+n+'</bdi>':'')+'</span>':'')
@@ -519,21 +521,7 @@ function tileHTML(p,index){
     +'<button type="button" class="plus" aria-label="أضف '+esc(p.name)+'">+</button></div></div>';
 }
 function visible(){
-  let list=state.all.filter(p=>(state.col==='all'||p.collection===state.col)&&(state.sub==='all'||p.subcollection===state.sub)&&(state.type==='all'||(state.type==='set'?isSet(p):!isSet(p))));
-  if(state.col==='anime'){
-    const pinned=list.filter(p=>Object.prototype.hasOwnProperty.call(ARTWORK_FILES,p.slug)&&!!artworkOf(p));
-    if(pinned.length){
-      const ids=new Set(pinned.map(p=>p.slug));
-      pinned.sort((a,b)=>Number(isSet(a))-Number(isSet(b)));
-      const rest=list.filter(p=>!ids.has(p.slug));
-      // Sample singles and sets join the same 3-singles-then-1-set rhythm, samples first.
-      if(galleryEnabled()&&state.type==='all'){
-        const restSingles=rest.filter(p=>!isSet(p)),restSets=rest.filter(isSet);
-        return arrangeGallery(pinned.filter(p=>!isSet(p)).concat(restSingles),pinned.filter(isSet).concat(restSets));
-      }
-      return pinned.concat(arrange(rest));
-    }
-  }
+  const list=state.all.filter(p=>(state.col==='all'||p.collection===state.col)&&(state.sub==='all'||p.subcollection===state.sub)&&(state.type==='all'||(state.type==='set'?isSet(p):!isSet(p))));
   if(state.type!=='all')return list;
   return arrange(list);
 }
@@ -724,7 +712,7 @@ function renderBar(){
     for(let part=0;part<weight(p);part++){
       const slotArt=artworkOf(p);
       group+='<div class="slot filled'+(set?' set-slot':'')+(freeIdx.has(pi)?' free':'')+'" data-pick="'+pi+'" data-type="'+(set?'set':'poster')+'">'
-        +(slotArt?'<img data-slot-artwork data-fallback="'+esc(imageOf(p))+'" src="'+esc(slotArt.urls[part])+'"':'<img src="'+esc(imageOf(p))+'"')+' alt="'+esc(p.name)+'" width="52" height="52" decoding="async">'
+        +(slotArt?'<img data-slot-artwork crossorigin="anonymous" data-fallback="'+esc(imageOf(p))+'" src="'+esc(slotArt.urls[part])+'"':'<img src="'+esc(imageOf(p))+'"')+' alt="'+esc(p.name)+'" width="38" height="54" decoding="async">'
         +'<button type="button" class="rm" data-slot="'+pi+'" aria-label="أزل '+esc(p.name)+(set?' (الباقة الثلاثية كاملة)':'')+' من الباقة"><span aria-hidden="true">×</span></button>'
         +'<span class="sz">'+esc(size.short)+'</span>'
         +'</div>';
@@ -827,7 +815,7 @@ document.addEventListener('error',e=>{
  failedArtwork.add(p.slug);
  tile.classList.remove('has-art');
  const wall=tile.querySelector('.art-wall');
- if(wall)wall.outerHTML='<div role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+esc('تكبير '+p.name)+'" class="art-wall mockup">'+mockupHTML(p,'loading="lazy" decoding="async"')+'</div>';
+ if(wall)wall.outerHTML='<div role="button" tabindex="0" aria-label="'+esc('عرض '+p.name)+'" class="art-wall mockup">'+mockupHTML(p,'loading="lazy" decoding="async"')+'</div>';
 },true);
 
 document.addEventListener('change',e=>{
@@ -868,7 +856,8 @@ document.addEventListener('click',e=>{
     const artwork=artTile(t);
     if(artwork){
       if(Date.now()<suppressArtClickUntil){suppressArtClickUntil=0;return;}
-      openZoom(artwork);
+      const slug=artwork.dataset.slug;
+      if(slug)window.location.href=productUrl(slug);
       return;
     }
     addFromTile(tile,t.closest('.plus'));
@@ -1547,6 +1536,7 @@ function releasePressVisual(tile){
 function cancelPress(){
  if(press){
   clearTimeout(press.timer);
+  clearTimeout(press.warmTimer);
   releasePressVisual(press.tile);
  }
  press=null;
@@ -1555,28 +1545,32 @@ motionCatalog.addEventListener('pointerdown',e=>{
  cancelPress();
  if(e.pointerType==='mouse'&&e.button!==0)return;
  const tile=artTile(e.target);if(!tile)return;
- // Warm up Three.js on artwork press so 3D zoom opens near-instantly.
- if(tile.classList.contains('has-art'))loadThree();
  const wall=tile.querySelector('.art-wall');
  const group=tile.querySelector('.art-group');
  if(wall)wall.classList.add('is-pressing');
  if(group&&!reducedMotion.matches&&hasGsap()){
   window.gsap.to(group,{scale:0.93,duration:.14,ease:'power2.out',overwrite:'auto'});
  }
- press={tile,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,timer:0};
+ press={tile,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,timer:0,warmTimer:0};
+ // Warm up Three.js only after 140ms of holding so quick taps and scrolls load 0 KB of 3D code.
+ if(tile.classList.contains('has-art')){
+  press.warmTimer=setTimeout(()=>{if(press&&!press.moved)loadThree();},140);
+ }
  press.timer=setTimeout(()=>{
   if(!press)return;
   const t=press.tile;
+  clearTimeout(press.warmTimer);
   releasePressVisual(t);
   press=null;
   suppressArtClickUntil=Date.now()+1000;
   try{navigator.vibrate&&navigator.vibrate(12);}catch(err){}
   openZoom(t);
- },350);
+ },340);
 });
 document.addEventListener('pointermove',e=>{
  if(press&&e.pointerId===press.id&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){
   clearTimeout(press.timer);
+  clearTimeout(press.warmTimer);
   releasePressVisual(press.tile);
   press.moved=true;
  }
@@ -1584,6 +1578,7 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',e=>{
  if(!press)return;
  clearTimeout(press.timer);
+ clearTimeout(press.warmTimer);
  releasePressVisual(press.tile);
  if(press.moved)suppressArtClickUntil=Date.now()+500;
  press=null;
@@ -1598,9 +1593,15 @@ motionCatalog.addEventListener('pointerdown',()=>{
  if(Date.now()>suppressArtClickUntil)suppressArtClickUntil=0;
 },true);
 motionCatalog.addEventListener('keydown',e=>{
- if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tile .art-wall')){
+ if(!e.target.matches('.tile .art-wall'))return;
+ const tile=e.target.closest('.tile');
+ if(!tile)return;
+ if(e.key==='Enter'){
   e.preventDefault();
-  openZoom(e.target.closest('.tile'));
+  if(tile.dataset.slug)window.location.href=productUrl(tile.dataset.slug);
+ }else if(e.key===' '){
+  e.preventDefault();
+  openZoom(tile);
  }
 });
 
