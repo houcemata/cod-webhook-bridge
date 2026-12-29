@@ -7,6 +7,7 @@
 <title>ARCO | المجموعة</title>
 <link rel="preconnect" href="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev" crossorigin>
 <link rel="preconnect" href="https://mpkpehuatqsubohltssi.supabase.co" crossorigin>
+<link rel="preconnect" href="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Changa:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -397,7 +398,7 @@ body{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .pcta.in-cart{background:#1c2618!important;color:#7ee36d;border:1px solid rgba(126,227,109,.38)}
 .pcta .cart-ic{width:17px;height:17px;stroke:currentColor;stroke-width:2.4;fill:none;flex-shrink:0}
 .pcard .pbody{padding:0;background:#0d0d0d}
-.pcard .pmeta{position:absolute;right:10px;left:10px;bottom:10px;z-index:2;justify-content:center;gap:8px;min-height:0;padding:7px 10px;border-radius:9px;background:linear-gradient(180deg,rgba(8,8,8,.04),rgba(8,8,8,.78));backdrop-filter:blur(8px);color:rgba(255,255,255,.66);text-shadow:0 1px 6px rgba(0,0,0,.75)}
+.pcard .pmeta{position:absolute;right:10px;left:10px;bottom:10px;z-index:2;justify-content:center;gap:8px;min-height:0;padding:7px 10px;border-radius:9px;background:rgba(8,8,8,.84);color:rgba(255,255,255,.72);text-shadow:0 1px 6px rgba(0,0,0,.75)}
 .pcard .pmeta .current{font-size:.98rem}
 .pcard .pquick{margin-top:0}
 .pcard .pcta{border-radius:0 0 10px 10px;min-height:44px}
@@ -552,10 +553,10 @@ body{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
     <span class="sec-sub">آراء حقيقية من زبائن حقيقيين</span>
   </div>
   <div class="testimonials-grid">
-    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6069.jpeg" alt="تقييم زبون ARCO" loading="lazy"></div>
-    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6070.jpeg" alt="تقييم زبون ARCO" loading="lazy"></div>
-    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6071.jpeg" alt="تقييم زبون ARCO" loading="lazy"></div>
-    <div class="tcard"><img src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6072.jpeg" alt="تقييم زبون ARCO" loading="lazy"></div>
+    <div class="tcard"><img class="lazy-review" data-src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/thumbs/reviews/IMG_6069.webp" data-fallback="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6069.jpeg" alt="تقييم زبون ARCO" width="400" height="533" decoding="async"></div>
+    <div class="tcard"><img class="lazy-review" data-src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/thumbs/reviews/IMG_6070.webp" data-fallback="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6070.jpeg" alt="تقييم زبون ARCO" width="400" height="533" decoding="async"></div>
+    <div class="tcard"><img class="lazy-review" data-src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/thumbs/reviews/IMG_6071.webp" data-fallback="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6071.jpeg" alt="تقييم زبون ARCO" width="400" height="533" decoding="async"></div>
+    <div class="tcard"><img class="lazy-review" data-src="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/thumbs/reviews/IMG_6072.webp" data-fallback="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/IMG_6072.jpeg" alt="تقييم زبون ARCO" width="400" height="533" decoding="async"></div>
   </div>
 </section>
 
@@ -692,6 +693,9 @@ const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6I
 const H={apikey:SK,Authorization:'Bearer '+SK};
 const PAGE_SIZE=16;
 const HERO_BASE='https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/heroes/collection/';
+const THUMB_BASE='https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/thumbs/products/';
+const COL_COLS='slug,name_ar,name_en,subs';
+const PROD_COLS='slug,name,images,variants,price,original_price,type,collection,subcollection';
 const COLLECTION_HERO_IMAGES={
   anime:'anime.webp',
   cars:'cars.webp',
@@ -762,7 +766,7 @@ function updateCollectionCart(){
   }
   refreshCartAwareButtons();
 }
-setInterval(updateCollectionCart,500);
+
 function cartHasProduct(slug){
   const wanted=String(slug||'').trim().toLowerCase();
   if(!wanted)return false;
@@ -789,20 +793,25 @@ function handleQuickCartClick(slug){
   }
   toggleQuickVariants(slug);
 }
-window.addEventListener('arco:cartchange',()=>{updateCollectionCart();refreshCartAwareButtons();});
-window.addEventListener('pageshow',()=>{updateCollectionCart();refreshCartAwareButtons();});
-window.addEventListener('focus',()=>{updateCollectionCart();refreshCartAwareButtons();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateCollectionCart();refreshCartAwareButtons();}});
+window.addEventListener('arco:cartchange',updateCollectionCart);
+window.addEventListener('storage',e=>{if(!e.key||e.key==='arco_cart_v1')updateCollectionCart();});
+window.addEventListener('pageshow',updateCollectionCart);
+window.addEventListener('focus',updateCollectionCart);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCollectionCart();});
+document.addEventListener('DOMContentLoaded',updateCollectionCart);
 
-function cardHTML(p){
+function cardThumbUrl(p,fallback){return p&&p.slug?THUMB_BASE+encodeURIComponent(p.slug)+'.webp':fallback;}
+function cardHTML(p,idx){
   const img=pImages(p)[0];
+  const thumb=img?cardThumbUrl(p,img):'';
+  const eager=idx<4;
   const sale=p.original_price&&p.original_price>minPrice(p);
   const isSplit=(p.type||p.product_type||'').toLowerCase().includes('split');
   const isPopular=allItems.findIndex(item=>item.slug===p.slug)>-1&&allItems.findIndex(item=>item.slug===p.slug)<7;
   const quickVars=quickVariantsOf(p);
   return`<article class="pcard${isSplit?' split-card':''}">
     <a class="pthumb" href="${productUrl(p.slug)}" aria-label="${esc(p.name)}">
-      ${img?`<img src="${esc(img)}" alt="${esc(p.name)}" width="800" height="960" loading="lazy">`:''}
+      ${img?`<img src="${esc(thumb)}" data-fallback="${esc(img)}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.fallback;}" alt="${esc(p.name)}" width="400" height="480" decoding="async"${eager?' fetchpriority="high"':' loading="lazy"'}>`:''}
       <div class="poverlay">
         ${isPopular?'<span class="pcard-badge">الأكثر مبيعاً</span>':''}
         <span class="pcard-favorite" aria-hidden="true">👁</span>
@@ -907,36 +916,37 @@ async function load(){
   if(!collectionSlug){document.getElementById('grid').innerHTML='<div class="state">المجموعة غير موجودة</div>';return;}
   try{localStorage.setItem('arco_last_collection',collectionSlug);}catch(e){}
   highlightIconBar();
+  activeSub='all';page=1;searchQuery='';typeFilter='all';
+  const searchInput=document.getElementById('colSearchInput');
+  if(searchInput)searchInput.value='';
+  ['filterAll','filterSingle','filterSplit'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('filterAll').classList.add('active');
+  // Start loading the static collection hero immediately without waiting on Supabase
+  if(heroUrlFor(collectionSlug))renderCollectionHero();
+  // Fetch collection metadata, products (lean columns), and order counts in parallel
+  const enc=encodeURIComponent(collectionSlug);
+  const [colRes,prodRes,countRes]=await Promise.all([
+    fetch(`${SB}/collections?select=${COL_COLS}&slug=eq.${enc}&limit=1`,{headers:H}).catch(()=>null),
+    fetch(`${SB}/products?select=${PROD_COLS}&active=eq.true&collection=eq.${enc}&limit=500`,{headers:H}).catch(()=>null),
+    fetch(`${SB}/product_order_counts?select=slug,order_count&collection=eq.${enc}&limit=500`,{headers:H}).catch(()=>null)
+  ]);
   try{
-    const r=await fetch(`${SB}/collections?select=*&slug=eq.${encodeURIComponent(collectionSlug)}&limit=1`,{headers:H});
-    const data=await r.json();collection=data[0]||null;
+    const data=colRes?await colRes.json():[];
+    collection=Array.isArray(data)?(data[0]||null):null;
   }catch(e){collection=null;}
   if(collection){
     document.getElementById('col-title').textContent=collection.name_ar||collectionSlug;
     document.getElementById('col-en').textContent=collection.name_en||'';
     document.title='ARCO | '+(collection.name_ar||collectionSlug);
   }else{document.getElementById('col-title').textContent=collectionSlug;}
-  activeSub='all';page=1;searchQuery='';typeFilter='all';
-  const searchInput=document.getElementById('colSearchInput');
-  if(searchInput)searchInput.value='';
-  ['filterAll','filterSingle','filterSplit'].forEach(id=>document.getElementById(id).classList.remove('active'));
-  document.getElementById('filterAll').classList.add('active');
   renderSubbar();
-  // Fetch products and order counts in parallel
   try{
-    const enc=encodeURIComponent(collectionSlug);
-    const [prodRes,countRes]=await Promise.all([
-      fetch(`${SB}/products?select=*&active=eq.true&collection=eq.${enc}&limit=500`,{headers:H}),
-      fetch(`${SB}/product_order_counts?select=slug,order_count&collection=eq.${enc}&limit=500`,{headers:H})
-    ]);
-    const products=await prodRes.json();
-    // Build slug→order_count map from the view
+    const products=prodRes?await prodRes.json():[];
     let orderCounts={};
     try{
-      const counts=await countRes.json();
+      const counts=countRes?await countRes.json():[];
       if(Array.isArray(counts))counts.forEach(r=>{orderCounts[r.slug]=Number(r.order_count)||0;});
     }catch(e){}
-    // Attach order counts, then shuffle once per page load.
     allItems=Array.isArray(products)?shuffleItems(products.map(p=>({
       ...p,
       _order_count:orderCounts[p.slug]||0
@@ -944,6 +954,7 @@ async function load(){
   }catch(e){allItems=[];}
   renderCollectionHero();
   renderGrid();
+  initLazyReviews();
   window.scrollTo({top:0,behavior:'instant'in window?'instant':'auto'});
 }
 
@@ -951,7 +962,7 @@ let allColsCache=null;
 async function loadIconBar(){
   const box=document.getElementById('colIconScroll');
   try{
-    if(!allColsCache){const r=await fetch(`${SB}/collections?select=*&active=eq.true&order=sort_order.asc`,{headers:H});allColsCache=await r.json();}
+    if(!allColsCache){const r=await fetch(`${SB}/collections?select=slug,name_ar,name_en&active=eq.true&order=sort_order.asc`,{headers:H});allColsCache=await r.json();}
     const cols=Array.isArray(allColsCache)?allColsCache:[];
     if(!cols.length){box.innerHTML='';document.getElementById('colScrollHint')?.classList.add('hidden');return;}
     box.innerHTML=cols.map(c=>`<button class="col-icon-item" data-slug="${esc(c.slug)}" onclick="switchCollection('${esc(c.slug)}')"><span class="col-icon-name">${esc(c.name_ar||c.name_en||c.slug)}</span></button>`).join('');
@@ -1008,7 +1019,34 @@ function toggleFaq(i){const el=document.querySelector(`.faq-item[data-i="${i}"]`
 let _st;
 document.getElementById('colSearchInput')?.addEventListener('input',e=>{clearTimeout(_st);_st=setTimeout(()=>{searchQuery=e.target.value;page=1;renderGrid();},180);});
 
+let _reviewsBound=false;
+function loadReviewImg(img){
+  const ds=img.dataset.src;
+  if(!ds||img.getAttribute('src'))return;
+  img.onerror=function(){if(!this.dataset.fb&&this.dataset.fallback){this.dataset.fb='1';this.src=this.dataset.fallback;}};
+  img.src=ds;
+}
+function initLazyReviews(){
+  if(_reviewsBound)return;
+  const wrap=document.querySelector('.testimonials-grid');
+  const imgs=document.querySelectorAll('img.lazy-review[data-src]');
+  if(!wrap||!imgs.length)return;
+  _reviewsBound=true;
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver((entries,obs)=>{
+      if(entries.some(e=>e.isIntersecting)){
+        imgs.forEach(loadReviewImg);
+        obs.disconnect();
+      }
+    },{rootMargin:'400px 0px'});
+    io.observe(wrap);
+  }else{
+    imgs.forEach(loadReviewImg);
+  }
+}
+
 document.getElementById('yr').textContent=new Date().getFullYear();
+updateCollectionCart();
 load();
 loadIconBar();
 </script>
