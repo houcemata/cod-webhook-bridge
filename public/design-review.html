@@ -117,7 +117,6 @@ button{cursor:pointer;border:0;background:none}
   background:var(--accent-dim);border:1px solid rgba(245,197,24,.28);color:var(--accent);
   font-size:12px;font-weight:700;white-space:nowrap;
 }
-.overall-pill.complete{background:var(--accept-dim);border-color:rgba(34,197,94,.35);color:var(--accept)}
 .icon-btn{
   flex:none;width:32px;height:32px;border-radius:999px;background:var(--surface);border:1px solid var(--border);
   color:var(--muted);display:grid;place-items:center;transition:color .15s ease,border-color .15s ease,transform .12s ease;
@@ -134,7 +133,7 @@ button{cursor:pointer;border:0;background:none}
   background:var(--surface);border:1px solid var(--border);
 }
 .stage-btn{
-  height:30px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted);
+  height:30px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;
   display:flex;align-items:center;justify-content:center;gap:5px;transition:background .16s ease,color .16s ease;
 }
 .stage-btn.active{background:var(--accent);color:#0a0a0a}
@@ -153,7 +152,6 @@ button{cursor:pointer;border:0;background:none}
 }
 .niche-pill .cnt{font-size:11px;font-weight:700;opacity:.88}
 .niche-pill.done{background:var(--accept-dim);border-color:rgba(34,197,94,.38);color:#86efac}
-.niche-pill.done .check{color:var(--accept);font-weight:800}
 .niche-pill.active{
   background:var(--surface-2);border-color:var(--accent);color:var(--ink);
   box-shadow:0 0 0 1px rgba(245,197,24,.35);
@@ -164,7 +162,7 @@ button{cursor:pointer;border:0;background:none}
 .deck-stage{flex:1;min-height:0;position:relative;padding:2px 12px 8px;display:flex;align-items:stretch;justify-content:center}
 .deck-stack{position:relative;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .swipe-card{
-  position:absolute;inset:0;border-radius:var(--radius-card);overflow:hidden;background:#121215;
+  position:absolute;inset:0;border-radius:var(--radius-card);overflow:hidden;background:#0e0e10;
   border:1px solid var(--border-strong);box-shadow:0 18px 42px rgba(0,0,0,.55);
   will-change:transform,opacity;display:flex;flex-direction:column;
 }
@@ -173,16 +171,17 @@ button{cursor:pointer;border:0;background:none}
 .swipe-card.card-top.dragging{cursor:grabbing}
 .swipe-card.spring-back{transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .25s ease}
 .swipe-card.fly-out{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .26s ease;pointer-events:none}
-.card-media{position:relative;flex:1;min-height:0;background:#0f0f12;overflow:hidden}
+.card-media{position:relative;flex:1;min-height:0;background:#0e0e10;overflow:hidden}
 .card-img{
-  width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;
+  width:100%;height:100%;object-fit:contain;object-position:center;display:block;pointer-events:none;background:#0e0e10;
   user-select:none;-webkit-user-drag:none;transition:opacity .18s ease;
 }
 
 /* Card Floating Chrome */
 .card-top-bar{
-  position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;
+  position:relative;flex:none;display:flex;align-items:center;
   justify-content:space-between;gap:8px;z-index:4;pointer-events:none;
+  padding:8px 10px 6px;background:#0e0e10;
 }
 .media-toggle{
   pointer-events:auto;display:inline-flex;padding:3px;border-radius:999px;
@@ -213,9 +212,9 @@ button{cursor:pointer;border:0;background:none}
 
 /* Bottom Info Scrim */
 .card-info{
-  position:absolute;left:0;right:0;bottom:0;z-index:4;padding:34px 14px 13px;
-  background:linear-gradient(180deg,transparent 0%,rgba(10,10,12,.78) 48%,rgba(10,10,12,.94) 100%);
-  display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none;
+  position:relative;flex:none;z-index:4;padding:8px 14px 11px;
+  background:#0e0e10;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;
 }
 .card-info-text{min-width:0;flex:1}
 .card-title{font-size:15px;font-weight:700;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -232,25 +231,23 @@ button{cursor:pointer;border:0;background:none}
   width:100%;height:100%;border-radius:var(--radius-card);background:var(--surface);
   border:1px solid var(--border);padding:18px 16px 16px;display:flex;flex-direction:column;overflow:hidden;
 }
-.summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex:none}
+.summary-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:12px;flex:none}
 .summary-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;line-height:1.05;letter-spacing:.02em}
 .summary-sub{font-size:12px;color:var(--muted);margin-top:2px}
 .summary-badge{
   flex:none;padding:6px 11px;border-radius:999px;background:var(--accent-dim);
   border:1px solid rgba(245,197,24,.32);color:var(--accent);font-size:12px;font-weight:800;
 }
-.summary-badge.all-done{background:var(--accept-dim);border-color:rgba(34,197,94,.38);color:var(--accept)}
 .summary-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
 .summary-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;
   border-radius:12px;background:var(--surface-2);border:1px solid var(--border);
 }
-.summary-row-left{display:flex;align-items:center;gap:8px;min-width:0}
+.summary-row-left{display:flex;align-items:center;gap:5px;min-width:0}
 .summary-niche{font-size:13px;font-weight:700}
-.summary-count{font-size:12px;font-weight:700;color:var(--muted)}
+.summary-count{font-size:12px;font-weight:600;color:var(--muted)}
 .summary-tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .summary-tag.ok{background:var(--accept-dim);color:var(--accept)}
-.summary-tag.need{background:rgba(245,158,11,.15);color:#fbbf24}
 .summary-tag.pending{background:rgba(245,197,24,.15);color:var(--accent)}
 .summary-actions{flex:none;display:flex;gap:8px;margin-top:12px}
 .summary-cta{flex:1;height:42px;border-radius:12px;background:var(--accent);color:#0a0a0a;font-size:13px;font-weight:800}
@@ -308,6 +305,90 @@ button{cursor:pointer;border:0;background:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+/* View toggle */
+.stage-bar{display:flex;align-items:center;gap:6px}
+.stage-btn{padding:0 4px;font-size:11px}
+.view-btn{padding:0 8px}
+.stage-track{flex:1;min-width:0}
+.view-track{
+  flex:none;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);
+}
+.view-btn{
+  height:30px;padding:0 9px;border-radius:9px;font-size:11px;font-weight:700;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;
+}
+.view-btn.active{background:var(--ink);color:#0a0a0a}
+@media (max-width:370px){
+  .stage-btn{font-size:11px;gap:3px}
+  .view-btn{padding:0 7px;font-size:11px}
+}
+
+/* Gallery */
+#app-view.view-gallery .action-bar{display:none}
+#app-view.view-gallery .deck-stage{
+  display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding-bottom:72px;
+}
+.gallery-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;
+}
+.g-tile{
+  min-width:0;display:flex;flex-direction:column;background:var(--surface);
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+}
+.g-media{
+  position:relative;display:block;width:100%;aspect-ratio:3/4;background:#0e0e10;
+  border:0;padding:0;overflow:hidden;
+}
+.g-img{
+  width:100%;height:100%;object-fit:contain;object-position:center;display:block;background:#0e0e10;
+}
+.g-media-pill{
+  position:absolute;top:6px;left:6px;z-index:2;height:24px;padding:0 8px;border-radius:999px;
+  background:rgba(10,10,12,.78);border:1px solid rgba(255,255,255,.16);color:var(--ink);
+  font-size:10px;font-weight:700;display:inline-flex;align-items:center;
+}
+.g-caption{
+  padding:6px 8px 0;font-size:11px;font-weight:600;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.g-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px}
+.g-btn{
+  height:40px;border-radius:12px;font-size:18px;font-weight:800;color:#fff;
+  display:grid;place-items:center;line-height:1;
+}
+.g-btn:active{transform:scale(.96)}
+.g-decline{background:#e11d48}
+.g-accept{background:#10b981}
+.gallery-undo{
+  position:fixed;left:50%;bottom:calc(14px + var(--safe-bottom));transform:translateX(-50%);
+  z-index:35;display:none;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;
+  background:#1c1c20;border:1px solid var(--border-strong);color:var(--accent);
+  font-size:13px;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.55);
+}
+.gallery-undo.show{display:inline-flex}
+.lightbox{
+  position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.94);
+  display:flex;align-items:center;justify-content:center;padding:18px;
+}
+.lightbox.hidden{display:none!important}
+.lightbox img{
+  max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#0e0e10;
+}
+.lightbox-close{
+  position:absolute;top:calc(12px + var(--safe-top));right:12px;width:40px;height:40px;border-radius:999px;
+  background:rgba(255,255,255,.12);color:#fff;font-size:22px;display:grid;place-items:center;
+}
+@media (min-width:720px){
+  #app-view.view-gallery{max-width:980px}
+  .gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media (min-width:1100px){
+  #app-view.view-gallery{max-width:1180px}
+  .gallery-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -343,7 +424,7 @@ button{cursor:pointer;border:0;background:none}
     <select id="batch-select" class="batch-select" aria-label="Select batch">
       <option value="all">All active batches</option>
     </select>
-    <div id="overall-pill" class="overall-pill tnum" title="Accepted / target">0/0</div>
+    <div id="overall-pill" class="overall-pill tnum" title="Designs kept">0 kept</div>
     <button id="refresh-btn" class="icon-btn" type="button" title="Refresh batches" aria-label="Refresh">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
     </button>
@@ -356,6 +437,10 @@ button{cursor:pointer;border:0;background:none}
     <div class="stage-track" role="tablist">
       <button class="stage-btn active" type="button" role="tab" aria-selected="true" data-stage="reference">Stage 1 · References</button>
       <button class="stage-btn" type="button" role="tab" aria-selected="false" data-stage="final_design">Stage 2 · Final Designs</button>
+    </div>
+    <div class="view-track" role="tablist" aria-label="View mode">
+      <button class="view-btn active" type="button" role="tab" aria-selected="true" data-view="swipe" id="view-swipe">Swipe</button>
+      <button class="view-btn" type="button" role="tab" aria-selected="false" data-view="gallery" id="view-gallery">Gallery</button>
     </div>
   </nav>
 
@@ -379,6 +464,11 @@ button{cursor:pointer;border:0;background:none}
 </main>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<button id="gallery-undo" class="gallery-undo" type="button" aria-label="Undo last decision">↶ Undo</button>
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Full design">
+  <button class="lightbox-close" type="button" aria-label="Close">×</button>
+  <img id="lightbox-img" alt="">
+</div>
 
 <script>
 (() => {
@@ -418,6 +508,8 @@ button{cursor:pointer;border:0;background:none}
     selectedBatchId: 'all',
     selectedNiche: 'all',
     mediaMode: 'artwork',
+    viewMode: 'swipe',
+    galleryMedia: {},
     undoStack: [],
     loading: false,
     busySwipe: false,
@@ -522,7 +614,7 @@ button{cursor:pointer;border:0;background:none}
     renderDeck();
     try {
       const results = await Promise.all([
-        fetchAll('design_review_batches', 'select=id,name,stage,niche_targets,status,notes,created_at&order=created_at.desc'),
+        fetchAll('design_review_batches', 'select=id,name,stage,status,notes,created_at&order=created_at.desc'),
         fetchAll('design_review_items', 'select=id,batch_id,stage,niche,title,image_url,mockup_url,source_url,notes,status,decided_at,sort_order,created_at&order=sort_order.asc,created_at.asc'),
       ]);
       state.batches = results[0];
@@ -572,32 +664,15 @@ button{cursor:pointer;border:0;background:none}
     return state.items.filter((it) => it.stage === state.stage && (batchIds.size === 0 || batchIds.has(it.batch_id)));
   }
 
-  function computeTargets() {
-    const targets = {};
-    for (const n of NICHES) targets[n] = 0;
-    for (const b of activeScopeBatches()) {
-      const nt = (b.niche_targets && typeof b.niche_targets === 'object') ? b.niche_targets : {};
-      for (const n of NICHES) {
-        const v = Number(nt[n] || 0);
-        if (Number.isFinite(v) && v > 0) targets[n] += v;
-      }
-    }
-    return targets;
-  }
-
   function computeStats() {
     const items = scopeItems();
-    const targets = computeTargets();
     const byNiche = {};
     for (const n of NICHES) {
-      byNiche[n] = { accepted: 0, rejected: 0, pending: 0, target: targets[n] || 0 };
+      byNiche[n] = { accepted: 0, rejected: 0, pending: 0 };
     }
     let totalAccepted = 0;
     let totalRejected = 0;
     let totalPending = 0;
-    let totalTarget = 0;
-
-    for (const n of NICHES) totalTarget += byNiche[n].target;
     for (const it of items) {
       const bucket = byNiche[it.niche];
       if (!bucket) continue;
@@ -605,7 +680,7 @@ button{cursor:pointer;border:0;background:none}
       else if (it.status === 'rejected') { bucket.rejected++; totalRejected++; }
       else { bucket.pending++; totalPending++; }
     }
-    return { byNiche, totalAccepted, totalRejected, totalPending, totalTarget };
+    return { byNiche, totalAccepted, totalRejected, totalPending };
   }
 
   function pendingDeck() {
@@ -654,36 +729,18 @@ button{cursor:pointer;border:0;background:none}
 
   function renderCountersAndNiches() {
     const stats = computeStats();
-    const overallText = stats.totalTarget > 0
-      ? (stats.totalAccepted + '/' + stats.totalTarget)
-      : (stats.totalAccepted + ' ok');
-    overallPill.textContent = overallText;
-    overallPill.classList.toggle('complete', stats.totalTarget > 0 && stats.totalAccepted >= stats.totalTarget);
+    overallPill.textContent = stats.totalAccepted + ' kept';
 
-    const pills = [];
-    const allDone = stats.totalTarget > 0 && stats.totalAccepted >= stats.totalTarget;
-    const allCnt = stats.totalTarget > 0 ? (stats.totalAccepted + '/' + stats.totalTarget) : String(stats.totalAccepted);
-    pills.push(
-      '<button class="niche-pill tnum' + (state.selectedNiche === 'all' ? ' active' : '') + (allDone ? ' done' : '') + '" type="button" role="tab" aria-selected="' + (state.selectedNiche === 'all') + '" data-niche="all">' +
-      '<span>All</span><span class="cnt">' + allCnt + '</span>' +
-      (allDone ? '<span class="check">✓</span>' : '') +
-      '</button>'
-    );
-
-    for (const n of NICHES) {
-      const s = stats.byNiche[n];
-      const isDone = s.target > 0 && s.accepted >= s.target;
+    const scrollLeft = nicheRail.scrollLeft;
+    nicheRail.innerHTML = ['all', ...NICHES].map((n) => {
+      const kept = n === 'all' ? stats.totalAccepted : stats.byNiche[n].accepted;
       const isActive = state.selectedNiche === n;
-      const cntStr = s.target > 0 ? (s.accepted + '/' + s.target) : String(s.accepted);
-      pills.push(
-        '<button class="niche-pill tnum' + (isActive ? ' active' : '') + (isDone ? ' done' : '') + '" type="button" role="tab" aria-selected="' + isActive + '" data-niche="' + n + '">' +
-        '<span>' + nicheLabel(n) + '</span>' +
-        '<span class="cnt">' + cntStr + '</span>' +
-        (isDone ? '<span class="check">✓</span>' : '') +
-        '</button>'
-      );
-    }
-    nicheRail.innerHTML = pills.join('');
+      return '<button class="niche-pill tnum' + (isActive ? ' active' : '') + (kept > 0 ? ' done' : '') + '" type="button" role="tab" aria-selected="' + isActive + '" data-niche="' + n + '" aria-label="' + nicheLabel(n === 'all' ? 'all' : n) + ': ' + kept + ' kept">' +
+        '<span>' + (n === 'all' ? 'All' : nicheLabel(n)) + '</span>' +
+        '<span class="cnt">' + kept + '</span>' +
+        '</button>';
+    }).join('');
+    nicheRail.scrollLeft = scrollLeft;
   }
 
   function updateActionButtons(deck) {
@@ -716,17 +773,17 @@ button{cursor:pointer;border:0;background:none}
     const sourceHtml = srcUrl ? ('<a class="source-link" href="' + esc(srcUrl) + '" target="_blank" rel="noopener noreferrer" data-stop-drag="true">Source ↗</a>') : '';
 
     return '<div class="swipe-card ' + (isTop ? 'card-top' : 'card-next') + '" data-item-id="' + esc(item.id) + '" data-media-mode="' + activeMode + '">' +
+      '<div class="card-top-bar">' +
+        toggleHtml +
+        '<div class="card-meta-pill tnum"><span>' + esc(nicheLabel(item.niche)) + '</span>' + (isTop ? ('<span class="dot">·</span><span>' + deckLen + ' left</span>') : '') + '</div>' +
+      '</div>' +
       '<div class="card-media">' +
         '<img class="card-img" src="' + esc(imgUrl) + '" alt="' + esc(title) + '" draggable="false">' +
-        '<div class="card-top-bar">' +
-          toggleHtml +
-          '<div class="card-meta-pill tnum"><span>' + esc(nicheLabel(item.niche)) + '</span>' + (isTop ? ('<span class="dot">·</span><span>' + deckLen + ' left</span>') : '') + '</div>' +
-        '</div>' +
         stampsHtml +
-        '<div class="card-info">' +
-          '<div class="card-info-text"><div class="card-title">' + esc(title) + '</div>' + notesHtml + '</div>' +
-          sourceHtml +
-        '</div>' +
+      '</div>' +
+      '<div class="card-info">' +
+        '<div class="card-info-text"><div class="card-title">' + esc(title) + '</div>' + notesHtml + '</div>' +
+        sourceHtml +
       '</div>' +
     '</div>';
   }
@@ -734,46 +791,29 @@ button{cursor:pointer;border:0;background:none}
   function renderSummary() {
     const stats = computeStats();
     const otherPendingNiche = NICHES.find((n) => n !== state.selectedNiche && stats.byNiche[n].pending > 0);
-    const allHitTarget = stats.totalTarget > 0 && stats.totalAccepted >= stats.totalTarget;
     const heading = state.setupMissing
       ? 'Database table not ready'
       : (state.selectedNiche === 'all' ? 'All caught up' : (state.selectedNiche + ' done'));
-    const sub = state.setupMissing
-      ? 'Run the design review SQL migration on Supabase first.'
-      : (stats.totalPending > 0
-          ? (stats.totalPending + ' pending in other niches · ' + stats.totalRejected + ' passed')
-          : ('Batch complete · ' + stats.totalRejected + ' passed'));
+    const totals = '<div class="summary-badge tnum">' + stats.totalAccepted + ' kept · ' + stats.totalRejected + ' passed</div>';
 
     const rows = NICHES.map((n) => {
       const s = stats.byNiche[n];
-      const need = Math.max(0, s.target - s.accepted);
-      let badgeHtml = '';
-      if (s.target > 0 && s.accepted >= s.target) {
-        badgeHtml = '<span class="summary-tag ok">✓ Complete</span>';
-      } else if (s.pending > 0) {
-        badgeHtml = '<span class="summary-tag pending">' + s.pending + ' left · need ' + (need || s.pending) + '</span>';
-      } else if (need > 0) {
-        badgeHtml = '<span class="summary-tag need">Need ' + need + ' more</span>';
-      } else {
-        badgeHtml = '<span class="summary-tag ok">' + s.accepted + ' picked</span>';
-      }
-      const cnt = s.target > 0 ? (s.accepted + '/' + s.target) : String(s.accepted);
       return '<div class="summary-row" data-jump-niche="' + n + '">' +
-        '<div class="summary-row-left"><span class="summary-niche">' + n + '</span><span class="summary-count tnum">' + cnt + '</span></div>' +
-        badgeHtml +
-      '</div>';
+        '<div class="summary-row-left"><span class="summary-niche">' + n + ':</span>' +
+        '<span class="summary-count tnum">' + s.accepted + ' kept · ' + s.rejected + ' passed</span></div>' +
+        (s.pending > 0 ? '<span class="summary-tag pending">' + s.pending + ' left</span>' : '') +
+        '</div>';
     }).join('');
 
     const ctaHtml = otherPendingNiche
       ? '<button id="next-niche-btn" class="summary-cta" type="button" data-next-niche="' + otherPendingNiche + '">Switch to ' + otherPendingNiche + ' (' + stats.byNiche[otherPendingNiche].pending + ')</button>'
       : '<button id="refresh-summary-btn" class="summary-cta" type="button">Check for new refills</button>';
     const secHtml = state.selectedNiche !== 'all' ? '<button id="all-niches-btn" class="summary-sec" type="button">All</button>' : '';
-    const badgeText = stats.totalTarget > 0 ? (stats.totalAccepted + '/' + stats.totalTarget) : (stats.totalAccepted + ' accepted');
-
     deckStage.innerHTML = '<div class="summary-card" id="summary-card">' +
       '<div class="summary-head">' +
-        '<div><div class="summary-title">' + esc(heading) + '</div><div class="summary-sub tnum">' + esc(sub) + '</div></div>' +
-        '<div class="summary-badge tnum' + (allHitTarget ? ' all-done' : '') + '">' + badgeText + '</div>' +
+        '<div class="summary-title">' + esc(heading) + '</div>' +
+        (state.setupMissing ? '<div class="summary-sub">Run the design review SQL migration on Supabase first.</div>' : '') +
+        totals +
       '</div>' +
       '<div class="summary-list">' + rows + '</div>' +
       '<div class="summary-actions">' + ctaHtml + secHtml + '</div>' +
@@ -799,7 +839,63 @@ button{cursor:pointer;border:0;background:none}
     if (refBtn) refBtn.addEventListener('click', () => loadData(true));
   }
 
+  function renderViewToggle() {
+    appView.classList.toggle('view-gallery', state.viewMode === 'gallery');
+    document.querySelectorAll('.view-btn').forEach((btn) => {
+      const active = btn.dataset.view === state.viewMode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    const undoBar = $('gallery-undo');
+    const showUndo = state.viewMode === 'gallery' && state.undoStack.length > 0 && !state.loading;
+    undoBar.classList.toggle('show', showUndo);
+  }
+
+  function galleryImage(item) {
+    const hasMockup = Boolean(safeUrl(item.mockup_url));
+    const mode = (state.galleryMedia[item.id] === 'mockup' && hasMockup) ? 'mockup' : 'artwork';
+    const url = mode === 'mockup' ? safeUrl(item.mockup_url) : safeUrl(item.image_url);
+    return { hasMockup, mode, url };
+  }
+
+  function renderGallery() {
+    const deck = pendingDeck();
+    updateActionButtons(deck);
+    renderViewToggle();
+    if (state.loading) {
+      deckStage.innerHTML = '<div class="deck-loading"><div class="loader-ring"></div><div>Loading designs…</div></div>';
+      return;
+    }
+    if (state.setupMissing || deck.length === 0) {
+      renderSummary();
+      return;
+    }
+    deckStage.innerHTML = '<div class="gallery-grid" id="gallery-grid">' + deck.map((item) => {
+      const media = galleryImage(item);
+      const title = item.title || (nicheLabel(item.niche) + ' design');
+      const pill = media.hasMockup
+        ? '<span class="g-media-pill" data-gallery-media="' + esc(item.id) + '" role="button">' + (media.mode === 'mockup' ? 'Mockup' : 'Artwork') + '</span>'
+        : '';
+      return '<article class="g-tile" data-item-id="' + esc(item.id) + '">' +
+        '<button class="g-media" type="button" data-lightbox="' + esc(item.id) + '" aria-label="Open full design">' +
+          '<img class="g-img" src="' + esc(media.url) + '" alt="' + esc(title) + '" loading="lazy" draggable="false">' +
+          pill +
+        '</button>' +
+        '<div class="g-caption">' + esc(title) + ' · ' + esc(nicheLabel(item.niche)) + '</div>' +
+        '<div class="g-actions">' +
+          '<button class="g-btn g-decline" type="button" data-gallery-decide="rejected" data-item-id="' + esc(item.id) + '" aria-label="Decline">✕</button>' +
+          '<button class="g-btn g-accept" type="button" data-gallery-decide="accepted" data-item-id="' + esc(item.id) + '" aria-label="Accept">✓</button>' +
+        '</div>' +
+      '</article>';
+    }).join('') + '</div>';
+  }
+
   function renderDeck() {
+    if (state.viewMode === 'gallery') {
+      renderGallery();
+      return;
+    }
+    renderViewToggle();
     const deck = pendingDeck();
     updateActionButtons(deck);
 
@@ -833,6 +929,50 @@ button{cursor:pointer;border:0;background:none}
     renderBatchSelect();
     renderCountersAndNiches();
     renderDeck();
+    renderViewToggle();
+  }
+
+  function openLightbox(itemId) {
+    const item = state.items.find((it) => it.id === itemId);
+    if (!item) return;
+    const media = galleryImage(item);
+    const img = $('lightbox-img');
+    img.src = media.url;
+    img.alt = item.title || '';
+    $('lightbox').classList.remove('hidden');
+  }
+
+  function closeLightbox() {
+    $('lightbox').classList.add('hidden');
+    $('lightbox-img').removeAttribute('src');
+  }
+
+  async function decideGallery(item, newStatus) {
+    if (!item || state.busySwipe || item.status !== 'pending') return;
+    state.busySwipe = true;
+    const prevStatus = item.status;
+    const prevDecidedAt = item.decided_at;
+    const nowIso = new Date().toISOString();
+    item.status = newStatus;
+    item.decided_at = nowIso;
+    const undoEntry = { itemId: item.id, prevStatus, prevDecidedAt };
+    state.undoStack.push(undoEntry);
+    renderCountersAndNiches();
+    renderDeck();
+    try {
+      await patchItemStatus(item.id, newStatus, nowIso);
+    } catch (err) {
+      item.status = prevStatus;
+      item.decided_at = prevDecidedAt;
+      const idx = state.undoStack.lastIndexOf(undoEntry);
+      if (idx >= 0) state.undoStack.splice(idx, 1);
+      renderCountersAndNiches();
+      renderDeck();
+      showToast('Save failed (' + err.message + ') — design restored', 'error');
+    } finally {
+      state.busySwipe = false;
+      renderViewToggle();
+    }
   }
 
   function bindTopCard(item) {
@@ -1114,6 +1254,39 @@ button{cursor:pointer;border:0;background:none}
   });
 
   undoBtn.addEventListener('click', undoLastSwipe);
+  $('gallery-undo').addEventListener('click', undoLastSwipe);
+
+  document.querySelectorAll('.view-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.view;
+      if (next === state.viewMode) return;
+      state.viewMode = next;
+      closeLightbox();
+      renderAll();
+    });
+  });
+
+  deckStage.addEventListener('click', (e) => {
+    const mediaPill = e.target.closest('[data-gallery-media]');
+    if (mediaPill) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = mediaPill.dataset.galleryMedia;
+      state.galleryMedia[id] = state.galleryMedia[id] === 'mockup' ? 'artwork' : 'mockup';
+      renderDeck();
+      return;
+    }
+    const decide = e.target.closest('[data-gallery-decide]');
+    if (decide) {
+      const item = state.items.find((it) => it.id === decide.dataset.itemId);
+      decideGallery(item, decide.dataset.galleryDecide);
+      return;
+    }
+    const zoom = e.target.closest('[data-lightbox]');
+    if (zoom) openLightbox(zoom.dataset.lightbox);
+  });
+
+  $('lightbox').addEventListener('click', closeLightbox);
 
   document.addEventListener('keydown', (e) => {
     if (appView.classList.contains('hidden')) return;
