@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARCO Swipe">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/app-icon.png">
+<title>ARCO · Design Swipe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#0a0a0a;
+  --surface:#141416;
+  --surface-2:#1c1c20;
+  --border:rgba(255,255,255,.09);
+  --border-strong:rgba(255,255,255,.16);
+  --ink:#f5f5f4;
+  --muted:#8c8c94;
+  --accent:#f5c518;
+  --accent-dim:rgba(245,197,24,.14);
+  --accept:#22c55e;
+  --accept-dim:rgba(34,197,94,.16);
+  --reject:#f43f5e;
+  --reject-dim:rgba(244,63,94,.16);
+  --warn:#f59e0b;
+  --radius-card:22px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  height:100%;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  overscroll-behavior:none;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.tnum{font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+
+/* Login Gate */
+#login-view{
+  min-height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px 18px calc(24px + var(--safe-bottom));
+  background:radial-gradient(circle at 50% -10%,rgba(245,197,24,.13),transparent 42%),var(--bg);
+}
+.login-card{
+  width:100%;
+  max-width:360px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:28px 22px 24px;
+}
+.login-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;background:var(--accent);color:#0a0a0a;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:.02em;
+  display:grid;place-items:center;flex:none;
+}
+.brand-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;line-height:1;letter-spacing:.03em}
+.brand-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input{
+  width:100%;height:44px;padding:0 13px;border-radius:12px;background:var(--surface-2);
+  border:1px solid var(--border);color:var(--ink);font-size:15px;outline:none;transition:border-color .15s ease;
+}
+.field input:focus{border-color:var(--accent)}
+.login-btn{
+  width:100%;height:46px;margin-top:6px;border-radius:12px;background:var(--accent);color:#0a0a0a;
+  font-weight:700;font-size:15px;transition:transform .12s ease,opacity .15s ease;
+}
+.login-btn:active{transform:scale(.98)}
+.login-btn:disabled{opacity:.55;cursor:wait}
+.login-error{min-height:18px;margin-top:10px;font-size:13px;color:var(--reject);text-align:center}
+
+/* Main App Shell */
+#app-view{
+  height:100dvh;max-width:460px;margin:0 auto;display:flex;flex-direction:column;
+  padding-top:var(--safe-top);padding-bottom:calc(10px + var(--safe-bottom));
+  overflow:hidden;position:relative;
+}
+
+/* Header */
+.topbar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.topbar-brand{display:flex;align-items:center;gap:7px;flex:none}
+.topbar-mark{
+  width:26px;height:26px;border-radius:8px;background:var(--accent);color:#0a0a0a;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;display:grid;place-items:center;
+}
+.topbar-name{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;letter-spacing:.03em;line-height:1}
+.topbar-name span{color:var(--accent);font-weight:700;font-size:15px;margin-left:3px}
+.batch-select{
+  flex:1;min-width:0;height:32px;padding:0 24px 0 10px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--ink);
+  outline:none;text-overflow:ellipsis;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238c8c94' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;
+}
+.overall-pill{
+  flex:none;display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:999px;
+  background:var(--accent-dim);border:1px solid rgba(245,197,24,.28);color:var(--accent);
+  font-size:12px;font-weight:700;white-space:nowrap;
+}
+.overall-pill.complete{background:var(--accept-dim);border-color:rgba(34,197,94,.35);color:var(--accept)}
+.icon-btn{
+  flex:none;width:32px;height:32px;border-radius:999px;background:var(--surface);border:1px solid var(--border);
+  color:var(--muted);display:grid;place-items:center;transition:color .15s ease,border-color .15s ease,transform .12s ease;
+}
+.icon-btn:hover,.icon-btn:focus-visible{color:var(--ink);border-color:var(--border-strong)}
+.icon-btn:active{transform:scale(.93)}
+.icon-btn.spinning svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Stage Toggle */
+.stage-bar{flex:none;padding:2px 12px 6px}
+.stage-track{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);
+}
+.stage-btn{
+  height:30px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;gap:5px;transition:background .16s ease,color .16s ease;
+}
+.stage-btn.active{background:var(--accent);color:#0a0a0a}
+
+/* Niche Strip */
+.niche-rail{
+  flex:none;display:flex;align-items:center;gap:6px;padding:2px 12px 8px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.niche-rail::-webkit-scrollbar{display:none}
+.niche-pill{
+  flex:none;height:30px;padding:0 10px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:600;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  transition:border-color .15s ease,background .15s ease,color .15s ease;
+}
+.niche-pill .cnt{font-size:11px;font-weight:700;opacity:.88}
+.niche-pill.done{background:var(--accept-dim);border-color:rgba(34,197,94,.38);color:#86efac}
+.niche-pill.done .check{color:var(--accept);font-weight:800}
+.niche-pill.active{
+  background:var(--surface-2);border-color:var(--accent);color:var(--ink);
+  box-shadow:0 0 0 1px rgba(245,197,24,.35);
+}
+.niche-pill.done.active{border-color:var(--accept);box-shadow:0 0 0 1px rgba(34,197,94,.45);color:#dcfce7}
+
+/* Swipe Deck Stage */
+.deck-stage{flex:1;min-height:0;position:relative;padding:2px 12px 8px;display:flex;align-items:stretch;justify-content:center}
+.deck-stack{position:relative;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.swipe-card{
+  position:absolute;inset:0;border-radius:var(--radius-card);overflow:hidden;background:#121215;
+  border:1px solid var(--border-strong);box-shadow:0 18px 42px rgba(0,0,0,.55);
+  will-change:transform,opacity;display:flex;flex-direction:column;
+}
+.swipe-card.card-next{transform:scale(.95) translateY(10px);opacity:.62;pointer-events:none;z-index:1}
+.swipe-card.card-top{z-index:2;cursor:grab;touch-action:none}
+.swipe-card.card-top.dragging{cursor:grabbing}
+.swipe-card.spring-back{transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .25s ease}
+.swipe-card.fly-out{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .26s ease;pointer-events:none}
+.card-media{position:relative;flex:1;min-height:0;background:#0f0f12;overflow:hidden}
+.card-img{
+  width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;
+  user-select:none;-webkit-user-drag:none;transition:opacity .18s ease;
+}
+
+/* Card Floating Chrome */
+.card-top-bar{
+  position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;
+  justify-content:space-between;gap:8px;z-index:4;pointer-events:none;
+}
+.media-toggle{
+  pointer-events:auto;display:inline-flex;padding:3px;border-radius:999px;
+  background:rgba(10,10,12,.76);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);gap:2px;
+}
+.media-toggle button{
+  height:26px;padding:0 11px;border-radius:999px;font-size:11px;font-weight:700;
+  color:rgba(255,255,255,.72);transition:background .15s ease,color .15s ease;
+}
+.media-toggle button.active{background:var(--accent);color:#0a0a0a}
+.card-meta-pill{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;
+  border-radius:999px;background:rgba(10,10,12,.76);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:11px;font-weight:700;
+  color:var(--ink);
+}
+.card-meta-pill .dot{color:var(--accent)}
+
+/* Swipe Stamps */
+.stamp{
+  position:absolute;top:58px;z-index:5;padding:6px 14px;border-radius:10px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:32px;letter-spacing:.08em;line-height:1;
+  border:3px solid;opacity:0;pointer-events:none;background:rgba(10,10,12,.38);backdrop-filter:blur(4px);
+}
+.stamp-accept{left:16px;color:var(--accept);border-color:var(--accept);transform:rotate(-11deg)}
+.stamp-pass{right:16px;color:var(--reject);border-color:var(--reject);transform:rotate(11deg)}
+
+/* Bottom Info Scrim */
+.card-info{
+  position:absolute;left:0;right:0;bottom:0;z-index:4;padding:34px 14px 13px;
+  background:linear-gradient(180deg,transparent 0%,rgba(10,10,12,.78) 48%,rgba(10,10,12,.94) 100%);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none;
+}
+.card-info-text{min-width:0;flex:1}
+.card-title{font-size:15px;font-weight:700;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-notes{margin-top:3px;font-size:12px;color:rgba(245,245,244,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.source-link{
+  pointer-events:auto;flex:none;height:28px;padding:0 10px;border-radius:999px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);
+  color:var(--ink);font-size:11px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:3px;
+}
+.source-link:hover{background:rgba(255,255,255,.2)}
+
+/* Empty / Completion Summary Card */
+.summary-card{
+  width:100%;height:100%;border-radius:var(--radius-card);background:var(--surface);
+  border:1px solid var(--border);padding:18px 16px 16px;display:flex;flex-direction:column;overflow:hidden;
+}
+.summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex:none}
+.summary-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;line-height:1.05;letter-spacing:.02em}
+.summary-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.summary-badge{
+  flex:none;padding:6px 11px;border-radius:999px;background:var(--accent-dim);
+  border:1px solid rgba(245,197,24,.32);color:var(--accent);font-size:12px;font-weight:800;
+}
+.summary-badge.all-done{background:var(--accept-dim);border-color:rgba(34,197,94,.38);color:var(--accept)}
+.summary-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.summary-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;
+  border-radius:12px;background:var(--surface-2);border:1px solid var(--border);
+}
+.summary-row-left{display:flex;align-items:center;gap:8px;min-width:0}
+.summary-niche{font-size:13px;font-weight:700}
+.summary-count{font-size:12px;font-weight:700;color:var(--muted)}
+.summary-tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.summary-tag.ok{background:var(--accept-dim);color:var(--accept)}
+.summary-tag.need{background:rgba(245,158,11,.15);color:#fbbf24}
+.summary-tag.pending{background:rgba(245,197,24,.15);color:var(--accent)}
+.summary-actions{flex:none;display:flex;gap:8px;margin-top:12px}
+.summary-cta{flex:1;height:42px;border-radius:12px;background:var(--accent);color:#0a0a0a;font-size:13px;font-weight:800}
+.summary-sec{height:42px;padding:0 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--ink);font-size:13px;font-weight:700}
+
+/* Loading State */
+.deck-loading{
+  width:100%;height:100%;border-radius:var(--radius-card);background:var(--surface);border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:13px;font-weight:600;
+}
+.loader-ring{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--border-strong);border-top-color:var(--accent);animation:spin .7s linear infinite}
+
+/* Bottom Action Bar */
+.action-bar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:4px 14px 2px}
+.act-btn{
+  height:52px;border-radius:16px;font-size:15px;font-weight:800;display:inline-flex;
+  align-items:center;justify-content:center;gap:7px;transition:transform .12s ease,background .15s ease,opacity .15s ease;
+}
+.act-btn:active:not(:disabled){transform:scale(.96)}
+.act-btn:disabled{opacity:.35;cursor:not-allowed}
+.act-pass{background:var(--reject-dim);border:1.5px solid rgba(244,63,94,.42);color:#fda4af}
+.act-pass:hover:not(:disabled){background:rgba(244,63,94,.24)}
+.act-accept{background:var(--accept-dim);border:1.5px solid rgba(34,197,94,.45);color:#86efac}
+.act-accept:hover:not(:disabled){background:rgba(34,197,94,.26)}
+.act-undo{
+  width:52px;height:52px;border-radius:16px;background:var(--surface);border:1px solid var(--border-strong);
+  color:var(--accent);display:grid;place-items:center;transition:transform .12s ease,opacity .15s ease,border-color .15s ease;
+}
+.act-undo:active:not(:disabled){transform:scale(.93)}
+.act-undo:disabled{opacity:.32;color:var(--muted);cursor:not-allowed}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:calc(78px + var(--safe-bottom));transform:translate(-50%,14px);z-index:40;
+  max-width:calc(100vw - 32px);padding:9px 14px;border-radius:12px;background:#1c1c20;
+  border:1px solid var(--border-strong);color:var(--ink);font-size:12.5px;font-weight:600;
+  box-shadow:0 12px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.error{background:#2a1218;border-color:rgba(244,63,94,.5);color:#fecdd3}
+.toast.ok{background:#0f2419;border-color:rgba(34,197,94,.45);color:#bbf7d0}
+
+@media (max-width:370px){
+  .topbar{padding:8px 10px 5px;gap:6px}
+  .topbar-name{font-size:17px}
+  .topbar-name span{display:none}
+  .stage-bar{padding:2px 10px 5px}
+  .niche-rail{padding:2px 10px 6px}
+  .deck-stage{padding:2px 10px 6px}
+  .action-bar{padding:3px 10px 2px;gap:8px}
+  .act-btn,.act-undo{height:48px}
+  .act-undo{width:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<section id="login-view">
+  <form id="login-form" class="login-card" autocomplete="on">
+    <div class="login-brand">
+      <div class="brand-mark">A</div>
+      <div>
+        <div class="brand-title">ARCO SWIPE</div>
+        <div class="brand-sub">Design approval desk</div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="email">Admin email</label>
+      <input id="email" type="email" autocomplete="username" placeholder="houcemamata@gmail.com" required>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button id="login-btn" class="login-btn" type="submit">Sign in</button>
+    <div id="login-error" class="login-error" role="alert"></div>
+  </form>
+</section>
+
+<main id="app-view" class="hidden" aria-label="ARCO design swipe review">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-mark">A</div>
+      <div class="topbar-name">ARCO<span>Swipe</span></div>
+    </div>
+    <select id="batch-select" class="batch-select" aria-label="Select batch">
+      <option value="all">All active batches</option>
+    </select>
+    <div id="overall-pill" class="overall-pill tnum" title="Accepted / target">0/0</div>
+    <button id="refresh-btn" class="icon-btn" type="button" title="Refresh batches" aria-label="Refresh">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <button id="logout-btn" class="icon-btn" type="button" title="Sign out" aria-label="Sign out">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </header>
+
+  <nav class="stage-bar" aria-label="Review stage">
+    <div class="stage-track" role="tablist">
+      <button class="stage-btn active" type="button" role="tab" aria-selected="true" data-stage="reference">Stage 1 · References</button>
+      <button class="stage-btn" type="button" role="tab" aria-selected="false" data-stage="final_design">Stage 2 · Final Designs</button>
+    </div>
+  </nav>
+
+  <div id="niche-rail" class="niche-rail" role="tablist" aria-label="Niche filter"></div>
+
+  <section id="deck-stage" class="deck-stage" aria-live="polite"></section>
+
+  <footer class="action-bar">
+    <button id="pass-btn" class="act-btn act-pass" type="button" data-action="pass" aria-label="Pass design">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <span>Pass</span>
+    </button>
+    <button id="undo-btn" class="act-undo" type="button" data-action="undo" title="Undo last swipe (Z)" aria-label="Undo last swipe" disabled>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+    </button>
+    <button id="accept-btn" class="act-btn act-accept" type="button" data-action="accept" aria-label="Accept design">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <span>Accept</span>
+    </button>
+  </footer>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SB_PROJECT = 'https://mpkpehuatqsubohltssi.supabase.co';
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wa3BlaHVhdHFzdWJvaGx0c3NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5OTc0NzUsImV4cCI6MjA5NTU3MzQ3NX0.v65rahP8E26xAnbcfOHJToKsja6q_A8v3Kxki8LAymk';
+  const SB_URL = SB_PROJECT + '/rest/v1';
+  const NICHES = ['girl', 'motivation', 'anime', 'football', 'cars', 'tv', 'art', 'games'];
+  const nicheLabel = (n) => (n === 'tv' ? 'TV' : (n ? n.charAt(0).toUpperCase() + n.slice(1) : ''));
+  const sb = supabase.createClient(SB_PROJECT, SB_KEY);
+
+  const $ = (id) => document.getElementById(id);
+  const loginView = $('login-view');
+  const appView = $('app-view');
+  const loginForm = $('login-form');
+  const emailInput = $('email');
+  const passwordInput = $('password');
+  const loginBtn = $('login-btn');
+  const loginError = $('login-error');
+  const batchSelect = $('batch-select');
+  const overallPill = $('overall-pill');
+  const refreshBtn = $('refresh-btn');
+  const logoutBtn = $('logout-btn');
+  const nicheRail = $('niche-rail');
+  const deckStage = $('deck-stage');
+  const passBtn = $('pass-btn');
+  const undoBtn = $('undo-btn');
+  const acceptBtn = $('accept-btn');
+  const toastEl = $('toast');
+
+  const state = {
+    session: null,
+    batches: [],
+    items: [],
+    stage: 'reference',
+    selectedBatchId: 'all',
+    selectedNiche: 'all',
+    mediaMode: 'artwork',
+    undoStack: [],
+    loading: false,
+    busySwipe: false,
+    toastTimer: null,
+    preloaded: new Set(),
+    setupMissing: false,
+  };
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function safeUrl(u) {
+    if (!u) return '';
+    try {
+      const parsed = new URL(u, window.location.origin);
+      return (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'data:') ? parsed.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function showToast(msg, type = '') {
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show');
+    }, 2600);
+  }
+
+  async function freshSession() {
+    if (state.session && state.session.access_token) return state.session;
+    const { data } = await sb.auth.getSession();
+    state.session = (data && data.session) ? data.session : null;
+    return state.session;
+  }
+
+  async function authHeaders(extra = {}) {
+    const s = await freshSession();
+    return Object.assign({
+      apikey: SB_KEY,
+      Authorization: 'Bearer ' + ((s && s.access_token) ? s.access_token : SB_KEY),
+      'Content-Type': 'application/json',
+    }, extra);
+  }
+
+  async function verifyAdmin(user) {
+    if (!user || !user.id) return false;
+    const { data, error } = await sb
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('role', 'admin')
+      .maybeSingle();
+    if (error) throw error;
+    return Boolean(data);
+  }
+
+  function showLogin(msg = '') {
+    appView.classList.add('hidden');
+    loginView.classList.remove('hidden');
+    loginError.textContent = msg;
+  }
+
+  function showApp() {
+    loginView.classList.add('hidden');
+    appView.classList.remove('hidden');
+  }
+
+  async function fetchAll(resource, query) {
+    const headers = await authHeaders();
+    const page = 1000;
+    let start = 0;
+    let all = [];
+    while (true) {
+      const res = await fetch(SB_URL + '/' + resource + '?' + query, {
+        headers: Object.assign({}, headers, { Range: start + '-' + (start + page - 1) }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const err = new Error((body && (body.message || body.error)) || ('HTTP ' + res.status));
+        err.status = res.status;
+        err.code = (body && body.code) || '';
+        throw err;
+      }
+      const rows = await res.json().catch(() => []);
+      if (!Array.isArray(rows) || !rows.length) break;
+      all = all.concat(rows);
+      if (rows.length < page) break;
+      start += page;
+    }
+    return all;
+  }
+
+  async function loadData(keepSelection = false) {
+    state.loading = true;
+    state.setupMissing = false;
+    refreshBtn.classList.add('spinning');
+    renderDeck();
+    try {
+      const results = await Promise.all([
+        fetchAll('design_review_batches', 'select=id,name,stage,niche_targets,status,notes,created_at&order=created_at.desc'),
+        fetchAll('design_review_items', 'select=id,batch_id,stage,niche,title,image_url,mockup_url,source_url,notes,status,decided_at,sort_order,created_at&order=sort_order.asc,created_at.asc'),
+      ]);
+      state.batches = results[0];
+      state.items = results[1];
+
+      if (!keepSelection) {
+        pickDefaultBatchForStage(state.stage);
+      } else {
+        const stillExists = state.selectedBatchId === 'all' || state.batches.some((b) => b.id === state.selectedBatchId);
+        if (!stillExists) pickDefaultBatchForStage(state.stage);
+      }
+    } catch (err) {
+      if (err.status === 404 || err.code === 'PGRST205' || err.code === '42P01') {
+        state.setupMissing = true;
+      } else {
+        showToast('Could not load designs: ' + err.message, 'error');
+      }
+    } finally {
+      state.loading = false;
+      refreshBtn.classList.remove('spinning');
+      renderAll();
+    }
+  }
+
+  function stageBatches(stage) {
+    const st = stage || state.stage;
+    return state.batches.filter((b) => b.stage === st);
+  }
+
+  function pickDefaultBatchForStage(stage) {
+    const list = stageBatches(stage);
+    const active = list.find((b) => b.status === 'active');
+    state.selectedBatchId = active ? active.id : (list[0] ? list[0].id : 'all');
+  }
+
+  function activeScopeBatches() {
+    const list = stageBatches(state.stage);
+    if (state.selectedBatchId === 'all') {
+      const actives = list.filter((b) => b.status === 'active');
+      return actives.length ? actives : list;
+    }
+    return list.filter((b) => b.id === state.selectedBatchId);
+  }
+
+  function scopeItems() {
+    const batchIds = new Set(activeScopeBatches().map((b) => b.id));
+    return state.items.filter((it) => it.stage === state.stage && (batchIds.size === 0 || batchIds.has(it.batch_id)));
+  }
+
+  function computeTargets() {
+    const targets = {};
+    for (const n of NICHES) targets[n] = 0;
+    for (const b of activeScopeBatches()) {
+      const nt = (b.niche_targets && typeof b.niche_targets === 'object') ? b.niche_targets : {};
+      for (const n of NICHES) {
+        const v = Number(nt[n] || 0);
+        if (Number.isFinite(v) && v > 0) targets[n] += v;
+      }
+    }
+    return targets;
+  }
+
+  function computeStats() {
+    const items = scopeItems();
+    const targets = computeTargets();
+    const byNiche = {};
+    for (const n of NICHES) {
+      byNiche[n] = { accepted: 0, rejected: 0, pending: 0, target: targets[n] || 0 };
+    }
+    let totalAccepted = 0;
+    let totalRejected = 0;
+    let totalPending = 0;
+    let totalTarget = 0;
+
+    for (const n of NICHES) totalTarget += byNiche[n].target;
+    for (const it of items) {
+      const bucket = byNiche[it.niche];
+      if (!bucket) continue;
+      if (it.status === 'accepted') { bucket.accepted++; totalAccepted++; }
+      else if (it.status === 'rejected') { bucket.rejected++; totalRejected++; }
+      else { bucket.pending++; totalPending++; }
+    }
+    return { byNiche, totalAccepted, totalRejected, totalPending, totalTarget };
+  }
+
+  function pendingDeck() {
+    return scopeItems().filter((it) => {
+      if (it.status !== 'pending') return false;
+      if (state.selectedNiche !== 'all' && it.niche !== state.selectedNiche) return false;
+      return true;
+    });
+  }
+
+  function preloadDeckImages(deck) {
+    for (const it of deck.slice(0, 3)) {
+      for (const url of [it.image_url, it.mockup_url]) {
+        const clean = safeUrl(url);
+        if (clean && !state.preloaded.has(clean)) {
+          state.preloaded.add(clean);
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = clean;
+        }
+      }
+    }
+  }
+
+  function renderBatchSelect() {
+    const list = stageBatches(state.stage);
+    const opts = ['<option value="all">All active batches</option>'];
+    for (const b of list) {
+      const tag = b.status === 'active' ? '' : (' (' + b.status + ')');
+      opts.push('<option value="' + esc(b.id) + '">' + esc(b.name + tag) + '</option>');
+    }
+    batchSelect.innerHTML = opts.join('');
+    if (state.selectedBatchId !== 'all' && !list.some((b) => b.id === state.selectedBatchId)) {
+      state.selectedBatchId = 'all';
+    }
+    batchSelect.value = state.selectedBatchId;
+  }
+
+  function renderStageTabs() {
+    document.querySelectorAll('.stage-btn').forEach((btn) => {
+      const active = btn.dataset.stage === state.stage;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  function renderCountersAndNiches() {
+    const stats = computeStats();
+    const overallText = stats.totalTarget > 0
+      ? (stats.totalAccepted + '/' + stats.totalTarget)
+      : (stats.totalAccepted + ' ok');
+    overallPill.textContent = overallText;
+    overallPill.classList.toggle('complete', stats.totalTarget > 0 && stats.totalAccepted >= stats.totalTarget);
+
+    const pills = [];
+    const allDone = stats.totalTarget > 0 && stats.totalAccepted >= stats.totalTarget;
+    const allCnt = stats.totalTarget > 0 ? (stats.totalAccepted + '/' + stats.totalTarget) : String(stats.totalAccepted);
+    pills.push(
+      '<button class="niche-pill tnum' + (state.selectedNiche === 'all' ? ' active' : '') + (allDone ? ' done' : '') + '" type="button" role="tab" aria-selected="' + (state.selectedNiche === 'all') + '" data-niche="all">' +
+      '<span>All</span><span class="cnt">' + allCnt + '</span>' +
+      (allDone ? '<span class="check">✓</span>' : '') +
+      '</button>'
+    );
+
+    for (const n of NICHES) {
+      const s = stats.byNiche[n];
+      const isDone = s.target > 0 && s.accepted >= s.target;
+      const isActive = state.selectedNiche === n;
+      const cntStr = s.target > 0 ? (s.accepted + '/' + s.target) : String(s.accepted);
+      pills.push(
+        '<button class="niche-pill tnum' + (isActive ? ' active' : '') + (isDone ? ' done' : '') + '" type="button" role="tab" aria-selected="' + isActive + '" data-niche="' + n + '">' +
+        '<span>' + nicheLabel(n) + '</span>' +
+        '<span class="cnt">' + cntStr + '</span>' +
+        (isDone ? '<span class="check">✓</span>' : '') +
+        '</button>'
+      );
+    }
+    nicheRail.innerHTML = pills.join('');
+  }
+
+  function updateActionButtons(deck) {
+    const hasCard = deck.length > 0 && !state.loading && !state.setupMissing;
+    passBtn.disabled = !hasCard || state.busySwipe;
+    acceptBtn.disabled = !hasCard || state.busySwipe;
+    undoBtn.disabled = state.undoStack.length === 0 || state.loading || state.busySwipe;
+  }
+
+  function buildCardMarkup(item, isTop, deckLen) {
+    const hasMockup = Boolean(safeUrl(item.mockup_url));
+    const showToggle = isTop && (item.stage === 'final_design' || hasMockup);
+    const activeMode = (state.mediaMode === 'mockup' && hasMockup) ? 'mockup' : 'artwork';
+    const imgUrl = activeMode === 'mockup' ? safeUrl(item.mockup_url) : safeUrl(item.image_url);
+    const srcUrl = safeUrl(item.source_url);
+    const title = item.title || (item.niche + ' design');
+
+    const toggleHtml = showToggle
+      ? '<div class="media-toggle" data-stop-drag="true">' +
+          '<button type="button" data-media="artwork" class="' + (activeMode === 'artwork' ? 'active' : '') + '">Artwork</button>' +
+          '<button type="button" data-media="mockup" class="' + (activeMode === 'mockup' ? 'active' : '') + '"' + (hasMockup ? '' : ' disabled style="opacity:.4;cursor:not-allowed"') + '>Mockup</button>' +
+        '</div>'
+      : '';
+
+    const stampsHtml = isTop
+      ? '<div class="stamp stamp-accept" aria-hidden="true">ACCEPT</div><div class="stamp stamp-pass" aria-hidden="true">PASS</div>'
+      : '';
+
+    const notesHtml = item.notes ? ('<div class="card-notes">' + esc(item.notes) + '</div>') : '';
+    const sourceHtml = srcUrl ? ('<a class="source-link" href="' + esc(srcUrl) + '" target="_blank" rel="noopener noreferrer" data-stop-drag="true">Source ↗</a>') : '';
+
+    return '<div class="swipe-card ' + (isTop ? 'card-top' : 'card-next') + '" data-item-id="' + esc(item.id) + '" data-media-mode="' + activeMode + '">' +
+      '<div class="card-media">' +
+        '<img class="card-img" src="' + esc(imgUrl) + '" alt="' + esc(title) + '" draggable="false">' +
+        '<div class="card-top-bar">' +
+          toggleHtml +
+          '<div class="card-meta-pill tnum"><span>' + esc(nicheLabel(item.niche)) + '</span>' + (isTop ? ('<span class="dot">·</span><span>' + deckLen + ' left</span>') : '') + '</div>' +
+        '</div>' +
+        stampsHtml +
+        '<div class="card-info">' +
+          '<div class="card-info-text"><div class="card-title">' + esc(title) + '</div>' + notesHtml + '</div>' +
+          sourceHtml +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderSummary() {
+    const stats = computeStats();
+    const otherPendingNiche = NICHES.find((n) => n !== state.selectedNiche && stats.byNiche[n].pending > 0);
+    const allHitTarget = stats.totalTarget > 0 && stats.totalAccepted >= stats.totalTarget;
+    const heading = state.setupMissing
+      ? 'Database table not ready'
+      : (state.selectedNiche === 'all' ? 'All caught up' : (state.selectedNiche + ' done'));
+    const sub = state.setupMissing
+      ? 'Run the design review SQL migration on Supabase first.'
+      : (stats.totalPending > 0
+          ? (stats.totalPending + ' pending in other niches · ' + stats.totalRejected + ' passed')
+          : ('Batch complete · ' + stats.totalRejected + ' passed'));
+
+    const rows = NICHES.map((n) => {
+      const s = stats.byNiche[n];
+      const need = Math.max(0, s.target - s.accepted);
+      let badgeHtml = '';
+      if (s.target > 0 && s.accepted >= s.target) {
+        badgeHtml = '<span class="summary-tag ok">✓ Complete</span>';
+      } else if (s.pending > 0) {
+        badgeHtml = '<span class="summary-tag pending">' + s.pending + ' left · need ' + (need || s.pending) + '</span>';
+      } else if (need > 0) {
+        badgeHtml = '<span class="summary-tag need">Need ' + need + ' more</span>';
+      } else {
+        badgeHtml = '<span class="summary-tag ok">' + s.accepted + ' picked</span>';
+      }
+      const cnt = s.target > 0 ? (s.accepted + '/' + s.target) : String(s.accepted);
+      return '<div class="summary-row" data-jump-niche="' + n + '">' +
+        '<div class="summary-row-left"><span class="summary-niche">' + n + '</span><span class="summary-count tnum">' + cnt + '</span></div>' +
+        badgeHtml +
+      '</div>';
+    }).join('');
+
+    const ctaHtml = otherPendingNiche
+      ? '<button id="next-niche-btn" class="summary-cta" type="button" data-next-niche="' + otherPendingNiche + '">Switch to ' + otherPendingNiche + ' (' + stats.byNiche[otherPendingNiche].pending + ')</button>'
+      : '<button id="refresh-summary-btn" class="summary-cta" type="button">Check for new refills</button>';
+    const secHtml = state.selectedNiche !== 'all' ? '<button id="all-niches-btn" class="summary-sec" type="button">All</button>' : '';
+    const badgeText = stats.totalTarget > 0 ? (stats.totalAccepted + '/' + stats.totalTarget) : (stats.totalAccepted + ' accepted');
+
+    deckStage.innerHTML = '<div class="summary-card" id="summary-card">' +
+      '<div class="summary-head">' +
+        '<div><div class="summary-title">' + esc(heading) + '</div><div class="summary-sub tnum">' + esc(sub) + '</div></div>' +
+        '<div class="summary-badge tnum' + (allHitTarget ? ' all-done' : '') + '">' + badgeText + '</div>' +
+      '</div>' +
+      '<div class="summary-list">' + rows + '</div>' +
+      '<div class="summary-actions">' + ctaHtml + secHtml + '</div>' +
+    '</div>';
+
+    const nextBtn = $('next-niche-btn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        state.selectedNiche = nextBtn.dataset.nextNiche;
+        state.mediaMode = 'artwork';
+        renderAll();
+      });
+    }
+    const allBtn = $('all-niches-btn');
+    if (allBtn) {
+      allBtn.addEventListener('click', () => {
+        state.selectedNiche = 'all';
+        state.mediaMode = 'artwork';
+        renderAll();
+      });
+    }
+    const refBtn = $('refresh-summary-btn');
+    if (refBtn) refBtn.addEventListener('click', () => loadData(true));
+  }
+
+  function renderDeck() {
+    const deck = pendingDeck();
+    updateActionButtons(deck);
+
+    if (state.loading) {
+      deckStage.innerHTML = '<div class="deck-loading"><div class="loader-ring"></div><div>Loading designs…</div></div>';
+      return;
+    }
+
+    if (state.setupMissing || deck.length === 0) {
+      renderSummary();
+      return;
+    }
+
+    preloadDeckImages(deck);
+    const top = deck[0];
+    const next = deck[1] || null;
+    if (state.mediaMode === 'mockup' && !safeUrl(top.mockup_url)) {
+      state.mediaMode = 'artwork';
+    }
+
+    deckStage.innerHTML = '<div class="deck-stack" id="deck-stack">' +
+      (next ? buildCardMarkup(next, false, deck.length - 1) : '') +
+      buildCardMarkup(top, true, deck.length) +
+    '</div>';
+
+    bindTopCard(top);
+  }
+
+  function renderAll() {
+    renderStageTabs();
+    renderBatchSelect();
+    renderCountersAndNiches();
+    renderDeck();
+  }
+
+  function bindTopCard(item) {
+    const topCard = deckStage.querySelector('.card-top');
+    const nextCard = deckStage.querySelector('.card-next');
+    if (!topCard) return;
+
+    const acceptStamp = topCard.querySelector('.stamp-accept');
+    const passStamp = topCard.querySelector('.stamp-pass');
+
+    topCard.querySelectorAll('.media-toggle button').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mode = btn.dataset.media;
+        if (mode === 'mockup' && !safeUrl(item.mockup_url)) return;
+        state.mediaMode = mode;
+        renderDeck();
+      });
+    });
+
+    let activePointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let dy = 0;
+    let startTime = 0;
+
+    function updateVisual(x, y) {
+      const rot = x * 0.045;
+      topCard.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0) rotate(' + rot + 'deg)';
+      const ratio = Math.min(1, Math.max(0, (Math.abs(x) - 18) / 78));
+      if (x > 0) {
+        if (acceptStamp) acceptStamp.style.opacity = ratio.toFixed(3);
+        if (passStamp) passStamp.style.opacity = '0';
+      } else {
+        if (passStamp) passStamp.style.opacity = ratio.toFixed(3);
+        if (acceptStamp) acceptStamp.style.opacity = '0';
+      }
+      if (nextCard) {
+        const p = Math.min(1, Math.abs(x) / 140);
+        const sc = 0.95 + p * 0.05;
+        const ty = 10 - p * 10;
+        const op = 0.62 + p * 0.38;
+        nextCard.style.transform = 'scale(' + sc.toFixed(4) + ') translateY(' + ty.toFixed(2) + 'px)';
+        nextCard.style.opacity = op.toFixed(3);
+      }
+    }
+
+    topCard.addEventListener('pointerdown', (e) => {
+      if (state.busySwipe) return;
+      if (e.target.closest('[data-stop-drag="true"]')) return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      activePointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      dx = 0;
+      dy = 0;
+      startTime = performance.now();
+      topCard.classList.remove('spring-back');
+      topCard.classList.add('dragging');
+      try { topCard.setPointerCapture(e.pointerId); } catch {}
+    });
+
+    topCard.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePointerId) return;
+      dx = e.clientX - startX;
+      dy = (e.clientY - startY) * 0.35;
+      updateVisual(dx, dy);
+    });
+
+    function finishPointer(e, cancelled) {
+      if (e.pointerId !== activePointerId) return;
+      activePointerId = null;
+      topCard.classList.remove('dragging');
+      try { topCard.releasePointerCapture(e.pointerId); } catch {}
+
+      const dt = Math.max(16, performance.now() - startTime);
+      const vx = dx / dt;
+
+      if (!cancelled && (dx > 85 || (vx > 0.55 && dx > 35))) {
+        commitSwipe(item, 'accepted', topCard, nextCard);
+        return;
+      }
+      if (!cancelled && (dx < -85 || (vx < -0.55 && dx < -35))) {
+        commitSwipe(item, 'rejected', topCard, nextCard);
+        return;
+      }
+
+      if (!cancelled && Math.abs(dx) < 8 && Math.abs(dy) < 8 && safeUrl(item.mockup_url)) {
+        state.mediaMode = state.mediaMode === 'artwork' ? 'mockup' : 'artwork';
+        renderDeck();
+        return;
+      }
+
+      topCard.classList.add('spring-back');
+      topCard.style.transform = 'translate3d(0,0,0) rotate(0deg)';
+      if (acceptStamp) acceptStamp.style.opacity = '0';
+      if (passStamp) passStamp.style.opacity = '0';
+      if (nextCard) {
+        nextCard.style.transition = 'transform .28s ease, opacity .28s ease';
+        nextCard.style.transform = 'scale(.95) translateY(10px)';
+        nextCard.style.opacity = '.62';
+        setTimeout(() => { if (nextCard) nextCard.style.transition = ''; }, 300);
+      }
+    }
+
+    topCard.addEventListener('pointerup', (e) => finishPointer(e, false));
+    topCard.addEventListener('pointercancel', (e) => finishPointer(e, true));
+  }
+
+  async function patchItemStatus(itemId, status, decidedAt) {
+    const headers = await authHeaders({ Prefer: 'return=representation' });
+    const res = await fetch(SB_URL + '/design_review_items?id=eq.' + encodeURIComponent(itemId), {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ status, decided_at: decidedAt }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error((body && (body.message || body.error)) || ('HTTP ' + res.status));
+    }
+    return res.json().catch(() => null);
+  }
+
+  async function commitSwipe(item, newStatus, topCardEl, nextCardEl) {
+    if (state.busySwipe || !item) return;
+    state.busySwipe = true;
+    const card = topCardEl || deckStage.querySelector('.card-top');
+    const next = nextCardEl || deckStage.querySelector('.card-next');
+    const dir = newStatus === 'accepted' ? 1 : -1;
+
+    if (card) {
+      const stamp = card.querySelector(dir > 0 ? '.stamp-accept' : '.stamp-pass');
+      if (stamp) stamp.style.opacity = '1';
+      card.classList.remove('spring-back', 'dragging');
+      card.classList.add('fly-out');
+      const flyX = Math.max(window.innerWidth, 420) * 1.15 * dir;
+      card.style.transform = 'translate3d(' + flyX + 'px, -24px, 0) rotate(' + (20 * dir) + 'deg)';
+      card.style.opacity = '0';
+    }
+    if (next) {
+      next.style.transition = 'transform .24s ease, opacity .24s ease';
+      next.style.transform = 'scale(1) translateY(0)';
+      next.style.opacity = '1';
+    }
+
+    const prevStatus = item.status;
+    const prevDecidedAt = item.decided_at;
+    const nowIso = new Date().toISOString();
+
+    item.status = newStatus;
+    item.decided_at = nowIso;
+    const undoEntry = { itemId: item.id, prevStatus, prevDecidedAt };
+    state.undoStack.push(undoEntry);
+    state.mediaMode = 'artwork';
+
+    setTimeout(() => {
+      state.busySwipe = false;
+      renderCountersAndNiches();
+      renderDeck();
+    }, 230);
+
+    try {
+      await patchItemStatus(item.id, newStatus, nowIso);
+    } catch (err) {
+      item.status = prevStatus;
+      item.decided_at = prevDecidedAt;
+      const idx = state.undoStack.lastIndexOf(undoEntry);
+      if (idx >= 0) state.undoStack.splice(idx, 1);
+      state.busySwipe = false;
+      renderCountersAndNiches();
+      renderDeck();
+      showToast('Save failed (' + err.message + ') — card restored', 'error');
+    }
+  }
+
+  async function undoLastSwipe() {
+    if (state.busySwipe || !state.undoStack.length) return;
+    const last = state.undoStack.pop();
+    const item = state.items.find((it) => it.id === last.itemId);
+    if (!item) {
+      updateActionButtons(pendingDeck());
+      return;
+    }
+
+    const currentStatus = item.status;
+    const currentDecidedAt = item.decided_at;
+
+    item.status = 'pending';
+    item.decided_at = null;
+    if (state.selectedNiche !== 'all' && state.selectedNiche !== item.niche) {
+      state.selectedNiche = item.niche;
+    }
+    state.mediaMode = 'artwork';
+    renderAll();
+
+    try {
+      await patchItemStatus(item.id, 'pending', null);
+      showToast('Undone — back on top', 'ok');
+    } catch (err) {
+      item.status = currentStatus;
+      item.decided_at = currentDecidedAt;
+      state.undoStack.push(last);
+      renderAll();
+      showToast('Undo failed (' + err.message + ')', 'error');
+    }
+  }
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || !password) {
+      loginError.textContent = 'Enter email and password';
+      return;
+    }
+    loginBtn.disabled = true;
+    loginError.textContent = '';
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      const isAdmin = await verifyAdmin(data.user);
+      if (!isAdmin) {
+        await sb.auth.signOut();
+        throw new Error('Admin access required');
+      }
+      state.session = data.session;
+      showApp();
+      await loadData(false);
+    } catch (err) {
+      loginError.textContent = err.message || 'Sign in failed';
+    } finally {
+      loginBtn.disabled = false;
+    }
+  });
+
+  logoutBtn.addEventListener('click', async () => {
+    await sb.auth.signOut();
+    state.session = null;
+    state.undoStack = [];
+    showLogin('');
+  });
+
+  refreshBtn.addEventListener('click', () => loadData(true));
+
+  batchSelect.addEventListener('change', () => {
+    state.selectedBatchId = batchSelect.value;
+    state.mediaMode = 'artwork';
+    renderAll();
+  });
+
+  document.querySelectorAll('.stage-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextStage = btn.dataset.stage;
+      if (nextStage === state.stage) return;
+      state.stage = nextStage;
+      state.mediaMode = 'artwork';
+      pickDefaultBatchForStage(nextStage);
+      renderAll();
+    });
+  });
+
+  nicheRail.addEventListener('click', (e) => {
+    const pill = e.target.closest('.niche-pill');
+    if (!pill) return;
+    state.selectedNiche = pill.dataset.niche;
+    state.mediaMode = 'artwork';
+    renderAll();
+  });
+
+  passBtn.addEventListener('click', () => {
+    const deck = pendingDeck();
+    if (deck[0]) commitSwipe(deck[0], 'rejected');
+  });
+
+  acceptBtn.addEventListener('click', () => {
+    const deck = pendingDeck();
+    if (deck[0]) commitSwipe(deck[0], 'accepted');
+  });
+
+  undoBtn.addEventListener('click', undoLastSwipe);
+
+  document.addEventListener('keydown', (e) => {
+    if (appView.classList.contains('hidden')) return;
+    const tag = (e.target && e.target.tagName ? e.target.tagName : '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    const deck = pendingDeck();
+    if (e.key === 'ArrowRight' && deck[0]) {
+      e.preventDefault();
+      commitSwipe(deck[0], 'accepted');
+    } else if (e.key === 'ArrowLeft' && deck[0]) {
+      e.preventDefault();
+      commitSwipe(deck[0], 'rejected');
+    } else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') {
+      if (state.undoStack.length) {
+        e.preventDefault();
+        undoLastSwipe();
+      }
+    } else if ((e.key === 'm' || e.key === 'M') && deck[0] && safeUrl(deck[0].mockup_url)) {
+      e.preventDefault();
+      state.mediaMode = state.mediaMode === 'artwork' ? 'mockup' : 'artwork';
+      renderDeck();
+    }
+  });
+
+  async function boot() {
+    try {
+      const { data } = await sb.auth.getSession();
+      const s = (data && data.session) ? data.session : null;
+      if (!s || !s.user) {
+        showLogin('');
+        return;
+      }
+      const isAdmin = await verifyAdmin(s.user);
+      if (!isAdmin) {
+        await sb.auth.signOut();
+        showLogin('Admin access required');
+        return;
+      }
+      state.session = s;
+      showApp();
+      await loadData(false);
+    } catch {
+      showLogin('');
+    }
+  }
+
+  sb.auth.onAuthStateChange((_evt, s) => {
+    state.session = s || null;
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
