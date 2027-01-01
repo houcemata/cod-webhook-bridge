@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="https://pub-afe21e63db9948a78cf5b43bfa17bcb8.r2.dev/app-icon.png">
 <title>ARCO · Design Swipe</title>
+<link rel="preconnect" href="https://i.pinimg.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -362,6 +363,14 @@ button{cursor:pointer;border:0;background:none}
 .g-btn:active{transform:scale(.96)}
 .g-decline{background:#e11d48}
 .g-accept{background:#10b981}
+.gallery-more{
+  display:block;width:100%;min-height:46px;margin:12px 0 0;padding:10px 14px;
+  border:1px solid var(--border-strong);border-radius:14px;background:var(--surface-2);
+  font-size:14px;font-weight:700;
+}
+.g-appended{animation:gallery-in .16s ease}
+@keyframes gallery-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.g-appended{animation:none}}
 .gallery-undo{
   position:fixed;left:50%;bottom:calc(14px + var(--safe-bottom));transform:translateX(-50%);
   z-index:35;display:none;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;
@@ -534,6 +543,20 @@ button{cursor:pointer;border:0;background:none}
     }
   }
 
+  function fastImageUrl(url) {
+    if (!url || !/^https:\/\/i\.pinimg\.com\/(originals|1200x|736x)\//.test(url)) return url;
+    return url
+      .replace(/^https:\/\/i\.pinimg\.com\/(originals|1200x|736x)\//, 'https://i.pinimg.com/474x/')
+      .replace(/\.(png|webp)(?=$|[?#])/i, '.jpg');
+  }
+
+  function fastImageAttrs(url) {
+    const fast = fastImageUrl(url);
+    return 'decoding="async"' +
+      (fast !== url ? ' data-original-src="' + esc(url) + '" onerror="this.onerror=null;this.src=this.dataset.originalSrc"' : '') +
+      ' src="' + esc(fast) + '"';
+  }
+
   function showToast(msg, type = '') {
     toastEl.textContent = msg;
     toastEl.className = 'toast show' + (type ? ' ' + type : '');
@@ -691,17 +714,29 @@ button{cursor:pointer;border:0;background:none}
     });
   }
 
+  const swipePreloadCache = new Map();
   function preloadDeckImages(deck) {
-    for (const it of deck.slice(0, 3)) {
-      for (const url of [it.image_url, it.mockup_url]) {
-        const clean = safeUrl(url);
-        if (clean && !state.preloaded.has(clean)) {
-          state.preloaded.add(clean);
-          const img = new Image();
-          img.decoding = 'async';
-          img.src = clean;
-        }
+    const wanted = new Set();
+    for (const it of deck.slice(1, 6)) {
+      const mode = (state.mediaMode === 'mockup' && safeUrl(it.mockup_url)) ? 'mockup' : 'artwork';
+      const clean = safeUrl(mode === 'mockup' ? it.mockup_url : it.image_url);
+      if (!clean) continue;
+      const url = fastImageUrl(clean);
+      wanted.add(url);
+      if (!swipePreloadCache.has(url)) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.fetchPriority = 'low';
+        img.onerror = () => {
+          img.onerror = null;
+          if (url !== clean) img.src = clean;
+        };
+        img.src = url;
+        swipePreloadCache.set(url, img);
       }
+    }
+    for (const url of swipePreloadCache.keys()) {
+      if (!wanted.has(url)) swipePreloadCache.delete(url);
     }
   }
 
@@ -778,7 +813,7 @@ button{cursor:pointer;border:0;background:none}
         '<div class="card-meta-pill tnum"><span>' + esc(nicheLabel(item.niche)) + '</span>' + (isTop ? ('<span class="dot">·</span><span>' + deckLen + ' left</span>') : '') + '</div>' +
       '</div>' +
       '<div class="card-media">' +
-        '<img class="card-img" src="' + esc(imgUrl) + '" alt="' + esc(title) + '" draggable="false">' +
+        '<img class="card-img" ' + (isTop ? 'fetchpriority="high" ' : '') + fastImageAttrs(imgUrl) + ' alt="' + esc(title) + '" draggable="false">' +
         stampsHtml +
       '</div>' +
       '<div class="card-info">' +
@@ -858,7 +893,63 @@ button{cursor:pointer;border:0;background:none}
     return { hasMockup, mode, url };
   }
 
+  const GALLERY_PAGE_SIZE = 24;
+  let galleryLimit = GALLERY_PAGE_SIZE;
+  let galleryScope = '';
+
+  function syncGalleryScope() {
+    const scope = JSON.stringify([state.stage, state.selectedBatchId, state.selectedNiche]);
+    if (scope !== galleryScope) {
+      galleryScope = scope;
+      galleryLimit = GALLERY_PAGE_SIZE;
+    }
+  }
+
+  function buildGalleryCard(item, index) {
+    const media = galleryImage(item);
+    const title = item.title || (nicheLabel(item.niche) + ' design');
+    const pill = media.hasMockup
+      ? '<span class="g-media-pill" data-gallery-media="' + esc(item.id) + '" role="button">' + (media.mode === 'mockup' ? 'Mockup' : 'Artwork') + '</span>'
+      : '';
+    const priority = index < 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    return '<article class="g-tile g-card" data-item-id="' + esc(item.id) + '">' +
+      '<button class="g-media" type="button" data-lightbox="' + esc(media.url) + '" aria-label="Open full design">' +
+        '<img class="g-img" ' + priority + ' ' + fastImageAttrs(media.url) + ' alt="' + esc(title) + '" draggable="false">' +
+        pill +
+      '</button>' +
+      '<div class="g-caption">' + esc(title) + ' · ' + esc(nicheLabel(item.niche)) + '</div>' +
+      '<div class="g-actions">' +
+        '<button class="g-btn g-decline" type="button" data-gallery-decide="rejected" data-item-id="' + esc(item.id) + '" aria-label="Decline">✕</button>' +
+        '<button class="g-btn g-accept" type="button" data-gallery-decide="accepted" data-item-id="' + esc(item.id) + '" aria-label="Accept">✓</button>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function unrenderedGalleryItems() {
+    const shown = new Set(Array.from(deckStage.querySelectorAll('.g-card')).map((card) => card.dataset.itemId));
+    return pendingDeck().filter((item) => !shown.has(String(item.id)));
+  }
+
+  function updateGalleryMore() {
+    const more = $('gallery-more');
+    if (!more) return;
+    const left = unrenderedGalleryItems().length;
+    more.textContent = 'Show more (' + left + ' left)';
+    more.classList.toggle('hidden', left === 0);
+  }
+
+  function appendGalleryCards(count) {
+    const grid = $('gallery-grid');
+    if (!grid) return;
+    const index = grid.querySelectorAll('.g-card').length;
+    const next = unrenderedGalleryItems().slice(0, count);
+    if (next.length) grid.insertAdjacentHTML('beforeend', next.map((item, i) => buildGalleryCard(item, index + i)).join(''));
+    galleryLimit = grid.querySelectorAll('.g-card').length;
+    updateGalleryMore();
+  }
+
   function renderGallery() {
+    syncGalleryScope();
     const deck = pendingDeck();
     updateActionButtons(deck);
     renderViewToggle();
@@ -870,27 +961,39 @@ button{cursor:pointer;border:0;background:none}
       renderSummary();
       return;
     }
-    deckStage.innerHTML = '<div class="gallery-grid" id="gallery-grid">' + deck.map((item) => {
-      const media = galleryImage(item);
-      const title = item.title || (nicheLabel(item.niche) + ' design');
-      const pill = media.hasMockup
-        ? '<span class="g-media-pill" data-gallery-media="' + esc(item.id) + '" role="button">' + (media.mode === 'mockup' ? 'Mockup' : 'Artwork') + '</span>'
-        : '';
-      return '<article class="g-tile" data-item-id="' + esc(item.id) + '">' +
-        '<button class="g-media" type="button" data-lightbox="' + esc(item.id) + '" aria-label="Open full design">' +
-          '<img class="g-img" src="' + esc(media.url) + '" alt="' + esc(title) + '" loading="lazy" draggable="false">' +
-          pill +
-        '</button>' +
-        '<div class="g-caption">' + esc(title) + ' · ' + esc(nicheLabel(item.niche)) + '</div>' +
-        '<div class="g-actions">' +
-          '<button class="g-btn g-decline" type="button" data-gallery-decide="rejected" data-item-id="' + esc(item.id) + '" aria-label="Decline">✕</button>' +
-          '<button class="g-btn g-accept" type="button" data-gallery-decide="accepted" data-item-id="' + esc(item.id) + '" aria-label="Accept">✓</button>' +
-        '</div>' +
-      '</article>';
-    }).join('') + '</div>';
+    const visible = deck.slice(0, galleryLimit);
+    const left = deck.length - visible.length;
+    deckStage.innerHTML = '<div class="gallery-grid" id="gallery-grid">' + visible.map(buildGalleryCard).join('') + '</div>' +
+      '<button id="gallery-more" class="gallery-more' + (left ? '' : ' hidden') + '" type="button">Show more (' + left + ' left)</button>';
+  }
+
+  function removeGalleryCard(item) {
+    const card = Array.from(deckStage.querySelectorAll('.g-card')).find((el) => el.dataset.itemId === String(item.id));
+    if (!card || state.viewMode !== 'gallery') {
+      if (state.viewMode === 'gallery') renderDeck();
+      return;
+    }
+    const scrollTop = deckStage.scrollTop;
+    card.remove();
+    const remaining = deckStage.querySelectorAll('.g-card').length;
+    if (!remaining) {
+      galleryLimit = GALLERY_PAGE_SIZE;
+      renderDeck();
+      return;
+    }
+    if (unrenderedGalleryItems().length) {
+      appendGalleryCards(1);
+      const grid = $('gallery-grid');
+      if (grid && grid.lastElementChild) grid.lastElementChild.classList.add('g-appended');
+    }
+    galleryLimit = deckStage.querySelectorAll('.g-card').length;
+    updateActionButtons(pendingDeck());
+    updateGalleryMore();
+    deckStage.scrollTop = scrollTop;
   }
 
   function renderDeck() {
+    syncGalleryScope();
     if (state.viewMode === 'gallery') {
       renderGallery();
       return;
@@ -909,7 +1012,6 @@ button{cursor:pointer;border:0;background:none}
       return;
     }
 
-    preloadDeckImages(deck);
     const top = deck[0];
     const next = deck[1] || null;
     if (state.mediaMode === 'mockup' && !safeUrl(top.mockup_url)) {
@@ -922,6 +1024,7 @@ button{cursor:pointer;border:0;background:none}
     '</div>';
 
     bindTopCard(top);
+    preloadDeckImages(deck);
   }
 
   function renderAll() {
@@ -932,13 +1035,13 @@ button{cursor:pointer;border:0;background:none}
     renderViewToggle();
   }
 
-  function openLightbox(itemId) {
-    const item = state.items.find((it) => it.id === itemId);
-    if (!item) return;
-    const media = galleryImage(item);
+  function openLightbox(trigger) {
+    const url = safeUrl(trigger.dataset.lightbox);
+    if (!url) return;
     const img = $('lightbox-img');
-    img.src = media.url;
-    img.alt = item.title || '';
+    const thumb = trigger.querySelector('img');
+    img.src = url;
+    img.alt = thumb ? thumb.alt : '';
     $('lightbox').classList.remove('hidden');
   }
 
@@ -958,7 +1061,8 @@ button{cursor:pointer;border:0;background:none}
     const undoEntry = { itemId: item.id, prevStatus, prevDecidedAt };
     state.undoStack.push(undoEntry);
     renderCountersAndNiches();
-    renderDeck();
+    removeGalleryCard(item);
+    renderViewToggle();
     try {
       await patchItemStatus(item.id, newStatus, nowIso);
     } catch (err) {
@@ -967,12 +1071,24 @@ button{cursor:pointer;border:0;background:none}
       const idx = state.undoStack.lastIndexOf(undoEntry);
       if (idx >= 0) state.undoStack.splice(idx, 1);
       renderCountersAndNiches();
-      renderDeck();
+      restoreGalleryItem(item);
       showToast('Save failed (' + err.message + ') — design restored', 'error');
     } finally {
       state.busySwipe = false;
       renderViewToggle();
     }
+  }
+
+  function restoreGalleryItem(item) {
+    syncGalleryScope();
+    const scrollTop = deckStage.scrollTop;
+    if (state.viewMode === 'gallery') {
+      galleryLimit = Math.max(galleryLimit, GALLERY_PAGE_SIZE);
+      const index = pendingDeck().findIndex((it) => it.id === item.id);
+      if (index >= galleryLimit) galleryLimit = index + 1;
+    }
+    renderAll();
+    deckStage.scrollTop = scrollTop;
   }
 
   function bindTopCard(item) {
@@ -1167,7 +1283,8 @@ button{cursor:pointer;border:0;background:none}
       state.selectedNiche = item.niche;
     }
     state.mediaMode = 'artwork';
-    renderAll();
+    if (state.viewMode === 'gallery') restoreGalleryItem(item);
+    else renderAll();
 
     try {
       await patchItemStatus(item.id, 'pending', null);
@@ -1267,6 +1384,10 @@ button{cursor:pointer;border:0;background:none}
   });
 
   deckStage.addEventListener('click', (e) => {
+    if (e.target.closest('#gallery-more')) {
+      appendGalleryCards(GALLERY_PAGE_SIZE);
+      return;
+    }
     const mediaPill = e.target.closest('[data-gallery-media]');
     if (mediaPill) {
       e.preventDefault();
@@ -1283,7 +1404,7 @@ button{cursor:pointer;border:0;background:none}
       return;
     }
     const zoom = e.target.closest('[data-lightbox]');
-    if (zoom) openLightbox(zoom.dataset.lightbox);
+    if (zoom) openLightbox(zoom);
   });
 
   $('lightbox').addEventListener('click', closeLightbox);
